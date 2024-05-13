@@ -9,8 +9,12 @@ import {
   linkWithPopup,
   fetchSignInMethodsForEmail,
   EmailAuthProvider,
-  signInWithCredential,
-  EmailAuthCredential,
+  linkWithRedirect,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
+  signInWithRedirect,
+  getAuth,
+  getRedirectResult,
 } from "firebase/auth";
 import permissionsService from "@/modules/permissions/services/permissions-service";
 import type {
@@ -21,6 +25,7 @@ import type {
 } from "@/modules/auth/data/schema";
 import roleService from "@/modules/roles/services/role-service";
 import { FirebaseAuth, FirebaseDB } from "@/firebase";
+import { sleep } from "@/lib/sleep";
 
 const FIREBASE_USER_KEY = "Users";
 
@@ -50,6 +55,7 @@ const signInWithMicrosoft = async () => {
   console.log("🚀 ~ signInWithMicrosoft ~ xd:", xd);
 
   const email = xd.user.email;
+
   console.log("🚀 ~ signInWithMicrosoft ~ email:", email);
   if (!email) return;
   const signInMethods = await fetchSignInMethodsForEmail(FirebaseAuth, email);
@@ -66,6 +72,49 @@ const signInWithMicrosoft = async () => {
     // Podrías manejar esto de acuerdo a tus necesidades
     alert("CUENTA NO VALIDA PARA EL SISMTEMA");
   }
+};
+
+const signInWithLink = async (email: string) => {
+  if (!isSignInWithEmailLink(FirebaseAuth, window.location.href)) {
+    throw new Error("El link no es válido.");
+  }
+
+  const response = await signInWithEmailLink(
+    FirebaseAuth,
+    email,
+    window.location.href,
+  );
+
+  const { uid } = response.user;
+
+  const user = await getProfileByIdUser(uid);
+
+  if (user.profile.provider === "microsoft") {
+    const provider = new OAuthProvider("microsoft.com");
+
+    const currentUser = getAuth().currentUser;
+
+    if (!currentUser) throw new Error("No user currently signed in.");
+
+    const lol = await linkWithPopup(currentUser, provider);
+
+    /*  const result = await getRedirectResult(getAuth());
+
+    console.log("🚀 ~ .then ~ result:", result);
+
+    if (!result) return;
+
+    const credential = OAuthProvider.credentialFromResult(result);
+    if (credential) {
+      const user = result.user;
+      console.log("🚀 ~ getRedirectResult ~ user:", user);
+    } */
+  }
+
+  return {
+    status: true,
+    user,
+  };
 };
 
 const getProfileByIdUser = async (id: string) => {
@@ -114,6 +163,7 @@ const getProfileByIdUser = async (id: string) => {
       rol: {
         ...rol,
       },
+      provider: user.provider,
     },
     can,
   } as UserAuth;
@@ -160,4 +210,5 @@ export default {
   resetPassword,
   changePassword,
   changePasswordReset,
+  signInWithLink,
 };

@@ -49,7 +49,7 @@ export const authError: { [key: string]: string } = {
     "La URL de continuación proporcionada no es válida.",
   "auth/invalid-creation-time":
     "La hora de creación proporcionada no es válida.",
-  "auth/invalid-credential": "La credenciales no son correctas",
+  "auth/invalid-credential": "El correo o la contraseña son incorrectos.",
   "auth/invalid-login-credentials": "Las credenciales son incorrectas",
   "auth/invalid-disabled-field":
     "El valor proporcionado para la propiedad 'disabled' del usuario no es válido. Debe ser un booleano.",

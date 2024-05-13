@@ -18,6 +18,8 @@ import { type LoginForm, loginFormSchema } from "../data/schema";
 import { useAuth } from "../hooks/use-auth";
 import { getError } from "@/modules/shared/lib/get-error";
 import authService from "../services/auth-service";
+import { Microsoft, Google } from "@/components/custom/icons";
+import { TriangleAlert } from "lucide-react";
 
 interface FormLoginAuth extends HTMLAttributes<HTMLDivElement> {}
 
@@ -44,7 +46,41 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
   const isLoading = signInMutation.isPending;
 
   return (
-    <div className={cn("grid gap-6", className)} {...props}>
+    <div className={cn("grid gap-5 ", className)} {...props}>
+      <div className="space-y-2">
+        <Button
+          className="w-full "
+          variant={"outline"}
+          tabIndex={1}
+          onClick={async () => {
+            await authService.signInWithMicrosoft();
+          }}
+        >
+          <Microsoft className="mr-2" /> Continuar con Microsoft
+        </Button>
+        <Button
+          className="w-full "
+          variant={"outline"}
+          tabIndex={1}
+          onClick={async () => {
+            await authService.signInWithMicrosoft();
+          }}
+        >
+          <Google className="mr-2" /> Continuar con Google
+        </Button>
+      </div>
+
+      <div className="relative my-2">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background px-2 text-muted-foreground">
+            O continuar con
+          </span>
+        </div>
+      </div>
+
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className="grid gap-2">
@@ -66,6 +102,7 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="password"
@@ -92,25 +129,25 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
                 </FormItem>
               )}
             />
+
             <Button tabIndex={5} className="mt-2" loading={isLoading}>
               Iniciar sesión
             </Button>
 
-            <Button
-              tabIndex={6}
-              type="button"
-              className="mt-2"
-              loading={isLoading}
-              onClick={async () => {
-                await authService.signInWithMicrosoft();
-              }}
-            >
-              MICROSOFT
-            </Button>
+            {signInMutation.isError && (
+              <div
+                className={cn(
+                  "my-2 rounded-lg border bg-card text-card-foreground shadow-sm p-4 flex items-center gap-2",
+                )}
+                role="alert"
+              >
+                <TriangleAlert className="size-4   text-destructive" />
 
-            <small className="text-destructive">
-              {getError(signInMutation?.error)?.msg}
-            </small>
+                <p className="text-sm text-muted-foreground">
+                  {getError(signInMutation?.error)?.msg}
+                </p>
+              </div>
+            )}
 
             {/* <div className='relative my-2'>
               <div className='absolute inset-0 flex items-center'>

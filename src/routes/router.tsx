@@ -53,6 +53,7 @@ const LoginPage = lazy(() => import("@/modules/auth/pages/login"));
 const ForgotPasswordPage = lazy(
   () => import("@/modules/auth/pages/forgot-password"),
 );
+const SignInLinkPage = lazy(() => import("@/modules/auth/pages/sign-in-link"));
 const ResetPasswordPage = lazy(
   () => import("@/modules/auth/pages/reset-password"),
 );
@@ -180,6 +181,10 @@ const rutasAuth = [
   {
     path: "/olvidaste-contrasena",
     element: <ForgotPasswordPage />,
+  },
+  {
+    path: "/sign-in-link",
+    element: <SignInLinkPage />,
   },
   {
     path: "/restablecer-contrasena",

@@ -13,8 +13,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import type {
-  ForgotPasswordForm,
+import {
+  type ForgotPasswordForm,
   forgotPasswordFormSchema,
 } from "../data/schema";
 import { useAuth } from "../hooks/use-auth";

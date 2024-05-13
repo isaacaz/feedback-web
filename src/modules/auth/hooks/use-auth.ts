@@ -76,14 +76,35 @@ export const useAuth = () => {
     mutationFn: async ({ email }: ForgotPasswordForm) => {
       const response = await authService.resetPassword(email);
       toast.success(
-        "Se ha enviado un correo para restablecer tu contraseña correctamente!"
+        "Se ha enviado un correo para restablecer tu contraseña correctamente!",
       );
       return response;
     },
     onError: (e: any) => {
       toast.error(
         getError(e)?.msg ??
-          "Error al enviar correo de restablecimiento de contraseña"
+          "Error al enviar correo de restablecimiento de contraseña",
+      );
+      throw e;
+    },
+  });
+
+  const signInLinkMutation = useMutation({
+    mutationFn: async ({ email }: ForgotPasswordForm) => {
+      setStatus("in progress");
+
+      const response = await authService.signInWithLink(email);
+      console.log("🚀 ~ mutationFn: ~ response:", response);
+
+      signIn(response.user);
+
+      toast.success("Sesión iniciada con éxito");
+      return response;
+    },
+    onError: (e: any) => {
+      toast.error(
+        getError(e)?.msg ??
+          "Error al enviar correo de restablecimiento de contraseña",
       );
       throw e;
     },
@@ -98,7 +119,7 @@ export const useAuth = () => {
     onError: (e: any) => {
       toast.error(
         getError(e)?.msg ??
-          "Error al actualizar la contraseña, por favor intenta de nuevo."
+          "Error al actualizar la contraseña, por favor intenta de nuevo.",
       );
       throw e;
     },
@@ -112,5 +133,6 @@ export const useAuth = () => {
     forgotPasswordMutation,
     resetPasswordMutation,
     signInMutation,
+    signInLinkMutation,
   };
 };

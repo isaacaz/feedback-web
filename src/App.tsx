@@ -1,7 +1,12 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
-import { onAuthStateChanged } from "firebase/auth";
+import {
+  Unsubscribe,
+  getAuth,
+  getRedirectResult,
+  onAuthStateChanged,
+} from "firebase/auth";
 
 import router from "./routes/router";
 import { FirebaseAuth } from "./firebase/config";
@@ -22,11 +27,21 @@ const App = () => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
-    onAuthStateChanged(FirebaseAuth, async (user) => {
+    let authState: any = null;
+
+    if (authState) authState();
+
+    authState = onAuthStateChanged(FirebaseAuth, async (user) => {
+      console.log("🚀 ~ onAuthStateChanged ~ status:", status);
+      if (status === "in progress") return;
       if (!user) return onLogout();
       onRefresh(user);
     });
-  }, []);
+
+    return () => {
+      authState();
+    };
+  }, [status]);
 
   if (status === "pending") return <Loader />;
 

@@ -23,7 +23,8 @@
         "useExhaustiveDependencies": "warn"
       },
       "a11y": {
-        "noPositiveTabindex": "off"
+        "noPositiveTabindex": "off",
+        "noSvgWithoutTitle": "off"
       },
       "complexity": {
         "noForEach": "off"

@@ -1,9 +1,13 @@
-import { StateCreator, create } from "zustand";
+import { type StateCreator, create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { mountStoreDevtool } from "simple-zustand-devtools";
 import { UserAuth } from "@/modules/auth/data/schema";
 
-export type StatusType = "pending" | "no-authenticated" | "authenticated";
+export type StatusType =
+  | "pending"
+  | "no-authenticated"
+  | "authenticated"
+  | "in progress";
 
 type State = {
   status: StatusType;
@@ -58,7 +62,7 @@ export const useAuthStore = create(
       const { token, ...rest } = state
       return token
     }, */
-  })
+  }),
 );
 
 mountStoreDevtool("auth-store", useAuthStore);

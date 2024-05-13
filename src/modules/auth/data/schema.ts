@@ -8,6 +8,7 @@ export type User = {
   email: string;
   idRol: string;
   rol: Role;
+  provider: "google" | "microsoft" | "email";
 };
 
 export type UserAuth = {
@@ -17,6 +18,7 @@ export type UserAuth = {
   profile: {
     idRol: string;
     rol: Role;
+    provider: "google" | "microsoft" | "email";
   };
   can: {
     [key: string]: string[];
@@ -35,6 +37,13 @@ export const loginFormSchema = z.object({
 });
 
 export const forgotPasswordFormSchema = z.object({
+  email: z
+    .string()
+    .min(1, { message: "Por favor, ingresa tu correo electrónico" })
+    .email({ message: "Dirección de correo electrónico inválida" }),
+});
+
+export const signInLinkFormSchema = z.object({
   email: z
     .string()
     .min(1, { message: "Por favor, ingresa tu correo electrónico" })
@@ -93,4 +102,5 @@ const addFieldIssue = (field: string, ctx: z.RefinementCtx) => {
 
 export type LoginForm = z.infer<typeof loginFormSchema>;
 export type ForgotPasswordForm = z.infer<typeof forgotPasswordFormSchema>;
+export type SignInLinkForm = z.infer<typeof signInLinkFormSchema>;
 export type ResetPasswordForm = z.infer<typeof resetPasswordFormSchema>;
