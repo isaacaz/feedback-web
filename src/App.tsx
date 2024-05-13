@@ -1,35 +1,50 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
-import "./App.css";
+import { Suspense, useEffect, useMemo } from "react";
+import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import { onAuthStateChanged } from "firebase/auth";
 
-function App() {
-	const [count, setCount] = useState(0);
+import router from "./routes/router";
+import { FirebaseAuth } from "./firebase/config";
 
-	return (
-		<>
-			<div>
-				<a href="https://vitejs.dev" target="_blank" rel="noreferrer">
-					<img src={viteLogo} className="logo" alt="Vite logo" />
-				</a>
-				<a href="https://react.dev" target="_blank" rel="noreferrer">
-					<img src={reactLogo} className="logo react" alt="React logo" />
-				</a>
-			</div>
-			<h1>Vite + React</h1>
-			<div className="card">
-				<button type="button" onClick={() => setCount((count) => count + 1)}>
-					count is {count}
-				</button>
-				<p>
-					Edit <code>src/App.tsx</code> and save to test HMR
-				</p>
-			</div>
-			<p className="read-the-docs">
-				Click on the Vite and React logos to learn more
-			</p>
-		</>
-	);
-}
+import { AbilityContext } from "./modules/ability/ability-context";
+import { getAbility } from "./modules/ability/ability";
+import { useAuth } from "./modules/auth/hooks/use-auth";
+import { Loader } from "./modules/shared/components/loader";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+const App = () => {
+  const { status, onRefresh, onLogout, user } = useAuth();
+
+  const ability = useMemo(
+    () => (status === "authenticated" ? getAbility(user?.can) : null),
+    [user?.can, status],
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    onAuthStateChanged(FirebaseAuth, async (user) => {
+      if (!user) return onLogout();
+      onRefresh(user);
+    });
+  }, []);
+
+  if (status === "pending") return <Loader />;
+
+  return (
+    <AbilityContext.Provider value={ability}>
+      <TooltipProvider delayDuration={0}>
+        <Suspense fallback={<Loader />}>
+          <RouterProvider
+            router={createBrowserRouter(router(status === "authenticated"), {
+              basename: import.meta.env.BASE_URL,
+            })}
+          />
+
+          <Toaster />
+        </Suspense>
+      </TooltipProvider>
+    </AbilityContext.Provider>
+  );
+};
 
 export default App;
