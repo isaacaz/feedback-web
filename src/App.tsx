@@ -32,7 +32,6 @@ const App = () => {
     if (authState) authState();
 
     authState = onAuthStateChanged(FirebaseAuth, async (user) => {
-      console.log("🚀 ~ onAuthStateChanged ~ status:", status);
       if (status === "in progress") return;
       if (!user) return onLogout();
       onRefresh(user);

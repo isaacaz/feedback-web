@@ -8,7 +8,7 @@ import { useStore } from "../../hooks/use-store";
 import { useSidebarToggle } from "../../hooks/use-sidebar-toggle";
 import { Outlet } from "react-router-dom";
 import { Suspense } from "react";
-import { Loader } from "lucide-react";
+import { Loader } from "../../components/loader";
 
 export default function AdminV2() {
   const sidebar = useStore(useSidebarToggle, (state) => state);

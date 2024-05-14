@@ -39,11 +39,11 @@ export default function SignInPage() {
 
           <div className="md:p-8 grid place-content-center">
             <div className="mx-auto flex w-full flex-col justify-center space-y-2 sm:w-[350px]">
-              <img
+              {/*     <img
                 src={`${BASE_URL}/img/logo-dark.png`}
                 className="lg:hidden relative m-auto size-20 mb-5"
                 alt="Logo Upds"
-              />
+              /> */}
 
               <div className="flex flex-col space-y-2 text-left">
                 <h1 className="text-2xl font-semibold tracking-tight">
@@ -76,8 +76,8 @@ export default function SignInPage() {
             </div>
           </div>
 
-          <div className="absolute bottom-4 left-4 z-20 mt-auto">
-            <p className="text-xs text-black md:text-white">
+          <div className="hidden lg:block absolute bottom-0 lg:bottom-4  left-0 lg:left-4 z-20 mt-auto">
+            <p className="text-xs text-white">
               <Copyrigth />
             </p>
           </div>

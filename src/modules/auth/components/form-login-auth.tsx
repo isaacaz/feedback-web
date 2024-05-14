@@ -24,7 +24,8 @@ import { TriangleAlert } from "lucide-react";
 interface FormLoginAuth extends HTMLAttributes<HTMLDivElement> {}
 
 export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
-  const { signInMutation } = useAuth();
+  const { signInMutation, signInMicrosoftMutation, signInGoogleMutation } =
+    useAuth();
 
   // const navigate = useNavigate();
 
@@ -43,7 +44,20 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
     return <Navigate to="xdd" replace />;
   };
 
-  const isLoading = signInMutation.isPending;
+  const isLoading =
+    signInMutation.isPending ||
+    signInMicrosoftMutation.isPending ||
+    signInGoogleMutation.isPending;
+
+  const isError =
+    signInMutation.isError ||
+    signInMicrosoftMutation.isError ||
+    signInGoogleMutation.isError;
+
+  const error =
+    signInMutation.error ||
+    signInMicrosoftMutation.error ||
+    signInGoogleMutation.error;
 
   return (
     <div className={cn("grid gap-5 ", className)} {...props}>
@@ -52,9 +66,8 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
           className="w-full "
           variant={"outline"}
           tabIndex={1}
-          onClick={async () => {
-            await authService.signInWithMicrosoft();
-          }}
+          disabled={isLoading}
+          onClick={() => signInMicrosoftMutation.mutate()}
         >
           <Microsoft className="mr-2" /> Continuar con Microsoft
         </Button>
@@ -62,9 +75,8 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
           className="w-full "
           variant={"outline"}
           tabIndex={1}
-          onClick={async () => {
-            await authService.signInWithGoogle();
-          }}
+          disabled={isLoading}
+          onClick={() => signInGoogleMutation.mutate()}
         >
           <Google className="mr-2" /> Continuar con Google
         </Button>
@@ -134,7 +146,7 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
               Iniciar sesión
             </Button>
 
-            {signInMutation.isError && (
+            {isError && (
               <div
                 className={cn(
                   "my-2 rounded-lg border bg-card text-card-foreground shadow-sm p-4 flex items-center gap-2",
@@ -144,42 +156,10 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
                 <TriangleAlert className="size-4   text-destructive" />
 
                 <p className="text-sm text-muted-foreground">
-                  {getError(signInMutation?.error)?.msg}
+                  {getError(error)?.msg}
                 </p>
               </div>
             )}
-
-            {/* <div className='relative my-2'>
-              <div className='absolute inset-0 flex items-center'>
-                <span className='w-full border-t' />
-              </div>
-              <div className='relative flex justify-center text-xs uppercase'>
-                <span className='bg-background px-2 text-muted-foreground'>
-                  Or continue with
-                </span>
-              </div>
-            </div>
-
-            <div className='flex items-center gap-2'>
-              <Button
-                variant='outline'
-                className='w-full'
-                type='button'
-                loading={isLoading}
-                leftSection={<IconBrandGithub className='h-4 w-4' />}
-              >
-                GitHub
-              </Button>
-              <Button
-                variant='outline'
-                className='w-full'
-                type='button'
-                loading={isLoading}
-                leftSection={<IconBrandFacebook className='h-4 w-4' />}
-              >
-                Facebook
-              </Button>
-            </div> */}
           </div>
         </form>
       </Form>

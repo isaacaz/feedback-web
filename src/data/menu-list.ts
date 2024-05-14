@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Package2,
   ShieldX,
+  Building2,
 } from "lucide-react";
 
 type Submenu = {
@@ -83,6 +84,13 @@ export function getMenuList(pathname: string): Group[] {
     {
       groupLabel: "Control de Acceso",
       menus: [
+        {
+          href: "/departments",
+          label: "Departamentos",
+          active: pathname.includes("/departments"),
+          icon: Building2,
+          submenus: [],
+        },
         {
           href: "/users",
           label: "Usuarios",

@@ -59,6 +59,8 @@ const ResetPasswordPage = lazy(
 );
 const TestingPage = lazy(() => import("@/modules/testing/pages"));
 
+import departmentRouter from "@/modules/departments/router";
+
 const rutasProtegidas: RouteObject[] = [
   {
     path: "/",
@@ -140,32 +142,7 @@ const rutasProtegidas: RouteObject[] = [
           },
         ],
       },
-      {
-        path: "faq",
-        children: [
-          {
-            path: "",
-            //element: <FAQPage />,
-          },
-          {
-            path: "create",
-            //  element: <FAQFormPage />,
-          },
-          {
-            path: "edit/:id",
-            // element: <DashboardPage />,
-          },
-        ],
-      },
-      {
-        path: "notificaciones",
-        //  element: <NotificationsPage />,
-      },
-      /*  */
-      {
-        path: "testing",
-        // element: <TestingPage />,
-      },
+      departmentRouter,
     ],
   },
   {

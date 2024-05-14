@@ -12,6 +12,8 @@ import {
   isSignInWithEmailLink,
   signInWithEmailLink,
   getAuth,
+  deleteUser,
+  UserCredential,
 } from "firebase/auth";
 import permissionsService from "@/modules/permissions/services/permissions-service";
 import { FirebaseAuth, FirebaseDB } from "@/firebase";
@@ -48,52 +50,69 @@ const signIn = async (data: LoginForm): Promise<LoginResponse> => {
 
 const signInWithMicrosoft = async () => {
   const provider = new OAuthProvider("microsoft.com");
+  let response: UserCredential | null = null;
 
-  const xd = await signInWithPopup(FirebaseAuth, provider);
-  console.log("🚀 ~ signInWithMicrosoft ~ xd:", xd);
+  try {
+    response = await signInWithPopup(FirebaseAuth, provider);
 
-  const email = xd.user.email;
+    const user = await getProfileByIdUser(response.user.uid);
 
-  console.log("🚀 ~ signInWithMicrosoft ~ email:", email);
-  if (!email) return;
-  const signInMethods = await fetchSignInMethodsForEmail(FirebaseAuth, email);
-  console.log("🚀 ~ signInWithMicrosoft ~ signInMethods:", signInMethods);
+    return {
+      status: true,
+      user,
+    };
+  } catch (e: any) {
+    if (e.code === "user/not-found") {
+      response?.user && (await deleteUser(response.user));
 
-  if (signInMethods.includes(EmailAuthProvider.EMAIL_PASSWORD_SIGN_IN_METHOD)) {
-    // La cuenta ya existe con inicio de sesión con correo electrónico
-    // Vincular la cuenta de Microsoft
+      const error = new Error("Tu cuenta no está registrada en el sistema.");
+      //@ts-expect-error code is not in the Error type
+      error.code = "user/not-found";
 
-    const xd3 = await linkWithPopup(xd.user, provider);
-    console.log("🚀 ~ signInWithMicrosoft ~ xd3:", xd3);
-  } else {
-    // La cuenta no existe con inicio de sesión con correo electrónico
-    // Podrías manejar esto de acuerdo a tus necesidades
-    alert("CUENTA NO VALIDA PARA EL SISMTEMA");
+      throw error;
+    }
+
+    /*  if (e.code === "auth/account-exists-with-different-credential") {
+      const error = new Error("Ya existe una cuenta con este correo.");
+      //@ts-expect-error code is not in the Error type
+      error.code = "auth/account-exists-with-different-credential";
+    } */
+
+    throw e;
   }
 };
 
 const signInWithGoogle = async () => {
   const provider = new OAuthProvider("google.com");
+  let response: UserCredential | null = null;
 
-  const xd = await signInWithPopup(FirebaseAuth, provider);
+  try {
+    response = await signInWithPopup(FirebaseAuth, provider);
 
-  const email = xd.user.email;
+    const user = await getProfileByIdUser(response.user.uid);
 
-  if (!email) return;
+    return {
+      status: true,
+      user,
+    };
+  } catch (e: any) {
+    if (e.code === "user/not-found") {
+      response?.user && (await deleteUser(response.user));
 
-  const signInMethods = await fetchSignInMethodsForEmail(FirebaseAuth, email);
-  console.log("🚀 ~ signInWithGoogle ~ signInMethods:", signInMethods);
+      const error = new Error("Tu cuenta no está registrada en el sistema.");
+      //@ts-expect-error code is not in the Error type
+      error.code = "user/not-found";
 
-  if (signInMethods.includes(EmailAuthProvider.EMAIL_PASSWORD_SIGN_IN_METHOD)) {
-    // La cuenta ya existe con inicio de sesión con correo electrónico
-    // Vincular la cuenta de Microsoft
+      throw error;
+    }
 
-    const xd3 = await linkWithPopup(xd.user, provider);
-    console.log("🚀 ~ signInWithGoogle ~ xd3:", xd3);
-  } else {
-    // La cuenta no existe con inicio de sesión con correo electrónico
-    // Podrías manejar esto de acuerdo a tus necesidades
-    alert("CUENTA NO VALIDA PARA EL SISMTEMA");
+    /*   if (e.code === "auth/account-exists-with-different-credential") {
+      const error = new Error("Ya existe una cuenta con este correo.");
+      //@ts-expect-error code is not in the Error type
+      error.code = "auth/account-exists-with-different-credential";
+    }
+ */
+    throw e;
   }
 };
 

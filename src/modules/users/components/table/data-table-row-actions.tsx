@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { userSchema } from "../data/schema";
+import { userSchema } from "../../data/schema";
 import { Can } from "@/modules/ability/can";
 import { Link } from "react-router-dom";
 

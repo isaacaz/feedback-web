@@ -137,6 +137,8 @@ export const customErrors: { [key: string]: string } = {
     "No tienes un rol asignado, contacta con el administrador si crees que es un error.",
   "user/not-found":
     "No se encontró un usuario con la información proporcionada.",
+  "auth/account-exists-with-different-credential":
+    "Ya existe una cuenta con el mismo correo electrónico. Intenta iniciar sesión con tu correo y contraseña o contacta con soporte.",
 };
 
 export const firebaseError = {

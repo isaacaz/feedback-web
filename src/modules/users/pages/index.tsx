@@ -1,5 +1,5 @@
-import { DataTable } from "../components/data-table";
-import { columns } from "../components/columns";
+import { DataTable } from "../components/table/data-table";
+import { columns } from "../components/table/columns";
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { useUsers } from "../hooks/use-users";

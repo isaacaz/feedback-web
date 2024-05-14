@@ -2,7 +2,7 @@ import { toast } from "react-hot-toast";
 import authService from "../services/auth-service";
 import { useAuthStore } from "../store/use-auth-store";
 import { useMutation } from "@tanstack/react-query";
-import {
+import type {
   ForgotPasswordForm,
   LoginForm,
   ResetPasswordForm,
@@ -27,6 +27,38 @@ export const useAuth = () => {
     onSuccess: () => {
       setStatus("authenticated");
     },
+    onError: (e: any) => {
+      toast.error(getError(e)?.msg ?? "Error al iniciar sesión");
+
+      setStatus("no-authenticated");
+      throw e;
+    },
+  });
+
+  const signInMicrosoftMutation = useMutation({
+    mutationFn: async () => {
+      const response = await authService.signInWithMicrosoft();
+      signIn(response.user);
+      toast.success("Sesión iniciada con éxito");
+      return response;
+    },
+
+    onError: (e: any) => {
+      toast.error(getError(e)?.msg ?? "Error al iniciar sesión");
+
+      setStatus("no-authenticated");
+      throw e;
+    },
+  });
+
+  const signInGoogleMutation = useMutation({
+    mutationFn: async () => {
+      const response = await authService.signInWithGoogle();
+      signIn(response.user);
+      toast.success("Sesión iniciada con éxito");
+      return response;
+    },
+
     onError: (e: any) => {
       toast.error(getError(e)?.msg ?? "Error al iniciar sesión");
 
@@ -133,6 +165,8 @@ export const useAuth = () => {
     forgotPasswordMutation,
     resetPasswordMutation,
     signInMutation,
+    signInMicrosoftMutation,
+    signInGoogleMutation,
     signInLinkMutation,
   };
 };
