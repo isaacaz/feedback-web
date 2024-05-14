@@ -1,7 +1,10 @@
 import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
+/* import DeparmentsPage from "./pages";
+import NewDepartmentPage from "./pages/new";
+import EditDepartmentPage from "./pages/edit"; */
 
-const DepartmentPage = lazy(() => import("@/modules/departments/pages"));
+const DeparmentsPage = lazy(() => import("@/modules/departments/pages"));
 const NewDepartmentPage = lazy(() => import("@/modules/departments/pages/new"));
 const EditDepartmentPage = lazy(
   () => import("@/modules/departments/pages/edit"),
@@ -12,7 +15,7 @@ const router: RouteObject = {
   children: [
     {
       path: "",
-      element: <DepartmentPage />,
+      element: <DeparmentsPage />,
     },
     {
       path: "new",

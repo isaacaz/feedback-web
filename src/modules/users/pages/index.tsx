@@ -6,6 +6,12 @@ import { useUsers } from "../hooks/use-users";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import BreadCrumb from "@/components/custom/breadcrumb";
 
+const breadcrumbItems = [
+  {
+    title: "Usuarios",
+    link: "/users",
+  },
+];
 export default function UsersPage() {
   const usersQuery = useUsers();
 
@@ -16,22 +22,8 @@ export default function UsersPage() {
   const users = usersQuery.data ?? [];
 
   return (
-    <ContentLayout title="Dashboard">
-      <BreadCrumb
-        items={[
-          {
-            title: "Inicio",
-            link: "/",
-          },
-
-          {
-            title: "Dashboard",
-            link: "/dashboard",
-          },
-        ]}
-      />
-
-      <div className="flex flex-col gap-5 p-8 mt-8 rounded-lg border bg-card text-card-foreground shadow-sm">
+    <ContentLayout title="Dashboard" breadcrumbItems={breadcrumbItems}>
+      <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
             title={`Usuarios ${users.length}`}

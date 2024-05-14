@@ -3,7 +3,6 @@ import { columns } from "../components/table/columns";
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
-import BreadCrumb from "@/components/custom/breadcrumb";
 import { useDepartments } from "../hooks/use-departments";
 
 const breadcrumbItems = [

@@ -11,6 +11,7 @@ import {
 import { User, UserWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
 import roleService from "@/modules/roles/services/role-service";
+import { sanitizeData } from "@/lib/sanitize-data";
 
 const FIREBASE_KEY = "Users";
 
@@ -57,6 +58,15 @@ const getById = async (id: string) => {
   } as User;
 };
 
+const existUser = async (email: string) => {
+  const dataRef = collection(FirebaseDB, FIREBASE_KEY);
+  const querySnapshot = query(dataRef, where("email", "==", email));
+
+  const snapshot = await getDocs(querySnapshot);
+
+  return snapshot.docs.length > 0;
+};
+
 const getUsersByRole = async (idRol: string) => {
   console.log("🚀 ~ getUsersByRole ~ idRol:", idRol);
   const dataRef = collection(FirebaseDB, FIREBASE_KEY);
@@ -79,7 +89,19 @@ const getUsersByRole = async (idRol: string) => {
 
 const create = async (data: UserWithoutId) => {
   try {
-    const document = await addDoc(collection(FirebaseDB, FIREBASE_KEY), data);
+    const existAccount = await existUser(data.email);
+
+    if (existAccount) {
+      const error = new Error("User already exists");
+      // @ts-ignore
+      error.code = "auth/email-already-in-use";
+      throw error;
+    }
+
+    const document = await addDoc(
+      collection(FirebaseDB, FIREBASE_KEY),
+      sanitizeData(data),
+    );
     return document.id;
   } catch (e: any) {
     console.log("🚀 ~ create ~ e:", e);
@@ -91,7 +113,7 @@ const update = async (data: Partial<User>) => {
   if (!data.id) return;
 
   try {
-    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, data.id), data);
+    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, data.id), sanitizeData(data));
     return data.id;
   } catch (e: any) {
     console.log("🚀 ~ create ~ e:", e);

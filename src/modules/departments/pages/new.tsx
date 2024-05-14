@@ -12,7 +12,7 @@ const breadcrumbItems = [
   },
 ];
 
-export default function NewUserPage() {
+export default function NewDepartmentPage() {
   return (
     <ContentLayout title="Dashboard" breadcrumbItems={breadcrumbItems}>
       <div className="flex flex-col gap-5 ">

@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Google, Microsoft } from "@/components/custom/icons";
+import { useDepartments } from "@/modules/departments/hooks/use-departments";
 
 interface UserFormProps {
   initialData?: User | UserWithoutId | null;
@@ -57,20 +58,26 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   const rolesQuery = useRoles();
   const roles = rolesQuery.data ?? [];
 
+  const departmentsQuery = useDepartments();
+  const departments = departmentsQuery.data ?? [];
+
   const title = initialData ? "Editar usuario" : "Crear usuario";
   const description = initialData
     ? "Editar una usuario."
     : "Agregar nueva usuario";
   const action = initialData ? "Guardar Cambios" : "Crear";
 
+  const initialDataId =
+    initialData && "id" in initialData ? initialData.id : null;
+
   const defaultValues = initialData ? initialData : {};
 
   const form = useForm<User>({
-    resolver: zodResolver(
-      userSchema.omit(initialData && "id" in initialData ? {} : { id: true }),
-    ),
+    resolver: zodResolver(userSchema.omit(initialDataId ? {} : { id: true })),
     defaultValues,
   });
+
+  const isEdit = Boolean(initialDataId) || Boolean(form.getValues("id"));
 
   const onSubmit = async (data: User) => {
     console.log("🚀 ~ onSubmit ~ data:", data);
@@ -93,7 +100,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="w-full space-y-8"
+          className="w-full space-y-2"
         >
           <FormField
             control={form.control}
@@ -122,6 +129,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                 <FormControl>
                   <Input
                     {...field}
+                    disabled={isEdit}
                     type="emai"
                     placeholder="Correo del usuario"
                     value={field.value || ""}
@@ -141,6 +149,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
+                  disabled={isEdit}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -232,6 +241,71 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                                 )}
                               />
                               {rol.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="idDepartment"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Departamento</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        className={cn(
+                          " justify-between",
+                          !field.value && "text-muted-foreground",
+                        )}
+                      >
+                        {field.value
+                          ? departments?.find(
+                              (department) => department.id === field.value,
+                            )?.name
+                          : "Selecciona un departamento "}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder="Buscar..." />
+                      <CommandEmpty>No hay resultados</CommandEmpty>
+                      <CommandList>
+                        <CommandGroup>
+                          {departments.map((department) => (
+                            <CommandItem
+                              value={department.name}
+                              key={department.id}
+                              onSelect={() => {
+                                form.setValue(
+                                  "idDepartment",
+                                  department.id || "",
+                                );
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  department.id === field.value
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                              {department.name}
                             </CommandItem>
                           ))}
                         </CommandGroup>

@@ -4,7 +4,7 @@ const defaultMessage =
   "Error inesperado, por favor intenta de nuevo. Si el problema persiste contacta al soporte técnico.";
 
 export const getError = (error: any) => {
-  if (!error) return null;
+  if (!error) return { code: "", msg: "" };
 
   if (!error?.code) return { code: "unknown", msg: defaultMessage };
 

@@ -1,5 +1,12 @@
 rules_version = '2';
 
+// COLECTIONS
+// 1. Users
+// 2. Permissions
+// 3. Roles
+// 4. Deparments
+
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -15,5 +22,8 @@ service cloud.firestore {
     match /{document=**} {
       allow read, write: if request.time < timestamp.date(2024, 6, 12);
     }
+
+
   }
 }
+

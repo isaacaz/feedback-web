@@ -47,20 +47,6 @@ export const columns: ColumnDef<Department>[] = [
     },
   },
   {
-    accessorKey: "location",
-
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Ubicacion" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("location") ?? "N/A"}
-        </span>
-      </div>
-    ),
-  },
-  {
     accessorKey: "head",
     /*   accessorFn: (row) =>
       row?.ofertaMateria?.materia ? row.ofertaMateria.materia.nombre : 'S/N', */
@@ -71,6 +57,20 @@ export const columns: ColumnDef<Department>[] = [
       <div className="flex space-x-2">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
           {row.getValue("head") || "N/A"}
+        </span>
+      </div>
+    ),
+  },
+  {
+    accessorKey: "location",
+
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Ubicacion" />
+    ),
+    cell: ({ row }) => (
+      <div className="flex space-x-2">
+        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+          {row.getValue("location") ?? "N/A"}
         </span>
       </div>
     ),

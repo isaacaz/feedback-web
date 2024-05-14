@@ -139,6 +139,8 @@ export const customErrors: { [key: string]: string } = {
     "No se encontró un usuario con la información proporcionada.",
   "auth/account-exists-with-different-credential":
     "Ya existe una cuenta con el mismo correo electrónico. Intenta iniciar sesión con tu correo y contraseña o contacta con soporte.",
+  "auth/email-already-in-use":
+    "El correo electrónico ya está en uso por otro usuario.",
 };
 
 export const firebaseError = {

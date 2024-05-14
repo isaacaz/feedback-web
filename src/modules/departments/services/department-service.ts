@@ -12,7 +12,7 @@ import type { Department, DepartmentWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
 import { sanitizeData } from "@/lib/sanitize-data";
 
-const FIREBASE_KEY = "Deparments";
+const FIREBASE_KEY = "Departments";
 
 const getAll = async () => {
   try {
