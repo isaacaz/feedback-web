@@ -9,14 +9,12 @@ import {
   linkWithPopup,
   fetchSignInMethodsForEmail,
   EmailAuthProvider,
-  linkWithRedirect,
   isSignInWithEmailLink,
   signInWithEmailLink,
-  signInWithRedirect,
   getAuth,
-  getRedirectResult,
 } from "firebase/auth";
 import permissionsService from "@/modules/permissions/services/permissions-service";
+import { FirebaseAuth, FirebaseDB } from "@/firebase";
 import type {
   LoginForm,
   LoginResponse,
@@ -24,8 +22,8 @@ import type {
   UserAuth,
 } from "@/modules/auth/data/schema";
 import roleService from "@/modules/roles/services/role-service";
-import { FirebaseAuth, FirebaseDB } from "@/firebase";
-import { sleep } from "@/lib/sleep";
+
+const validProviders = ["microsoft.com", "google.com"];
 
 const FIREBASE_USER_KEY = "Users";
 
@@ -74,6 +72,31 @@ const signInWithMicrosoft = async () => {
   }
 };
 
+const signInWithGoogle = async () => {
+  const provider = new OAuthProvider("google.com");
+
+  const xd = await signInWithPopup(FirebaseAuth, provider);
+
+  const email = xd.user.email;
+
+  if (!email) return;
+
+  const signInMethods = await fetchSignInMethodsForEmail(FirebaseAuth, email);
+  console.log("🚀 ~ signInWithGoogle ~ signInMethods:", signInMethods);
+
+  if (signInMethods.includes(EmailAuthProvider.EMAIL_PASSWORD_SIGN_IN_METHOD)) {
+    // La cuenta ya existe con inicio de sesión con correo electrónico
+    // Vincular la cuenta de Microsoft
+
+    const xd3 = await linkWithPopup(xd.user, provider);
+    console.log("🚀 ~ signInWithGoogle ~ xd3:", xd3);
+  } else {
+    // La cuenta no existe con inicio de sesión con correo electrónico
+    // Podrías manejar esto de acuerdo a tus necesidades
+    alert("CUENTA NO VALIDA PARA EL SISMTEMA");
+  }
+};
+
 const signInWithLink = async (email: string) => {
   if (!isSignInWithEmailLink(FirebaseAuth, window.location.href)) {
     throw new Error("El link no es válido.");
@@ -89,26 +112,14 @@ const signInWithLink = async (email: string) => {
 
   const user = await getProfileByIdUser(uid);
 
-  if (user.profile.provider === "microsoft") {
-    const provider = new OAuthProvider("microsoft.com");
+  if (validProviders.includes(user.profile.provider)) {
+    const provider = new OAuthProvider(user.profile.provider);
 
     const currentUser = getAuth().currentUser;
 
     if (!currentUser) throw new Error("No user currently signed in.");
 
-    const lol = await linkWithPopup(currentUser, provider);
-
-    /*  const result = await getRedirectResult(getAuth());
-
-    console.log("🚀 ~ .then ~ result:", result);
-
-    if (!result) return;
-
-    const credential = OAuthProvider.credentialFromResult(result);
-    if (credential) {
-      const user = result.user;
-      console.log("🚀 ~ getRedirectResult ~ user:", user);
-    } */
+    await linkWithPopup(currentUser, provider);
   }
 
   return {
@@ -205,10 +216,11 @@ const signOut = async () => {
 export default {
   signIn,
   signInWithMicrosoft,
+  signInWithGoogle,
+  signInWithLink,
   getProfileByIdUser,
   signOut,
   resetPassword,
   changePassword,
   changePasswordReset,
-  signInWithLink,
 };

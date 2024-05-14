@@ -5,23 +5,15 @@ export function Footer() {
     <div className="supports-backdrop-blur:bg-background/60 z-20 w-full shadow bg-background/95 backdrop-blur">
       <div className="mx-4 md:mx-8 flex h-14 items-center">
         <p className="text-xs md:text-sm leading-loose text-muted-foreground text-left">
-          Built on top of{" "}
+          SECAC v1.0 © {new Date().getFullYear()} . Todos los derechos
+          reservados. Desarrollado por{" "}
           <Link
-            to="https://ui.shadcn.com"
+            to="mailto:danteariastarifa@gmail.com"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium underline underline-offset-4"
           >
-            shadcn/ui
-          </Link>
-          . The source code is available on{" "}
-          <Link
-            to="https://github.com/salimi-my/shadcn-ui-sidebar"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium underline underline-offset-4"
-          >
-            GitHub
+            Dante Emanuel Arias Tarifa
           </Link>
           .
         </p>

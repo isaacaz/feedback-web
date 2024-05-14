@@ -6,11 +6,11 @@ import { useUser } from "../hooks/use-users";
 const breadcrumbItems = [
   {
     title: "Usuarios",
-    link: "/usuarios",
+    link: "/users",
   },
   {
     title: "Nuevo",
-    link: "/usuarios/new",
+    link: "/users/new",
   },
 ];
 

@@ -63,7 +63,7 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
           variant={"outline"}
           tabIndex={1}
           onClick={async () => {
-            await authService.signInWithMicrosoft();
+            await authService.signInWithGoogle();
           }}
         >
           <Google className="mr-2" /> Continuar con Google

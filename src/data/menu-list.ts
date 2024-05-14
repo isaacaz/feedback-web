@@ -5,6 +5,8 @@ import {
   Bookmark,
   SquarePen,
   LayoutGrid,
+  Package2,
+  ShieldX,
 } from "lucide-react";
 
 type Submenu = {
@@ -32,7 +34,7 @@ export function getMenuList(pathname: string): Group[] {
       groupLabel: "",
       menus: [
         {
-          href: "/dashboard",
+          href: "/",
           label: "Dashboard",
           active: pathname.includes("/dashboard"),
           icon: LayoutGrid,
@@ -41,11 +43,11 @@ export function getMenuList(pathname: string): Group[] {
       ],
     },
     {
-      groupLabel: "Contents",
+      groupLabel: "Gestión de Contenidos",
       menus: [
-        {
+        /*    {
           href: "",
-          label: "Posts",
+          label: "Niveles",
           active: pathname.includes("/posts"),
           icon: SquarePen,
           submenus: [
@@ -60,36 +62,67 @@ export function getMenuList(pathname: string): Group[] {
               active: pathname === "/posts/new",
             },
           ],
-        },
+        }, */
         {
-          href: "/categories",
-          label: "Categories",
+          href: "/niveles",
+          label: "Niveles",
           active: pathname.includes("/categories"),
           icon: Bookmark,
           submenus: [],
         },
-        {
+        /*  {
           href: "/tags",
           label: "Tags",
           active: pathname.includes("/tags"),
           icon: Tag,
           submenus: [],
-        },
+        }, */
       ],
     },
+
     {
-      groupLabel: "Settings",
+      groupLabel: "Control de Acceso",
       menus: [
         {
           href: "/users",
-          label: "Users",
+          label: "Usuarios",
           active: pathname.includes("/users"),
           icon: Users,
           submenus: [],
         },
         {
+          href: "/roles",
+          label: "Roles",
+          active: pathname.includes("/roles"),
+          icon: ShieldX,
+          submenus: [],
+        },
+        {
+          href: "",
+          label: "Permisos",
+          active: pathname.includes("/posts"),
+          icon: Package2,
+          submenus: [
+            {
+              href: "/permission-modules",
+              label: "Modulos",
+              active: pathname === "/permissions-modules",
+            },
+            {
+              href: "/permissions",
+              label: "Permisos",
+              active: pathname === "/permissions",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      groupLabel: "Ajustes",
+      menus: [
+        {
           href: "/account",
-          label: "Account",
+          label: "Cuenta",
           active: pathname.includes("/account"),
           icon: Settings,
           submenus: [],

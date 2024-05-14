@@ -57,6 +57,7 @@ const SignInLinkPage = lazy(() => import("@/modules/auth/pages/sign-in-link"));
 const ResetPasswordPage = lazy(
   () => import("@/modules/auth/pages/reset-password"),
 );
+const TestingPage = lazy(() => import("@/modules/testing/pages"));
 
 const rutasProtegidas: RouteObject[] = [
   {
@@ -94,10 +95,10 @@ const rutasProtegidas: RouteObject[] = [
       },
       {
         path: "roles",
-        //  element: <RolesPage />,
+        element: <RolesPage />,
       },
       {
-        path: "permisos-modulos",
+        path: "permission-modules",
         children: [
           {
             path: "",
@@ -110,7 +111,7 @@ const rutasProtegidas: RouteObject[] = [
         ],
       },
       {
-        path: "permisos",
+        path: "permissions",
         children: [
           {
             path: "",
@@ -123,7 +124,7 @@ const rutasProtegidas: RouteObject[] = [
         ],
       },
       {
-        path: "usuarios",
+        path: "users",
         children: [
           {
             path: "",
@@ -192,7 +193,7 @@ const rutasAuth = [
   },
   {
     path: "testing",
-    // element: <TestingPage />,
+    element: <TestingPage />,
   },
   {
     path: "/*",

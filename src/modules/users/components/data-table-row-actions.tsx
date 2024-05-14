@@ -38,7 +38,7 @@ export function DataTableRowActions<TData>({
       <DropdownMenuContent align="end" className="w-[160px]">
         <Can I="ACTUALIZAR" a="USUARIO">
           <DropdownMenuItem asChild>
-            <Link to={`/usuarios/edit/${user.id}`}>Editar</Link>
+            <Link to={`/users/edit/${user.id}`}>Editar</Link>
           </DropdownMenuItem>
         </Can>
 

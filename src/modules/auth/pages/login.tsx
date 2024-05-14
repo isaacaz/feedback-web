@@ -15,7 +15,7 @@ export default function SignInPage() {
         <div
           className={cn([
             "rounded-lg border bg-card text-card-foreground shadow-sm p-8",
-            "lg:p-0 grid lg:grid-cols-2 ",
+            "lg:p-0 grid lg:grid-cols-2 lg:border-none ",
           ])}
         >
           <div

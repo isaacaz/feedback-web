@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -12,7 +13,7 @@ import {
 } from "@/components/ui/form";
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
-import { User, UserWithoutId, userSchema } from "../data/schema";
+import { type User, type UserWithoutId, userSchema } from "../data/schema";
 
 import { useNavigate } from "react-router-dom";
 import {
@@ -34,6 +35,14 @@ import { useUserCreate } from "../hooks/use-user-create";
 import { Input } from "@/components/ui/input";
 import { useRoles } from "@/modules/roles/hooks/use-roles";
 import { useUserUpdate } from "../hooks/use-user-update";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Google, Microsoft } from "@/components/custom/icons";
 
 interface UserFormProps {
   initialData?: User | UserWithoutId | null;
@@ -58,7 +67,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
 
   const form = useForm<User>({
     resolver: zodResolver(
-      userSchema.omit(initialData && "id" in initialData ? {} : { id: true })
+      userSchema.omit(initialData && "id" in initialData ? {} : { id: true }),
     ),
     defaultValues,
   });
@@ -71,7 +80,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
       const id = await userCreateMutation.mutateAsync(data);
     }
 
-    navigate("/usuarios");
+    navigate("/users");
   };
 
   return (
@@ -125,6 +134,42 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
 
           <FormField
             control={form.control}
+            name="provider"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Proveedor de Autenticacion</FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona un proveedor de autenticacion" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="google.com">
+                      <div className="flex flex-row items-center gap-2">
+                        <Google /> Google
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="microsoft.com">
+                      <div className="flex flex-row items-center gap-2">
+                        <Microsoft /> Microsoft
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormDescription>
+                  Permite a los usuarios autenticarse con Google o Microsoft
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="position"
             render={({ field }) => (
               <FormItem>
@@ -154,7 +199,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                         role="combobox"
                         className={cn(
                           " justify-between",
-                          !field.value && "text-muted-foreground"
+                          !field.value && "text-muted-foreground",
                         )}
                       >
                         {field.value
@@ -183,7 +228,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                                   "mr-2 h-4 w-4",
                                   rol.id === field.value
                                     ? "opacity-100"
-                                    : "opacity-0"
+                                    : "opacity-0",
                                 )}
                               />
                               {rol.name}

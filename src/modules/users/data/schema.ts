@@ -8,6 +8,7 @@ export const userSchema = z.object({
   position: z.string().optional(),
   idRol: z.string(),
   rol: roleSchema.optional().nullable(),
+  provider: z.enum(["google.com", "microsoft.com"]).optional(),
   /* permissions: z.array(permissionSchema).default([]), */
 });
 

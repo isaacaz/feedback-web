@@ -8,10 +8,11 @@ export default function PlaceholderContent() {
         <div className="flex justify-center items-center h-full">
           <div className="flex flex-col relative">
             <img
-              src="/SANBOX/secac/img/logo-light.png"
+              src="/SANDBOX/secac/img/logo-light.png"
               alt="Placeholder Logo"
+              className="size-60"
             />
-            <div className="absolute -bottom-8 right-0">
+            <div className="">
               <Link
                 to="https://www.freepik.com"
                 target="_blank"

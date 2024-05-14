@@ -1,6 +1,7 @@
-import { PermissionModule } from "@/modules/permission-modules/data/schema";
-import { Role } from "@/modules/roles/data/schema";
+import type { Role } from "@/modules/roles/data/schema";
 import z from "zod";
+
+export type AuthProvider = "google.com" | "microsoft.com";
 
 export type User = {
   id: string;
@@ -8,7 +9,7 @@ export type User = {
   email: string;
   idRol: string;
   rol: Role;
-  provider: "google" | "microsoft" | "email";
+  provider: AuthProvider;
 };
 
 export type UserAuth = {
@@ -18,7 +19,7 @@ export type UserAuth = {
   profile: {
     idRol: string;
     rol: Role;
-    provider: "google" | "microsoft" | "email";
+    provider: AuthProvider;
   };
   can: {
     [key: string]: string[];

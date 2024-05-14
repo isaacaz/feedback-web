@@ -10,7 +10,7 @@ import { FirebaseDB } from "@/firebase";
 import permissionsService from "../../permissions/services/permissions-service";
 import type { PermissionModule } from "../data/schema";
 
-const FIREBASE_KEY = "PERMISSION_MODULES";
+const FIREBASE_KEY = "PermissionModules";
 
 const getAll = async () => {
   const dataRef = collection(FirebaseDB, FIREBASE_KEY);
@@ -58,7 +58,7 @@ const getAllWithPermissions = async () => {
         ...data,
         permissions,
       } as PermissionModule;
-    })
+    }),
   );
   return data;
 };

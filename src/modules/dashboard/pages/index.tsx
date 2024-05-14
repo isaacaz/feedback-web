@@ -10,7 +10,7 @@ export default function DashboardPage() {
       <BreadCrumb
         items={[
           {
-            title: "Home",
+            title: "Inicio",
             link: "/",
           },
 
@@ -23,13 +23,13 @@ export default function DashboardPage() {
 
       <PlaceholderContent />
 
-      <Button
+      {/*    <Button
         onClick={() => {
-          unlink(getAuth().currentUser, "microsoft.com");
+          unlink(getAuth().currentUser, "google.com");
         }}
       >
         UNLINK
-      </Button>
+      </Button> */}
     </ContentLayout>
   );
 }
