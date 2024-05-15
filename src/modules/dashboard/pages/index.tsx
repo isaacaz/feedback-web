@@ -6,21 +6,20 @@ import { getAuth, unlink } from "firebase/auth";
 
 export default function DashboardPage() {
   return (
-    <ContentLayout title="Dashboard">
-      <BreadCrumb
-        items={[
-          {
-            title: "Inicio",
-            link: "/",
-          },
+    <ContentLayout
+      title="Dashboard"
+      breadcrumbItems={[
+        {
+          title: "Inicio",
+          link: "/",
+        },
 
-          {
-            title: "Dashboard",
-            link: "/dashboard",
-          },
-        ]}
-      />
-
+        {
+          title: "Dashboard",
+          link: "/dashboard",
+        },
+      ]}
+    >
       <PlaceholderContent />
 
       {/*    <Button

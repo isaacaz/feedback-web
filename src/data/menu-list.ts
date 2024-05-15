@@ -65,9 +65,9 @@ export function getMenuList(pathname: string): Group[] {
           ],
         }, */
         {
-          href: "/niveles",
+          href: "/levels",
           label: "Niveles",
-          active: pathname.includes("/categories"),
+          active: pathname.includes("/levels"),
           icon: Bookmark,
           submenus: [],
         },

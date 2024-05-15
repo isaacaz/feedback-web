@@ -60,6 +60,7 @@ const ResetPasswordPage = lazy(
 const TestingPage = lazy(() => import("@/modules/testing/pages"));
 
 import departmentRouter from "@/modules/departments/router";
+import levelRouter from "@/modules/levels/router";
 
 const rutasProtegidas: RouteObject[] = [
   {
@@ -143,6 +144,7 @@ const rutasProtegidas: RouteObject[] = [
         ],
       },
       departmentRouter,
+      levelRouter,
     ],
   },
   {
