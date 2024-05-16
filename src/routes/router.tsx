@@ -59,8 +59,10 @@ const ResetPasswordPage = lazy(
 );
 const TestingPage = lazy(() => import("@/modules/testing/pages"));
 
+import authRouter from "@/modules/auth/router";
 import departmentRouter from "@/modules/departments/router";
 import levelRouter from "@/modules/levels/router";
+import satisfactionSurveyRouter from "@/modules/satisfaction-survey/router";
 
 const rutasProtegidas: RouteObject[] = [
   {
@@ -147,33 +149,7 @@ const rutasProtegidas: RouteObject[] = [
       levelRouter,
     ],
   },
-  {
-    path: "/*",
-    element: <Navigate to="" />,
-  },
-];
-
-const rutasAuth = [
-  {
-    path: "/",
-    element: <LoginPage />,
-  },
-  {
-    path: "/olvidaste-contrasena",
-    element: <ForgotPasswordPage />,
-  },
-  {
-    path: "/sign-in-link",
-    element: <SignInLinkPage />,
-  },
-  {
-    path: "/restablecer-contrasena",
-    element: <ResetPasswordPage />,
-  },
-  {
-    path: "testing",
-    element: <TestingPage />,
-  },
+  satisfactionSurveyRouter,
   {
     path: "/*",
     element: <Navigate to="" />,
@@ -183,7 +159,7 @@ const rutasAuth = [
 const router = (estaLogeado: boolean) => [
   {
     path: "",
-    children: estaLogeado ? rutasProtegidas : rutasAuth,
+    children: estaLogeado ? rutasProtegidas : authRouter,
   },
 ];
 
