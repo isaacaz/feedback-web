@@ -19,14 +19,20 @@ import { AlertCircle, Check } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-interface ForgotFormProps extends HTMLAttributes<HTMLDivElement> {}
+interface ForgotFormProps extends HTMLAttributes<HTMLDivElement> {
+  initialEmail?: string;
+}
 
-export function FormSignInLink({ className, ...props }: ForgotFormProps) {
+export function FormSignInLink({
+  className,
+  initialEmail: email = "",
+  ...props
+}: ForgotFormProps) {
   const { signInLinkMutation } = useAuth();
 
   const form = useForm<SignInLinkForm>({
     resolver: zodResolver(signInLinkFormSchema),
-    defaultValues: { email: "" },
+    defaultValues: { email },
   });
 
   const onSubmit = async (data: SignInLinkForm) => {

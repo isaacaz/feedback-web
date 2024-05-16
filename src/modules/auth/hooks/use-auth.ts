@@ -8,6 +8,7 @@ import type {
   ResetPasswordForm,
 } from "../data/schema";
 import { getError } from "@/modules/shared/lib/get-error";
+import { confirm } from "@/modules/shared/components/confirm";
 
 export const useAuth = () => {
   const authStore = useAuthStore();
@@ -104,6 +105,17 @@ export const useAuth = () => {
     await authService.signOut();
   };
 
+  const handleLogout = async () => {
+    if (
+      await confirm({
+        title: "Cerrar sesión",
+        description: "¿Estás seguro de que deseas cerrar sesión?",
+      })
+    ) {
+      onLogout();
+    }
+  };
+
   const forgotPasswordMutation = useMutation({
     mutationFn: async ({ email }: ForgotPasswordForm) => {
       const response = await authService.resetPassword(email);
@@ -162,6 +174,7 @@ export const useAuth = () => {
     onLogin,
     onRefresh,
     onLogout,
+    handleLogout,
     forgotPasswordMutation,
     resetPasswordMutation,
     signInMutation,

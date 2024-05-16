@@ -123,7 +123,7 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
                   <div className="flex items-center justify-between">
                     <FormLabel>Contraseña</FormLabel>
                     <Link
-                      to="/olvidaste-contrasena"
+                      to="/forget-password"
                       className="text-sm font-medium text-muted-foreground hover:opacity-75"
                       tabIndex={6}
                     >

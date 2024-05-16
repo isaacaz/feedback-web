@@ -20,7 +20,7 @@ export default function ForgotPasswordPage() {
               alt="Logo Upds"
             />
 
-            <h1 className="text-xl font-medium">Upds App</h1>
+            <h1 className="text-xl font-medium">SECAC</h1>
           </div>
           <Card className="p-6">
             <div className="mb-2 flex flex-col space-y-2 text-left">
