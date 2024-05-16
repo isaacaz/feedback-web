@@ -7,6 +7,7 @@ import {
 
 import { FirebaseStorage } from "@/firebase";
 import resourceService from "@/modules/resources/services/resource-service";
+import { Resource } from "@/modules/resources/data/schema";
 
 export type StorageFolder = "images";
 
@@ -24,7 +25,7 @@ type Params = {
   storage?: StorageFolder;
 };
 
-const onUploadFile = async (params: Params) => {
+const onUploadFile = async (params: Params): Promise<Resource> => {
   const { extraName = [], file, storage } = params;
 
   const storageRef = ref(FirebaseStorage, `${storage}/`);
