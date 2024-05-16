@@ -32,7 +32,7 @@ import { confirm } from "@/modules/shared/components/confirm";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 
 export function UserNav() {
-  const { onLogout, user } = useAuth();
+  const { handleLogout, user } = useAuth();
 
   const { name } = user;
 
@@ -41,17 +41,6 @@ export function UserNav() {
     .map((n) => n[0])
     .join("")
     .slice(0, 2);
-
-  const handleLogout = async () => {
-    if (
-      await confirm({
-        title: "Cerrar sesión",
-        description: "¿Estás seguro de que deseas cerrar sesión?",
-      })
-    ) {
-      onLogout();
-    }
-  };
 
   return (
     <DropdownMenu>

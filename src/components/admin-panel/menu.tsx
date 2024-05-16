@@ -14,6 +14,7 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
 
 interface MenuProps {
   isOpen: boolean | undefined;
@@ -22,6 +23,8 @@ interface MenuProps {
 export function Menu({ isOpen }: MenuProps) {
   const pathname = useLocation().pathname;
   const menuList = getMenuList(pathname);
+
+  const { handleLogout } = useAuth();
 
   return (
     <ScrollArea className="[&>div>div[style]]:!block">
@@ -108,7 +111,7 @@ export function Menu({ isOpen }: MenuProps) {
               <Tooltip delayDuration={100}>
                 <TooltipTrigger asChild>
                   <Button
-                    onClick={() => {}}
+                    onClick={handleLogout}
                     variant="outline"
                     className="w-full justify-center h-10 mt-5"
                   >
