@@ -1,5 +1,5 @@
+import { Resource } from "@/modules/resources/data/schema";
 import { getError } from "@/modules/shared/lib/get-error";
-import { FileUpload } from "@/modules/storage/data/schema";
 import storageService, {
   type StorageFolder,
 } from "@/modules/storage/services/storage-service";
@@ -8,7 +8,7 @@ import { toast } from "react-hot-toast";
 
 interface UseUploadFileProps {
   storage?: StorageFolder;
-  onCompleted?: (data: FileUpload[]) => void;
+  onCompleted?: (data: Resource[]) => void;
   clearOnCompleted?: boolean;
 }
 
@@ -18,7 +18,7 @@ export function useUploadFile(
     clearOnCompleted: false,
   },
 ) {
-  const [uploadedFiles, setUploadedFiles] = React.useState<FileUpload[]>([]);
+  const [uploadedFiles, setUploadedFiles] = React.useState<Resource[]>([]);
   const [progresses, setProgresses] = React.useState<Record<string, number>>(
     {},
   );

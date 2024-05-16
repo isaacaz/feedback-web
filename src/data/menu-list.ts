@@ -8,6 +8,7 @@ import {
   Package2,
   ShieldX,
   Building2,
+  Smile,
 } from "lucide-react";
 
 type Submenu = {
@@ -39,6 +40,13 @@ export function getMenuList(pathname: string): Group[] {
           label: "Dashboard",
           active: pathname.includes("/dashboard"),
           icon: LayoutGrid,
+          submenus: [],
+        },
+        {
+          href: "/satisfaction-survey",
+          label: "Calificación de Experiencia",
+          active: pathname.includes("/satisfaction-survey"),
+          icon: Smile,
           submenus: [],
         },
       ],
