@@ -39,6 +39,7 @@ const getAll = async () => {
 };
 
 const getById = async (id: string): Promise<Resource | null> => {
+  // get where state doc is true
   const docRef = doc(FirebaseDB, FIREBASE_KEY, id);
   const docSnap = await getDoc(docRef);
 
@@ -50,7 +51,7 @@ const getById = async (id: string): Promise<Resource | null> => {
     throw error;
   } */
 
-  if (!docSnap.exists()) return null;
+  if (!docSnap.exists() || !docSnap.data().state) return null;
 
   const data = {
     ...docSnap.data(),
