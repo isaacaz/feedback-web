@@ -212,8 +212,8 @@ const footer = `
 export const generateNewUserEmail = (username: string, link: string) => {
   return `
   <p class="paragraph">¡Hola ${username}!</p>
-  <p class="paragraph">Bienvenido a UPDS App.</p>
-  <p class="paragraph">Tu cuenta ha sido creada exitosamente. Accede al sistema haciendo click <a href="${link}" class="link">aquí</a>   <span>${link}</span></p>
+  <p class="paragraph">Bienvenido a SECAC.</p>
+  <p class="paragraph">Tu cuenta ha sido creada exitosamente. Accede al sistema haciendo click <a href="${link}" class="link">aquí</a>  </p>
  `;
 };
 

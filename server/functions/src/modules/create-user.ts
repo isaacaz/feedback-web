@@ -26,7 +26,7 @@ export const createUser = onDocumentCreated(
     const email = user.email;
 
     const link = await admin.auth().generateSignInWithEmailLink(email, {
-      url: `${CONSTANTS.BASE_URL}/sign-in-link`,
+      url: `${CONSTANTS.BASE_URL}/sign-in-link/${email}`,
     });
 
     console.log(link);
