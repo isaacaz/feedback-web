@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import type { Level } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
+import resourceService from "@/modules/resources/services/resource-service";
 
 const FIREBASE_KEY = "Levels";
 
@@ -21,15 +22,20 @@ const getAll = async () => {
     const querySnapshot = query(dataRef, where("state", "==", true));
     const snapshot = await getDocs(querySnapshot);
 
-    const data = snapshot.docs.map((doc) => {
-      const data = doc.data();
-      const id = doc.id;
+    const data = await Promise.all(
+      snapshot.docs.map(async (doc) => {
+        const data = doc.data();
+        const id = doc.id;
 
-      return {
-        id,
-        ...data,
-      } as Level;
-    });
+        const resource = await resourceService.getById(data.idResource);
+
+        return {
+          ...data,
+          id,
+          resource,
+        } as Level;
+      }),
+    );
 
     return data;
   } catch (e: any) {

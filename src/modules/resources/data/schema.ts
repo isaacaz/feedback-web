@@ -5,7 +5,9 @@ export const resourceSchema = z.object({
   name: z.string(),
   url: z.string(),
   mimeType: z.string(),
-  state: z.boolean(),
+  ref: z.string(),
+  state: z.boolean().default(true),
 });
 
 export type Resource = z.infer<typeof resourceSchema>;
+export type ResourceWithoutId = Omit<Resource, "id">;

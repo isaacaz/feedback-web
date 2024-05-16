@@ -10,7 +10,7 @@ import {
   where,
   setDoc,
 } from "firebase/firestore";
-import { Role } from "../data/schema";
+import type { Resource, ResourceWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
 
 const FIREBASE_KEY = "Resources";
@@ -28,7 +28,7 @@ const getAll = async () => {
       return {
         id,
         ...data,
-      } as Role;
+      } as Resource;
     });
 
     return data;
@@ -38,7 +38,7 @@ const getAll = async () => {
   }
 };
 
-const getById = async (id: string): Promise<Role | null> => {
+const getById = async (id: string): Promise<Resource | null> => {
   const docRef = doc(FirebaseDB, FIREBASE_KEY, id);
   const docSnap = await getDoc(docRef);
 
@@ -55,12 +55,12 @@ const getById = async (id: string): Promise<Role | null> => {
   const data = {
     ...docSnap.data(),
     id: docSnap.id,
-  } as Role;
+  } as Resource;
 
   return data;
 };
 
-const create = async (data: Role) => {
+const create = async (data: ResourceWithoutId) => {
   try {
     const doc = await addDoc(collection(FirebaseDB, FIREBASE_KEY), data);
     return doc.id;
@@ -83,7 +83,7 @@ const remove = async (id: string) => {
   }
 };
 
-const update = async (data: Partial<Role>) => {
+/* const update = async (data: Partial<Resource>) => {
   try {
     const { id, ...rest } = data;
     const docRef = doc(FirebaseDB, FIREBASE_KEY, `${id}`);
@@ -94,7 +94,7 @@ const update = async (data: Partial<Role>) => {
   }
 };
 
-const insertWithId = async (data: Role) => {
+const insertWithId = async (data: Resource) => {
   if (!data.id) return;
 
   try {
@@ -107,13 +107,11 @@ const insertWithId = async (data: Role) => {
     console.log("🚀 ~ create ~ e:", e);
     throw e;
   }
-};
+}; */
 
 export default {
   getAll,
   getById,
   create,
   remove,
-  update,
-  insertWithId,
 };
