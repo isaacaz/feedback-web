@@ -7,7 +7,8 @@ export const levelSchema = z.object({
   description: z.string().optional(),
   state: z.boolean().default(true),
   idResource: z.string(),
-  resource: resourceSchema.optional(),
+  resource: resourceSchema.optional().nullable(),
+  scale: z.number().default(-1),
 });
 
 export type Level = z.infer<typeof levelSchema>;

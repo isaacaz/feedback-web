@@ -80,3 +80,38 @@ export const useLevelDelete = () => {
     levelDeleteMutation,
   };
 };
+
+export const useLevelUpdateAllScales = () => {
+  const queryClient = useQueryClient();
+
+  const levelUpdateAllScalesMutation = useMutation({
+    mutationFn: (data: Level[]) => {
+      return toast.promise(levelService.updateAllScales(data), {
+        loading: "Actualizando niveles...",
+        error: "Error",
+        success: "Nivel actualizado exitosamente",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["levels"],
+      });
+    },
+    onMutate: async (data) => {
+      await queryClient.cancelQueries({ queryKey: ["levels"] });
+      const previousLevels = queryClient.getQueryData(["levels"]);
+      queryClient.setQueryData(["levels"], data);
+      return { previousLevels };
+    },
+    onError: (err, data, context) => {
+      console.log("🚀 ~ useLevelUpdateAllScales ~ err:", err);
+
+      queryClient.setQueryData(["levels"], context?.previousLevels);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["levels"] });
+    },
+  });
+
+  return levelUpdateAllScalesMutation;
+};

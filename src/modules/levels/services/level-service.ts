@@ -9,8 +9,10 @@ import {
   query,
   where,
   setDoc,
+  orderBy,
+  getCountFromServer,
 } from "firebase/firestore";
-import type { Level } from "../data/schema";
+import type { Level, LevelWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
 import resourceService from "@/modules/resources/services/resource-service";
 
@@ -19,7 +21,11 @@ const FIREBASE_KEY = "Levels";
 const getAll = async () => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
-    const querySnapshot = query(dataRef, where("state", "==", true));
+    const querySnapshot = query(
+      dataRef,
+      where("state", "==", true),
+      orderBy("scale"),
+    );
     const snapshot = await getDocs(querySnapshot);
 
     const data = await Promise.all(
@@ -58,8 +64,25 @@ const getById = async (id: string): Promise<Level> => {
   return data;
 };
 
-const create = async (data: Level) => {
+const getTotal = async () => {
   try {
+    const chatRef = collection(FirebaseDB, FIREBASE_KEY);
+    const q = query(chatRef, where("state", "==", true));
+
+    const snapshot = await getCountFromServer(q);
+
+    return snapshot.data().count;
+  } catch (error: any) {
+    console.log("🚀 ~ getTotalFaqs ~ error:", error);
+    throw new Error(error);
+  }
+};
+
+const create = async (data: LevelWithoutId) => {
+  try {
+    const total = await getTotal();
+    data.scale = total + 1;
+
     const doc = await addDoc(collection(FirebaseDB, FIREBASE_KEY), data);
     return doc.id;
   } catch (e) {
@@ -92,6 +115,20 @@ const update = async (data: Partial<Level>) => {
   }
 };
 
+const updateAllScales = async (data: Level[]) => {
+  try {
+    data.forEach(async (level, index) => {
+      await update({
+        ...level,
+        scale: index + 1,
+      });
+    });
+  } catch (e: any) {
+    console.error("Error al actualizar", e);
+    throw new Error("No se pudo actualizar");
+  }
+};
+
 const insertWithId = async (data: Level) => {
   if (!data.id) return;
 
@@ -110,8 +147,10 @@ const insertWithId = async (data: Level) => {
 export default {
   getAll,
   getById,
+  getTotal,
   create,
   remove,
   update,
   insertWithId,
+  updateAllScales,
 };

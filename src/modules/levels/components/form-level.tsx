@@ -26,24 +26,30 @@ import { BasicUploaderDemo } from "@/components/custom/basic-uploader-demo";
 import { useUploadFile } from "@/hooks/use-upload-file";
 import { FileUploader } from "@/components/ui/file-uploader";
 import { UploadedFilesCard } from "@/components/custom/uploaded-files-card";
+import { confirm } from "@/modules/shared/components/confirm";
+import { useResourceDelete } from "@/modules/resources/hooks/use-resources.mutations";
+import { useSetState } from "@reactuses/core";
 
 type PermissionLevelFormValues = Level;
 
 interface SubjectFormProps {
-  initialData?: any | null;
+  initialData?: Level | null;
   navigateToListOnSubmit?: boolean;
   onSuccess?: (data: any) => void;
 }
 
 export const FormLevel: React.FC<SubjectFormProps> = ({
-  initialData,
+  initialData: initial,
   navigateToListOnSubmit,
   onSuccess,
 }) => {
   const navigate = useNavigate();
 
+  const [initialData, setInitialData] = useState(initial);
+
   const { levelCreateMutation } = useLevelCreate();
   const { levelUpdateMutation } = useLevelUpdate();
+  const resourceDeleteMutation = useResourceDelete();
 
   const title = initialData ? "Editar nivel" : "Agregar nuevo nivel";
   const description = initialData ? "Editar una nivel." : "Agregar nueva nivel";
@@ -65,7 +71,7 @@ export const FormLevel: React.FC<SubjectFormProps> = ({
   });
 
   const isEdit = Boolean(initialDataId) || Boolean(form.getValues("id"));
-
+  console.log(form.formState?.errors);
   const { uploadFiles, progresses, uploadedFiles, isUploading } = useUploadFile(
     {
       clearOnCompleted: true,
@@ -87,6 +93,26 @@ export const FormLevel: React.FC<SubjectFormProps> = ({
       if (navigateToListOnSubmit) navigate("/levels");
     } catch (error: any) {
       console.log(error);
+    }
+  };
+
+  const allFilesUpload = initialData?.resource
+    ? [initialData.resource, ...uploadedFiles]
+    : uploadedFiles;
+
+  const onDeleteImage = async (id: string) => {
+    const bodyConfirm = {
+      description: "¿Estás seguro de que deseas eliminar este archivo?",
+    };
+
+    if (await confirm(bodyConfirm)) {
+      await resourceDeleteMutation.mutateAsync(id);
+      if (initialData?.resource) {
+        setInitialData(() => ({
+          ...initialData,
+          resource: undefined,
+        }));
+      }
     }
   };
 
@@ -196,7 +222,10 @@ export const FormLevel: React.FC<SubjectFormProps> = ({
               </FormItem>
             )}
           />
-          <UploadedFilesCard uploadedFiles={uploadedFiles} />
+          <UploadedFilesCard
+            uploadedFiles={allFilesUpload}
+            onDeleteImage={onDeleteImage}
+          />
 
           <div className="sticky bottom-0 bg-background px-8 py-4 pr-0">
             <div className="flex justify-end items-center ">
