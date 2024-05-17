@@ -18,6 +18,7 @@ import { useAuth } from "../hooks/use-auth";
 import { AlertCircle, Check } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { getError } from "@/modules/shared/lib/get-error";
 
 interface ForgotFormProps extends HTMLAttributes<HTMLDivElement> {
   initialEmail?: string;
@@ -74,8 +75,7 @@ export function FormSignInLink({
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Error</AlertTitle>
                 <AlertDescription>
-                  {signInLinkMutation.error?.message ||
-                    "Ha occurrido un error al enviar el correo de recuperación de contraseña. Por favor, intenta de nuevo."}
+                  {getError(signInLinkMutation.error).msg}
                 </AlertDescription>
               </Alert>
             )}
