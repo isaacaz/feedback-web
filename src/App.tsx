@@ -54,7 +54,7 @@ const App = () => {
             })}
           />
 
-          <Toaster />
+          <Toaster position="bottom-right" />
         </Suspense>
       </TooltipProvider>
     </AbilityContext.Provider>
