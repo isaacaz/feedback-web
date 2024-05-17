@@ -20,8 +20,7 @@ export default function DashboardPage() {
         },
       ]}
     >
-      <PlaceholderContent />
-
+      HELLO WORLD!
       {/*    <Button
         onClick={() => {
           unlink(getAuth().currentUser, "google.com");
