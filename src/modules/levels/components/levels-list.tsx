@@ -1,7 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
-import { Edit2, Plus, Trash, Info } from "lucide-react";
+import {
+  Edit2,
+  Plus,
+  Trash,
+  Info,
+  LayoutGrid,
+  LayoutList,
+  AlignJustify,
+} from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { FormLevel } from "./form-level";
 import { useState } from "react";
@@ -30,6 +38,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DragHandleDots2Icon } from "@radix-ui/react-icons";
 import { Img } from "react-image";
 import IMAGE_NOT_FOUND from "@/assets/img/image-not-found.png";
+import ListSkeleton from "./list-skeleton";
+import { cn } from "@/lib/utils";
+import { useConfigPageStore } from "@/store/use-config-page";
+import { ConfigViewData } from "./config-view-data";
 
 const LevelsList = () => {
   const [openDialog, setOpenDialog] = useState(false);
@@ -37,12 +49,10 @@ const LevelsList = () => {
     undefined,
   );
 
+  const { listMode, sizeMode } = useConfigPageStore();
   const levelsQuery = useLevels();
   const { levelDeleteMutation } = useLevelDelete();
   const levelesScaleMutation = useLevelUpdateAllScales();
-
-  if (levelsQuery.isLoading) return <div>Cargando...</div>;
-  if (levelsQuery.isError) return <div>Error...</div>;
 
   const levels = levelsQuery.data ?? [];
 
@@ -51,22 +61,23 @@ const LevelsList = () => {
     setOpenDialog(true);
   };
 
-  // update from the cache @tanstack/react-query
-  /* const onMove = (props: any) => {
-    console.log("🚀 ~ onMove ~ props:", props);
-    queryClient.setQueryData(["levels"], (data: Level[]) => {
-      const newData = [...data];
-      console.log("🚀 ~ queryClient.setQueryData ~ newData:", newData);
-      return;
-      const [removed] = newData.splice(activeIndex, 1);
-      newData.splice(overIndex, 0, removed);
-      return newData;
-    });
-  }; */
-
   const onSortChange = async (newLevels: Level[]) => {
     levelesScaleMutation.mutate(newLevels);
   };
+
+  const cardClass = cn([
+    "w-full relative ",
+    listMode === "grid" && " flex-[1_1_450px]",
+  ]);
+
+  const cardContentClass = cn([
+    "flex justify-between items-center pt-6 h-28",
+    sizeMode === "normal" && "h-40",
+    sizeMode === "large" && "h-auto",
+  ]);
+
+  if (levelsQuery.isLoading) return <ListSkeleton />;
+  if (levelsQuery.isError) return <div>Error...</div>;
 
   return (
     <>
@@ -79,22 +90,46 @@ const LevelsList = () => {
           />
         </DialogContent>
       </Dialog>
+      <div className="flex  justify-end py-8">
+        {/*   <Button
+          size="icon"
+          variant="outline"
+          onClick={() => setListMode("grid")}
+        >
+          <LayoutGrid />
+        </Button>
+        <Button
+          size="icon"
+          variant="outline"
+          onClick={() => setListMode("list")}
+        >
+          <AlignJustify />
+        </Button> */}
+        <ConfigViewData />
+      </div>
 
       <Sortable
         value={levels}
         //</>onMove={onMove}
         onValueChange={onSortChange}
       >
-        <ul className="flex flex-wrap gap-2 w-full">
+        <ul
+          className={cn([
+            "flex  gap-2 w-full",
+            listMode === "grid" && "flex-wrap",
+            listMode === "list" && "flex-col",
+          ])}
+        >
           {levels.map((level) => (
-            <SortableItem
-              key={level.id}
-              value={level.id}
-              className="w-full flex-[1_1_450px] min-h-[12rem] relative "
-            >
+            <SortableItem key={level.id} value={level.id} className={cardClass}>
               <Card>
-                <CardContent className="flex justify-between items-center pt-6">
-                  <div className="grid w-full items-center gap-4">
+                <CardContent className={cardContentClass}>
+                  <div
+                    className={cn([
+                      "grid w-full items-center gap-4",
+                      sizeMode === "small" && "ml-8",
+                    ])}
+                  >
                     <div className="flex-1 h-full ">
                       <span className="font-medium"> {level.name}</span>
 
@@ -144,7 +179,7 @@ const LevelsList = () => {
                   <SortableDragHandle
                     variant="fullghost"
                     size="icon"
-                    className="size-8 absolute top-3 left-3 "
+                    className={cn(["size-8 absolute top-3 left-3"])}
                   >
                     <DragHandleDots2Icon
                       className="size-4"
@@ -155,7 +190,11 @@ const LevelsList = () => {
                   <Img
                     src={level.resource?.url || ""}
                     alt=""
-                    className="size-40 object-contain"
+                    className={cn([
+                      "w-36 h-full object-contain",
+                      /*   sizeMode === "small" && "size-10", */
+                    ])}
+                    loader={<Skeleton className="size-40 rounded-xl" />}
                     unloader={
                       <img
                         src={IMAGE_NOT_FOUND}
@@ -170,16 +209,19 @@ const LevelsList = () => {
           ))}
 
           <Can I="CREAR" a="ROL">
-            <Card className="w-full flex-[1_1_450px] relative min-h-[12rem]">
-              <CardContent className="grid  h-full pb-0 pl-0  ">
+            <Card className={cardClass}>
+              <CardContent className={cardContentClass}>
                 <div className="flex flex-row justify-between items-center  w-full ">
-                  <div className="  flex items-end">
-                    <img
-                      src={LEVEL_IMG}
-                      alt=""
-                      className="size-52 object-contain object-bottom"
-                    />
-                  </div>
+                  <img
+                    src={LEVEL_IMG}
+                    alt=""
+                    className={cn([
+                      "w-48  h-full  object-contain object-bottom",
+                      sizeMode === "small" && "w-36",
+                      sizeMode === "normal" && "w-48",
+                      sizeMode === "large" && "w-60",
+                    ])}
+                  />
 
                   <div className="flex flex-col items-end items-self-center gap-3">
                     <Button
@@ -189,7 +231,7 @@ const LevelsList = () => {
                       Crear Nuevo <Plus size={15} />
                     </Button>
 
-                    <p className="text-xs max-w-[9rem] text-right ">
+                    <p className="text-xs max-w-[55%] text-right ">
                       Crear un nuevo nivel de satisfacción para los clientes si
                       no existe uno
                     </p>
