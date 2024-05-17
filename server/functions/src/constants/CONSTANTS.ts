@@ -1,3 +1,3 @@
 export default {
-  BASE_URL: "http://localhost:5173/SANDBOX/secac",
+  BASE_URL: "https://tarija.upds.edu.bo/SANDBOX/secac",
 };
