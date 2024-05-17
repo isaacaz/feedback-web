@@ -129,6 +129,10 @@ export const authError: { [key: string]: string } = {
   "auth/user-not-found":
     "No se encontró ningún usuario con la información proporcionada.",
   "auth/wrong-password": "Usuario o contraseña incorrectos",
+  "auth/popup-closed-by-user":
+    "La ventana emergente fue cerrada por el usuario antes de finalizar la operación.",
+  "auth/invalid-action-code":
+    "El código de acción no es válido. Esto puede deberse a que el código ha caducado.",
   "": "Hubo un error. Contacta con soporte",
 };
 
