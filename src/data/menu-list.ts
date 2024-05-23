@@ -93,6 +93,13 @@ export function getMenuList(pathname: string): Group[] {
       groupLabel: "Control de Acceso",
       menus: [
         {
+          href: "/devices",
+          label: "Dispositivos",
+          active: pathname.includes("/devices"),
+          icon: Building2,
+          submenus: [],
+        },
+        {
           href: "/departments",
           label: "Departamentos",
           active: pathname.includes("/departments"),
