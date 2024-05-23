@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import userService from "../services/user-service";
+import userService, { type GetAllParams } from "../services/user-service";
 
-export const useUsers = () =>
+export const useUsers = (params?: GetAllParams) =>
   useQuery({
-    queryKey: ["users"],
-    queryFn: userService.getAll,
+    queryKey: ["users", params],
+    queryFn: () => userService.getAll(params),
     staleTime: 1000 * 60 * 60,
   });
 

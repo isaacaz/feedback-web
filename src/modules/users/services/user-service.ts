@@ -15,16 +15,39 @@ import { sanitizeData } from "@/lib/sanitize-data";
 
 const FIREBASE_KEY = "Users";
 
-const getAll = async () => {
+export type GetAllParams = {
+  where?: {
+    field: "idDepartment";
+    operator: "<" | "<=" | "==" | "!=" | ">" | ">=";
+    value: string;
+  }[],
+  joins?: {
+    field: "rol"
+  }[]
+}
+
+const getAll = async (params?: GetAllParams) => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
-    const snapshot = await getDocs(dataRef);
+    const queryFilters: any[] = [];
+
+    if (params?.where) {
+      params.where.forEach((filter) => {
+        queryFilters.push(where(filter.field, filter.operator, filter.value));
+      });
+    }
+
+    const joins = params?.joins?.map(j => j.field) ?? ["rol"];
+
+    const finalQuery = query(dataRef, ...queryFilters);
+
+    const snapshot = await getDocs(finalQuery);
 
     const data = await Promise.all(
       snapshot.docs.map(async (doc) => {
         const data = doc.data() as User;
 
-        const rol = await roleService.getById(data?.idRol);
+        const rol = joins.includes("rol") ? await roleService.getById(data.idRol) : undefined;
 
         return {
           ...data,
@@ -127,4 +150,5 @@ export default {
   create,
   update,
   getUsersByRole,
+
 };
