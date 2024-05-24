@@ -1,4 +1,4 @@
-import { DepartmentForm } from "../components/form";
+/* import { DepartmentForm } from "../components/form";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 
 const breadcrumbItems = [
@@ -21,3 +21,4 @@ export default function NewDepartmentPage() {
     </ContentLayout>
   );
 }
+ */

@@ -5,10 +5,10 @@ import NewDevicePage from "./pages/new";
 import EditDevicePage from "./pages/edit"; */
 
 const DevicesPage = lazy(() => import("@/modules/devices/pages"));
-const NewDevicePage = lazy(() => import("@/modules/devices/pages/new"));
+/* const NewDevicePage = lazy(() => import("@/modules/devices/pages/new"));
 const EditDevicePage = lazy(
   () => import("@/modules/devices/pages/edit"),
-);
+); */
 
 const router: RouteObject = {
   path: "devices",
@@ -17,7 +17,7 @@ const router: RouteObject = {
       path: "",
       element: <DevicesPage />,
     },
-   /*  {
+    /*  {
       path: "new",
       element: <NewDevicePage />,
     },

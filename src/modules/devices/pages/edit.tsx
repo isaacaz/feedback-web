@@ -1,4 +1,4 @@
-import BreadCrumb from "@/components/custom/breadcrumb";
+/* import BreadCrumb from "@/components/custom/breadcrumb";
 import { DepartmentForm } from "../components/form";
 import { useParams } from "react-router-dom";
 import { useDepartment } from "../hooks/use-departments";
@@ -35,3 +35,4 @@ export default function EditDepartmentPage() {
     </ContentLayout>
   );
 }
+ */

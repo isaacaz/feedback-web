@@ -47,9 +47,14 @@ export function StatusRow<TData>({ row }: DataTableRowActionsProps<TData>) {
       <SelectContent>
         <SelectGroup>
           <SelectLabel>Estados</SelectLabel>
-          <SelectItem value="Pendiente">Pendiente</SelectItem>
-          <SelectItem value="Aprobado">Aprobado</SelectItem>
-          <SelectItem value="Rechazado">Rechazado</SelectItem>
+          <SelectItem
+            value="Pendiente"
+            disabled={device.status !== "Pendiente"}
+          >
+            Pendiente
+          </SelectItem>
+          <SelectItem value="Activo">Activo</SelectItem>
+          <SelectItem value="Inactivo">Inactivo</SelectItem>
         </SelectGroup>
       </SelectContent>
     </Select>

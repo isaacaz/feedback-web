@@ -10,7 +10,7 @@ export const deviceSchema = z.object({
   deviceId: z.string(), // ID único del dispositivo solicitado
   deviceName: z.string(), // Nombre del dispositivo solicitado
   date: z.date(), // Fecha de solicitud
-  status: z.enum(["Pendiente", "Aprobado", "Rechazado", "Eliminado"]),
+  status: z.enum(["Pendiente", "Activo", "Inactivo", "Eliminado"]),
   department: departmentSchema.optional(),
   user: userSchema.optional(),
 });
