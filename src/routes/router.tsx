@@ -64,6 +64,7 @@ import departmentRouter from "@/modules/departments/router";
 import levelRouter from "@/modules/levels/router";
 import satisfactionSurveyRouter from "@/modules/satisfaction-survey/router";
 import deviceRouter from "@/modules/devices/router";
+import ratingRouter from "@/modules/ratings/router";
 
 const rutasProtegidas: RouteObject[] = [
   {
@@ -149,6 +150,7 @@ const rutasProtegidas: RouteObject[] = [
       departmentRouter,
       levelRouter,
       deviceRouter,
+      ratingRouter,
     ],
   },
   satisfactionSurveyRouter,
