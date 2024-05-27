@@ -9,6 +9,7 @@ interface ContentLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   navbar?: boolean;
   className?: string;
   classNameContainer?: string;
+  filled?: boolean;
 }
 
 export function ContentLayout({
@@ -19,6 +20,7 @@ export function ContentLayout({
   className,
   classNameContainer,
   style,
+  filled = false,
 }: ContentLayoutProps) {
   return (
     <div>
@@ -29,14 +31,18 @@ export function ContentLayout({
       >
         {breadcrumbItems && <BreadCrumb items={breadcrumbItems} />}
 
-        <main
-          className={cn([
-            "p-8 mt-8 rounded-lg border bg-card text-card-foreground shadow-sm",
-            className,
-          ])}
-        >
-          {children}
-        </main>
+        {!filled ? (
+          <main
+            className={cn([
+              "p-8 mt-8 rounded-lg border bg-card text-card-foreground shadow-sm",
+              className,
+            ])}
+          >
+            {children}
+          </main>
+        ) : (
+          <main className={cn([className])}>{children}</main>
+        )}
       </div>
     </div>
   );
