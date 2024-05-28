@@ -65,6 +65,7 @@ import levelRouter from "@/modules/levels/router";
 import satisfactionSurveyRouter from "@/modules/satisfaction-survey/router";
 import deviceRouter from "@/modules/devices/router";
 import ratingRouter from "@/modules/ratings/router";
+import schedulePlanningRouter from "@/modules/schedule-planning/router";
 
 const rutasProtegidas: RouteObject[] = [
   {
@@ -151,6 +152,7 @@ const rutasProtegidas: RouteObject[] = [
       levelRouter,
       deviceRouter,
       ratingRouter,
+      schedulePlanningRouter,
     ],
   },
   satisfactionSurveyRouter,
@@ -166,15 +168,5 @@ const router = (estaLogeado: boolean) => [
     children: estaLogeado ? rutasProtegidas : authRouter,
   },
 ];
-
-/* 
-estoy haciendo un sistema de califiacion de atencion al cliente, donde el cliente puede calificar la atencion que recibio de un empleado,
-ahora como administro los dispositivos donde se hace la calificacion, por que la calificacion debe ir al empleado que atendio al cliente
-ahora mismo mi base de datos cuenta con usuarios, y departamentos, cada usuario tiene un departamento y cada departamento tiene un jefe de area(que es un usuario)
-
-sugerencias de como hacerlo?
-por que los empleados van rotando, por tanto cuando un empleado se retire, el jefe debe cambiar el usuario asignado el dispositovo
-
-*/
 
 export default router;
