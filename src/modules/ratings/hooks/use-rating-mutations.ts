@@ -1,44 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { RatingWithoutId } from "../data/schema";
 import ratingService from "../services/rating-service";
-import { toast } from "@backpackapp-io/react-native-toast";
+import { toast } from "react-hot-toast";
 import { Timestamp } from "firebase/firestore";
-import { useDeviceStore } from "~/store/use-device-store";
 
-export const useRatingCreate = () => {
-  const client = useQueryClient();
 
-  const { device } = useDeviceStore();
-
-  const ratingCreateMutation = useMutation({
-    mutationFn: (
-      data: Omit<
-        RatingWithoutId,
-        "date" | "idDevice" | "idUser" | "level" | "device"
-      >,
-    ) => {
-      const newData: RatingWithoutId = {
-        ...data,
-        date: new Date(),
-        idDevice: device.id,
-        idUser: device.idUser,
-      };
-
-      return ratingService.create(newData)
-    },
-    onSuccess: () => {
-      client.invalidateQueries({
-        queryKey: ["ratings"],
-      });
-    },
-    onError: (error: any) => {
-      console.log(error);
-      return error;
-    },
-  });
-
-  return ratingCreateMutation;
-};
 
 /* export const useRatingUpdate = () => {
   const client = useQueryClient();

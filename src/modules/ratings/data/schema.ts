@@ -1,6 +1,6 @@
 import z from "zod";
-import { levelSchema } from "~/modules/levels/data/schema";
-import { deviceSchema } from "~/modules/devices/data/schema";
+import { levelSchema } from "@/modules/levels/data/schema";
+import { deviceSchema } from "@/modules/devices/data/schema";
 
 export const ratingSchema = z.object({
   id: z.string(),
@@ -12,6 +12,11 @@ export const ratingSchema = z.object({
 
   level: levelSchema.optional(),
   device: deviceSchema.optional(),
+
+  userName: z.string(), // Nombre del usuario que hizo la calificación
+  departmentName: z.string(), // Departamento del usuario que hizo la calificación
+  levelName: z.string(), // Nombre del nivel que está siendo calificado
+  scale: z.number(), // Escala de la calificación
 
   //TODO: Agregar el esquema de usuario
   // user: userSchema.optional(),

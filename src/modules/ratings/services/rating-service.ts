@@ -13,35 +13,33 @@ import {
   getCountFromServer,
 } from "firebase/firestore";
 import type { Rating, RatingWithoutId } from "../data/schema";
-import { FirebaseDB } from "~/firebase/config";
-import resourceService from "~/modules/resources/services/resource-service";
+import { FirebaseDB } from "@/firebase/config";
+import resourceService from "@/modules/resources/services/resource-service";
+import { transformFirebaseData } from "@/lib/transform-firebase-data";
 
 const FIREBASE_KEY = "Ratings";
 
-/* const getAll = async () => {
+const getAll = async () => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
     const querySnapshot = query(
       dataRef,
-      where("state", "==", true),
-      orderBy("scale"),
+      /* where("state", "==", true), */
+      orderBy("date"),
     );
+
     const snapshot = await getDocs(querySnapshot);
 
-    const data = await Promise.all(
-      snapshot.docs.map(async (doc) => {
-        const data = doc.data();
-        const id = doc.id;
+    const data = snapshot.docs.map((doc) => {
+      const data = transformFirebaseData(doc.data() as Rating);
+      const id = doc.id;
 
-        const resource = await resourceService.getById(data.idResource);
+      return {
+        ...data,
+        id,
+      } as Rating;
+    })
 
-        return {
-          ...data,
-          id,
-          resource,
-        } as Rating;
-      }),
-    );
 
     return data;
   } catch (e: any) {
@@ -76,7 +74,7 @@ const getTotal = async () => {
     console.log("🚀 ~ getTotalFaqs ~ error:", error);
     throw new Error(error);
   }
-}; */
+};
 
 const create = async (data: RatingWithoutId) => {
   try {
@@ -113,9 +111,9 @@ const create = async (data: RatingWithoutId) => {
 }; */
 
 export default {
-  /*   getAll,
+  getAll,
   getById,
-  getTotal, */
+  getTotal,
   create,
   /*   remove,
   update,

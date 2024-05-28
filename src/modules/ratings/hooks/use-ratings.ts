@@ -1,17 +1,17 @@
-/* import { useQuery } from "@tanstack/react-query";
-import levelService from "../services/rating-service";
+import { useQuery } from "@tanstack/react-query";
+import ratingService from "../services/rating-service";
 
-export const useLevels = () =>
+export const useRatings = () =>
   useQuery({
-    queryKey: ["levels"],
-    queryFn: levelService.getAll,
+    queryKey: ["ratings"],
+    queryFn: ratingService.getAll,
     staleTime: 1000 * 60 * 60,
   });
 
-export const useLevel = (id: string) =>
+export const useRating = (id: string) =>
   useQuery({
-    queryKey: ["levels", id],
-    queryFn: () => levelService.getById(id),
+    queryKey: ["ratings", id],
+    queryFn: () => ratingService.getById(id),
     staleTime: 1000 * 60 * 60,
   });
- */
+
