@@ -42,6 +42,8 @@ export interface DateRangePickerProps {
 
   /** Option for showing date picker in a popover */
   popover?: boolean;
+
+  labelButton?: string;
 }
 
 const formatDate = (date: Date, locale = "en-us"): string => {
@@ -101,6 +103,7 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
   locale = "en-US",
   showCompare = true,
   popover = true,
+  labelButton = "Actualizar",
 }): JSX.Element => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -723,6 +726,9 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
                       setRange({ from: value.from, to: value?.to });
                     }
                   }}
+                  disabled={{
+                    before: new Date(),
+                  }}
                   selected={range}
                   numberOfMonths={isSmallScreen ? 1 : 2}
                   defaultMonth={
@@ -772,7 +778,7 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
               }
             }}
           >
-            Actualizar
+            {labelButton}
           </Button>
         </div>
       </>

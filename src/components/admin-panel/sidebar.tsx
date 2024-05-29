@@ -9,6 +9,7 @@ import { SidebarToggle } from "@/components/admin-panel/sidebar-toggle";
 import { useStore } from "@/modules/shared/hooks/use-store";
 import { useSidebarToggle } from "@/modules/shared/hooks/use-sidebar-toggle";
 import { Link } from "react-router-dom";
+import DepartmentSwitcher from "./department-switcher";
 
 export function Sidebar() {
   const sidebar = useStore(useSidebarToggle, (state) => state);
@@ -22,7 +23,7 @@ export function Sidebar() {
     >
       <SidebarToggle isOpen={sidebar?.isOpen} setIsOpen={sidebar?.setIsOpen} />
 
-      <div className="relative h-full flex flex-col  pr-1 pb-4 overflow-y-auto shadow-md dark:shadow-zinc-800">
+      <div className="relative h-full flex flex-col  pr-1 pb-4 overflow-y-auto shadow-md dark:shadow-zinc-800 space-y-2">
         <Button
           className={cn(
             "transition-transform ease-in-out duration-300 mb-0 h-[var(--header-height)]",
@@ -45,6 +46,10 @@ export function Sidebar() {
             </h1>
           </Link>
         </Button>
+
+        <div className=" px-4">
+          <DepartmentSwitcher className="w-full" />
+        </div>
 
         <Menu isOpen={sidebar?.isOpen} />
       </div>
