@@ -12,32 +12,34 @@ import {
   orderBy,
   getCountFromServer,
 } from "firebase/firestore";
-import type { Rating, RatingWithoutId } from "../data/schema";
+import type { SchedulePlanning, SchedulePlanningWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase/config";
 import resourceService from "@/modules/resources/services/resource-service";
 import { transformFirebaseData } from "@/lib/transform-firebase-data";
+import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 
-const FIREBASE_KEY = "Ratings";
+const FIREBASE_KEY = "SchedulePlannings";
 
-const getAll = async () => {
+
+const getAll = async (params?: FirebaseParamsQuery<SchedulePlanningWithoutId>) => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
     const querySnapshot = query(
       dataRef,
-      /* where("state", "==", true), */
-      orderBy("date"),
+      where("state", "==", true),
+      /* orderBy("date"), */
     );
 
     const snapshot = await getDocs(querySnapshot);
 
     const data = snapshot.docs.map((doc) => {
-      const data = transformFirebaseData(doc.data() as Rating);
+      const data = transformFirebaseData(doc.data() as SchedulePlanning);
       const id = doc.id;
 
       return {
         ...data,
         id,
-      } as Rating;
+      } as SchedulePlanning;
     })
 
 
@@ -48,7 +50,7 @@ const getAll = async () => {
   }
 };
 
-const getById = async (id: string): Promise<Rating> => {
+const getById = async (id: string): Promise<SchedulePlanning> => {
   const docRef = doc(FirebaseDB, FIREBASE_KEY, id);
   const docSnap = await getDoc(docRef);
 
@@ -57,7 +59,7 @@ const getById = async (id: string): Promise<Rating> => {
   const data = {
     ...docSnap.data(),
     id: docSnap.id,
-  } as Rating;
+  } as SchedulePlanning;
 
   return data;
 };
@@ -76,7 +78,7 @@ const getTotal = async () => {
   }
 };
 
-const create = async (data: RatingWithoutId) => {
+const create = async (data: SchedulePlanningWithoutId) => {
   try {
     const doc = await addDoc(collection(FirebaseDB, FIREBASE_KEY), data);
     return doc.id;
@@ -86,7 +88,7 @@ const create = async (data: RatingWithoutId) => {
   }
 };
 
-/* const remove = async (id: string) => {
+const remove = async (id: string) => {
   try {
     const docRef = doc(FirebaseDB, FIREBASE_KEY, id);
     //await deleteDoc(docRef);
@@ -97,9 +99,9 @@ const create = async (data: RatingWithoutId) => {
     console.error("Error al eliminar:", error);
     throw new Error("No se pudo eliminar");
   }
-}; */
+};
 
-/* const update = async (data: Partial<Rating>) => {
+const update = async (data: Partial<SchedulePlanning>) => {
   try {
     const { id, ...rest } = data;
     const docRef = doc(FirebaseDB, FIREBASE_KEY, `${id}`);
@@ -108,15 +110,13 @@ const create = async (data: RatingWithoutId) => {
     console.error("Error al actualizar", error);
     throw new Error("No se pudo actualizar");
   }
-}; */
+};
 
 export default {
   getAll,
   getById,
   getTotal,
   create,
-  /*   remove,
   update,
-  insertWithId,
-  updateAllScales, */
+  remove,
 };

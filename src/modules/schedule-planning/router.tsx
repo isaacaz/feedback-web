@@ -7,11 +7,13 @@ import EditDepartmentPage from "./pages/edit"; */
 const SchedulePlanningPage = lazy(
   () => import("@/modules/schedule-planning/pages"),
 );
-/* const NewDepartmentPage = lazy(() => import("@/modules/rchedule-plannings/pages/new")); */
-/* const EditDepartmentPage = lazy(
-  () => import("@/modules/rchedule-plannings/pages/edit"),
+const NewSchedulePlanningPage = lazy(
+  () => import("@/modules/schedule-planning/pages/new"),
 );
- */
+const EditSchedulePlanningPage = lazy(
+  () => import("@/modules/schedule-planning/pages/edit"),
+);
+
 const router: RouteObject = {
   path: "schedule-planning",
   children: [
@@ -19,14 +21,14 @@ const router: RouteObject = {
       path: "",
       element: <SchedulePlanningPage />,
     },
-    /*  {
+    {
       path: "new",
-      element: <NewDepartmentPage />,
+      element: <NewSchedulePlanningPage />,
     },
     {
       path: "edit/:id",
-      element: <EditDepartmentPage />,
-    }, */
+      element: <EditSchedulePlanningPage />,
+    },
   ],
 };
 

@@ -1,26 +1,25 @@
 import z from "zod";
 import { levelSchema } from "@/modules/levels/data/schema";
 import { deviceSchema } from "@/modules/devices/data/schema";
+import { userSchema } from "@/modules/users/data/schema";
 
-export const ratingSchema = z.object({
-  id: z.string(),
-  idLevel: z.string(), // ID del nivel que está siendo calificado
-  idDevice: z.string(), // ID del dispositivo en que se está calificando
-  idUser: z.string(), // ID del usuario al que se le está calificando
-  date: z.date(), // Fecha de cuando se hizo la calificación
-  comments: z.string().optional().nullable(), // Comentarios adicionales
+export const userScheduleSchema = z.object({
+  idUser: z.string(), // ID del usuario que atenderá en el horario especificado
+  startTime: z.date(), // Hora de inicio del turno en formato "HH:mm"
+  endTime: z.date(), // Hora de fin del turno en formato "HH:mm"
 
-  level: levelSchema.optional(),
-  device: deviceSchema.optional(),
-
-  userName: z.string(), // Nombre del usuario que hizo la calificación
-  departmentName: z.string(), // Departamento del usuario que hizo la calificación
-  levelName: z.string(), // Nombre del nivel que está siendo calificado
-  scale: z.number(), // Escala de la calificación
-
-  //TODO: Agregar el esquema de usuario
-  // user: userSchema.optional(),
+  user: userSchema.optional(), // Información del usuario que atenderá en el horario especificado
 });
 
-export type Rating = z.infer<typeof ratingSchema>;
-export type RatingWithoutId = Omit<Rating, "id">;
+export const schedulePlanningSchema = z.object({
+  id: z.string(), // ID de la planificación
+  idDepartment: z.string(), // ID del departamento que está planificando
+
+  schedules: z.array(userScheduleSchema), // Array de horarios de atención para usuarios
+  startDate: z.date(), // Fecha de inicio de la planificación
+  endDate: z.date(), // Fecha de fin de la planificación
+  state: z.boolean().default(true), // Estado de la planificación
+});
+
+export type SchedulePlanning = z.infer<typeof schedulePlanningSchema>;
+export type SchedulePlanningWithoutId = Omit<SchedulePlanning, "id">;
