@@ -24,13 +24,23 @@ const FIREBASE_KEY = "SchedulePlannings";
 const getAll = async (params?: FirebaseParamsQuery<SchedulePlanningWithoutId>) => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
-    const querySnapshot = query(
-      dataRef,
-      where("state", "==", true),
-      /* orderBy("date"), */
-    );
 
-    const snapshot = await getDocs(querySnapshot);
+    const queryFilters: any[] = [];
+
+    if (params?.where) {
+      params.where.forEach((filter) => {
+        queryFilters.push(where(filter.field, filter.operator, filter.value));
+      });
+    }
+
+    /* FILTER ACTIVE DATA */
+    queryFilters.push(where("state", "==", true));
+    console.log("🚀 ~ getAll ~ queryFilters:", queryFilters)
+
+
+    const finalQuery = query(dataRef, ...queryFilters);
+
+    const snapshot = await getDocs(finalQuery);
 
     const data = snapshot.docs.map((doc) => {
       const data = transformFirebaseData(doc.data() as SchedulePlanning);

@@ -5,7 +5,7 @@ import type { SchedulePlanningWithoutId } from "../data/schema";
 
 export const useSchedulePlannings = (params?: FirebaseParamsQuery<SchedulePlanningWithoutId>) =>
   useQuery({
-    queryKey: ["schedule-plannings"],
+    queryKey: ["schedule-plannings", params],
     queryFn: () => schedulePlanningService.getAll(params),
     staleTime: 1000 * 60 * 60,
   });

@@ -50,6 +50,8 @@ import {
 } from "../hooks/use-schedule-planning-mutations";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 import { DateRangePicker2 } from "@/components/ui/date-range-picker-2";
+import { usePageStore } from "@/store/use-page-store";
+import { addMonths, differenceInDays, endOfMonth } from "date-fns";
 
 interface SchedulePlanningFormProps {
   initialData?: SchedulePlanning | SchedulePlanningWithoutId | null;
@@ -62,6 +64,7 @@ export const SchedulePlanningForm: React.FC<SchedulePlanningFormProps> = ({
 
   const schedulePlanningCreateMutation = useSchedulePlanningCreate();
   const schedulePlanningUpdateMutation = useSchedulePlanningUpdate();
+  const { selectedDepartment } = usePageStore()
 
   const title = initialData ? "Editar departamento" : "Crear departamento";
   const description = initialData
@@ -69,7 +72,9 @@ export const SchedulePlanningForm: React.FC<SchedulePlanningFormProps> = ({
     : "Agregar nueva departamento";
   const action = initialData ? "Guardar Cambios" : "Crear";
 
-  const defaultValues = initialData ? initialData : {};
+  const defaultValues = initialData ? initialData : {
+    idDepartment: selectedDepartment.id,
+  };
 
   const form = useForm<SchedulePlanning>({
     resolver: zodResolver(
@@ -82,14 +87,17 @@ export const SchedulePlanningForm: React.FC<SchedulePlanningFormProps> = ({
 
   const onSubmit = async (data: SchedulePlanning) => {
     console.log("🚀 ~ onSubmit ~ data:", data);
+
     if (initialData) {
       await schedulePlanningUpdateMutation.mutateAsync(data);
     } else {
       const id = await schedulePlanningCreateMutation.mutateAsync(data);
     }
 
-    navigate("/schedulePlannings");
+    navigate("/schedule-planning");
   };
+
+  const getToMonth = differenceInDays(new Date(), endOfMonth(new Date())) < 7 ? endOfMonth(addMonths(new Date(), 1)) : endOfMonth(new Date())
 
   return (
     <>
@@ -109,9 +117,17 @@ export const SchedulePlanningForm: React.FC<SchedulePlanningFormProps> = ({
               <DateRangePicker2
 
                 onUpdate={(value) => {
-                  if (!value || !value.range) return
+                  if (!value || !value.range || !value.range.to) return
                   form.setValue('startDate', value.range.from)
                   form.setValue('endDate', value.range.to)
+                }}
+                showCompare={false}
+                labelButton="Crear"
+                initialDateFrom={new Date()}
+                initialDateTo={getToMonth}
+                blockStart
+                calendarProps={{
+                  disabled: { before: new Date() }
                 }}
               />
               {/*  <Input

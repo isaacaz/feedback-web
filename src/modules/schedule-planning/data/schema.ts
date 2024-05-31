@@ -15,9 +15,10 @@ export const schedulePlanningSchema = z.object({
   id: z.string(), // ID de la planificación
   idDepartment: z.string(), // ID del departamento que está planificando
 
-  schedules: z.array(userScheduleSchema), // Array de horarios de atención para usuarios
+  schedules: z.array(userScheduleSchema).default([]), // Array de horarios de atención para usuarios
   startDate: z.date(), // Fecha de inicio de la planificación
   endDate: z.date(), // Fecha de fin de la planificación
+  date: z.date().default(new Date()), // Fecha de creación de la planificación
   state: z.boolean().default(true), // Estado de la planificación
 });
 

@@ -30,6 +30,22 @@ export const columns: ColumnDef<SchedulePlanning>[] = [
     enableSorting: false,
     enableHiding: false,
   },
+  {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Nombre" />
+    ),
+    cell: ({ row }) => (
+      <div className="flex space-x-2">
+        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+          {row.getValue("id") || "N/A"}
+        </span>
+      </div>
+    ),
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    },
+  },
   /*   {
     accessorKey: "name",
     header: ({ column }) => (

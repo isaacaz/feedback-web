@@ -30,18 +30,20 @@ import { Heading } from "@/components/ui/heading";
 import { Separator } from "@/components/ui/separator";
 import { DataTable } from "../components/table/data-table";
 import { columns } from "../components/table/columns";
+import { usePageStore } from "@/store/use-page-store";
 
 const Xd = () => {
   return <div>Xd</div>;
 };
 
 export default function SchedulingPlanningPage() {
+  const { selectedDepartment } = usePageStore()
   const schedulePlanningsQuery = useSchedulePlannings({
     where: [
       {
         field: "idDepartment",
         operator: "==",
-        value: "1",
+        value: selectedDepartment.id
       },
     ],
   });
@@ -53,8 +55,8 @@ export default function SchedulingPlanningPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Departamentos ${schedulePlannings.length}`}
-            description="Listado de departamentos de la institución registrados en el sistema. Puedes crear, editar y eliminar departamentos."
+            title={`Planificacion de Horarios ${schedulePlannings.length}`}
+            description="Listado de planificaciones de horarios"
           />
         </div>
 
