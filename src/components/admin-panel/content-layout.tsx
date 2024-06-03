@@ -22,11 +22,16 @@ export function ContentLayout({
   style,
   filled = false,
 }: ContentLayoutProps) {
+  const hasBreadcrumb = breadcrumbItems?.length;
   return (
     <div>
       {navbar && <Navbar title={title} />}
       <div
-        className={cn(["container pt-8 pb-8 px-4 sm:px-8", classNameContainer])}
+        className={cn([
+          "container  pb-8 px-4 sm:px-8",
+          hasBreadcrumb && " pt-8",
+          classNameContainer
+        ])}
         style={style}
       >
         {breadcrumbItems && <BreadCrumb items={breadcrumbItems} />}
@@ -34,7 +39,7 @@ export function ContentLayout({
         {!filled ? (
           <main
             className={cn([
-              "p-8 mt-8 rounded-lg border bg-card text-card-foreground shadow-sm",
+              "p-8 mt-8 rounded-lg border bg-card text-card-foreground shadow-sm h-full",
               className,
             ])}
           >
