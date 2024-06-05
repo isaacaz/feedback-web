@@ -5,10 +5,13 @@ import { userSchema } from "@/modules/users/data/schema";
 
 export const userScheduleSchema = z.object({
   idUser: z.string(), // ID del usuario que atenderá en el horario especificado
-  startTime: z.date(), // Hora de inicio del turno en formato "HH:mm"
-  endTime: z.date(), // Hora de fin del turno en formato "HH:mm"
-
   user: userSchema.optional(), // Información del usuario que atenderá en el horario especificado
+  schedules: z.array(
+    z.object({
+      startTime: z.string(), // Hora de inicio del turno en formato "HH:mm"
+      endTime: z.string(), // Hora de fin del turno en formato "HH:mm"
+    })
+  ), // Array de horarios de atención del usuario
 });
 
 export const schedulePlanningSchema = z.object({
