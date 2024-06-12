@@ -12,39 +12,6 @@ type RatingDepartmentSummaryProps = {
   range: RangeDate
 };
 
-const data = [
-  {
-    name: 'Travel',
-    amount: 6730,
-    share: '32.1%',
-    color: 'bg-cyan-500',
-  },
-  {
-    name: 'IT & equipment',
-    amount: 4120,
-    share: '19.6%',
-    color: 'bg-blue-500',
-  },
-  {
-    name: 'Training & development',
-    amount: 3920,
-    share: '18.6%',
-    color: 'bg-indigo-500',
-  },
-  {
-    name: 'Office supplies',
-    amount: 3210,
-    share: '15.3%',
-    color: 'bg-violet-500',
-  },
-  {
-    name: 'Communication',
-    amount: 3010,
-    share: '14.3%',
-    color: 'bg-fuchsia-500',
-  },
-];
-
 type CustomTooltipTypeDonut = {
   payload: any;
   active: boolean | undefined;
@@ -217,7 +184,7 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
             paddingAngle={5}
             dataKey="value"
           >
-            {data.map((entry, index) => (
+            {data2.map((entry, index) => (
               <Cell
                 key={`cell-${entry.name}`}
                 fill={COLORS[index % COLORS.length]}

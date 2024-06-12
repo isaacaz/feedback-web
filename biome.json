@@ -13,7 +13,8 @@
     "rules": {
       "recommended": true,
       "suspicious": {
-        "noExplicitAny": "warn"
+        "noExplicitAny": "warn",
+        "noArrayIndexKey": "off"
       },
       "style": {
         "useImportType": "warn",
@@ -28,7 +29,7 @@
       },
       "complexity": {
         "noForEach": "off"
-      }
+      },
     }
   }
 }
