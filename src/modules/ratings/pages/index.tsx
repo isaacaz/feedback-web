@@ -17,8 +17,23 @@ import { UserNav } from "../components/user-nav";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import RatingDepartmentSummary from "../components/analitycs/rating-department-summary";
+import { useEffect, useState } from "react";
+import ratingService from "../services/rating-service";
+import { endOfDay, endOfMonth, startOfDay, startOfMonth } from "date-fns";
+import type { RangeDate } from "../types";
+import TotalRatings from "../components/analitycs/total-ratings";
+
+
 
 export default function DashboardPage() {
+
+  const today = new Date();
+
+  const [rangeDate, setRangeDate] = useState<RangeDate>({
+    start: startOfMonth(today),
+    end: endOfMonth(today),
+  })
+
   return (
     <ContentLayout title="Calificaciones" filled>
       {/*   <div className="md:hidden">
@@ -37,7 +52,7 @@ export default function DashboardPage() {
             className="hidden dark:block"
           />
         </div> */}
-      <div className="hidden flex-col md:flex">
+      <div className="">
         {/* <div className="border-b">
           <div className="flex h-16 items-center px-4">
             <TeamSwitcher />
@@ -54,9 +69,14 @@ export default function DashboardPage() {
             <h2 className="text-3xl font-bold tracking-tight">Dashboard2</h2>
             <div className="flex items-center space-x-2">
               <DateRangePicker
-                onUpdate={(values) => console.log(values)}
-                initialDateFrom="2023-01-01"
-                initialDateTo="2023-12-31"
+                onUpdate={(values) => {
+                  setRangeDate({
+                    start: values.range.from,
+                    end: values.range.to,
+                  })
+                }}
+                initialDateFrom={rangeDate.start}
+                initialDateTo={rangeDate.end}
                 align="end"
                 locale="es-ES"
                 showCompare={false}
@@ -77,7 +97,8 @@ export default function DashboardPage() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="overview" className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <TotalRatings />
+              {/* <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">
@@ -182,9 +203,9 @@ export default function DashboardPage() {
                     </p>
                   </CardContent>
                 </Card>
-              </div>
+              </div> */}
 
-              <div className="grid gap-4 ">
+              <div className="grid grid-cols-2 gap-4 ">
                 {/* md:grid-cols-2 lg:grid-cols-4  <Card className="col-span-2">
                   <CardHeader>
                     <CardTitle>Overview</CardTitle>
@@ -194,12 +215,21 @@ export default function DashboardPage() {
                   </CardContent>
                 </Card> */}
 
-                <Card className="col-span-2">
+                <Card>
                   <CardHeader>
                     <CardTitle>Overview</CardTitle>
                   </CardHeader>
-                  <CardContent className="pl-2">
-                    <RatingDepartmentSummary />
+                  <CardContent className="">
+                    <RatingDepartmentSummary range={rangeDate} />
+                  </CardContent>
+                </Card>
+
+                <Card className="">
+                  <CardHeader>
+                    <CardTitle>Overview</CardTitle>
+                  </CardHeader>
+                  <CardContent className="">
+                    <RatingDepartmentSummary range={rangeDate} />
                   </CardContent>
                 </Card>
               </div>
