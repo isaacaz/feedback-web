@@ -2,6 +2,7 @@ import { ContentLayout } from "@/components/admin-panel/content-layout";
 import BreadCrumb from "@/components/custom/breadcrumb";
 import PlaceholderContent from "@/components/custom/placeholder-content";
 import { Button } from "@/components/ui/button";
+import { dummyRatings } from "@/modules/ratings/data/dummy";
 import { useRatings } from "@/modules/ratings/hooks/use-ratings";
 import ratingService from "@/modules/ratings/services/rating-service";
 import { addYears, subMonths, subYears } from "date-fns";
@@ -192,9 +193,9 @@ const modelRatingExample = [
 ];
 
 export default function DashboardPage() {
-/*   const ratingQ = useRatings();
-  const data = ratingQ.data;
-  console.log(data); */
+  /*   const ratingQ = useRatings();
+    const data = ratingQ.data;
+    console.log(data); */
 
   const generateRatingData = (n: number) => {
     const getRandomElement = <T,>(arr: T[]) =>
@@ -262,6 +263,18 @@ export default function DashboardPage() {
       <Button
         onClick={() => {
           //  generateRatingData(200);
+          const filteData = dummyRatings.filter((rating) => rating.departmentName === "Sistemas" && rating.scale != 5)
+          console.log("🚀 ~ DashboardPage ~ filteData:", filteData)
+          //Muy satisfecho"
+          //8GVN08Mp28ItrGznI3Zg
+          filteData.forEach((rating) => {
+            /* ratingService.update({
+              id: rating.id,
+              idLevel: "8GVN08Mp28ItrGznI3Zg",
+              levelName: "Muy satisfecho",
+              scale: 5,
+            }) */
+          })
         }}
       >
         UNLINK

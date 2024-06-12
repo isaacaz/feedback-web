@@ -51,6 +51,24 @@ export const chartColors = {
     fill: "fill-indigo-500",
     text: "text-indigo-500",
   },
+  green: {
+    bg: "bg-green-500",
+    stroke: "stroke-green-500",
+    fill: "fill-green-500",
+    text: "text-green-500",
+  },
+  red: {
+    bg: "bg-red-500",
+    stroke: "stroke-red-500",
+    fill: "fill-red-500",
+    text: "text-red-500",
+  },
+  yellow: {
+    bg: "bg-yellow-500",
+    stroke: "stroke-yellow-500",
+    fill: "fill-yellow-500",
+    text: "text-yellow-500",
+  }
 } as const satisfies {
   [color: string]: {
     [key in ColorUtility]: string

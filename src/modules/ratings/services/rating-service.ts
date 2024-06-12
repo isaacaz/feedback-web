@@ -99,7 +99,9 @@ const create = async (data: RatingWithoutId) => {
   }
 }; */
 
-/* const update = async (data: Partial<Rating>) => {
+type UpdateData = Partial<Rating> & { id: string }
+
+const update = async (data: UpdateData) => {
   try {
     const { id, ...rest } = data;
     const docRef = doc(FirebaseDB, FIREBASE_KEY, `${id}`);
@@ -108,13 +110,14 @@ const create = async (data: RatingWithoutId) => {
     console.error("Error al actualizar", error);
     throw new Error("No se pudo actualizar");
   }
-}; */
+};
 
 export default {
   getAll,
   getById,
   getTotal,
   create,
+  update
   /*   remove,
   update,
   insertWithId,

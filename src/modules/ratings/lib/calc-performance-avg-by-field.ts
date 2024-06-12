@@ -18,7 +18,10 @@ export const calculatePerformanceAvgByField = (data: Rating[], field: "departmen
 
   data.forEach(item => {
     const key = item[field];
-    const percentage = calculatePercentage(item.scale, minScale ? minScale : Math.min(...scales), maxScale ? maxScale : Math.max(...scales));
+    // TODO: Add dinamic min and max scale
+
+    //const percentage = calculatePercentage(item.scale, minScale ? minScale : Math.min(...scales), maxScale ? maxScale : Math.max(...scales));
+    const percentage = calculatePercentage(item.scale, 1, 5);
 
     if (!performanceByField[key]) {
       performanceByField[key] = { totalPercentage: 0, count: 0 };

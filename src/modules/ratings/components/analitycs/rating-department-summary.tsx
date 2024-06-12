@@ -68,7 +68,7 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     );
   };
 
-  const maxElement = data2.reduce((max, current) => (max.value > current.value) ? max : current);
+  const maxElement = data2.length > 0 ? data2.reduce((max, current) => (max.value > current.value) ? max : current) : {};
 
   const renderActiveShape = (props: any) => {
     const RADIAN = Math.PI / 180;
