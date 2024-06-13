@@ -13,25 +13,15 @@ type Props = {
   ratings: Rating[]
 }
 
-const dataFormatter = (number: number) =>
-  Intl.NumberFormat('us').format(number).toString();
-
 export const RatingsGroupByDeparments: React.FC<Props> = ({ ratings }) => {
   const levelsQuery = useLevels();
   const levels = levelsQuery.data ?? [];
-  console.log("🚀 ~ levels:", levels)
 
   const data = groupRatingsByDepartment(ratings)
-  console.log("🚀 ~ data:", data)
 
   const categories = levels.map((level) => ({ name: level.name, scale: level.scale })).toSorted((a, b) => a.scale - b.scale).map((level) => level.name);
 
-  const sortedRatingsByScale = ratings.toSorted((a, b) => a.scale - b.scale);
-  const scales = sortedRatingsByScale.map((rating) => rating.scale);
   const colors = scaleColors[levels.length];
-  console.log("🚀 ~ scales:", scales)
-  console.log("🚀 ~ colors:", colors)
-
 
   return (
     <Card>
@@ -43,16 +33,6 @@ export const RatingsGroupByDeparments: React.FC<Props> = ({ ratings }) => {
       </CardHeader>
 
       <CardContent>
-        {/*  <BarChart
-          className="mt-6 h-80"
-          data={data}
-          index="name"
-          categories={categories}
-          colors={colors}
-          valueFormatter={dataFormatter}
-          yAxisWidth={48}
-        /> */}
-
         <ResponsiveContainer width="100%" height={500}>
           <BarChart
 
