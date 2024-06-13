@@ -13,79 +13,82 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Select, SelectTrigger, SelectValue, SelectGroup, SelectContent, SelectItem, SelectLabel } from '@/components/ui/select';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { reportsGroup } from '../data/reports';
 import { reportSchema, Report } from '../data/schema';
 import { endOfMonth, startOfMonth } from 'date-fns';
 import { dummyRatings } from '@/modules/ratings/data/dummy';
 import { DateRangePickerDialog } from '@/components/ui/date-range-picker-dialog';
-import ReportUserPerformance from '../components/user-performance/report';
+import ReportUserPerformance from '../components/user-satisfaction/report';
+import ReportDepartmentPerformance from '../components/department-satisfaction/report';
 
 
 const ReportsPage = () => {
-
   const today = new Date();
+
+  const defaultValues = {
+    report: "",
+    range: {
+      start: startOfMonth(today),
+      end: endOfMonth(today),
+    }
+  }
+
+  const [report, setReport] = useState<Report>(defaultValues)
 
   const form = useForm<Report>({
     resolver: zodResolver(reportSchema),
-    defaultValues: {
-      report: "",
-      range: {
-        start: startOfMonth(today),
-        end: endOfMonth(today),
-      }
-    }
+    defaultValues,
+    reValidateMode: "onSubmit"
   })
 
-  const ref = useRef<any>()
-
-  async function export_data() {
-    const XLSX = await import("xlsx");
-
-
-
-    /* const prez = raw_data.filter((row: any) => row.terms.some((term: any) => term.type === "prez"));
-
-    prez.forEach(row => row.start = row.terms.find((term: any) => term.type === "prez").start);
-    prez.sort((l, r) => l.start.localeCompare(r.start));
-
-    const rows = prez.map(row => ({
-      name: row.name.first + " " + row.name.last,
-      birthday: row.bio.birthday
-    }));
+  const reportRef = useRef<any>()
+  /*
+ async function export_data() {
+   const XLSX = await import("xlsx");
 
 
-    const worksheet = XLSX.utils.json_to_sheet(rows);
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Dates");
+ const prez = raw_data.filter((row: any) => row.terms.some((term: any) => term.type === "prez"));
 
-    XLSX.utils.sheet_add_aoa(worksheet, [["Name", "Birthday"]], { origin: "A1" });
+   prez.forEach(row => row.start = row.terms.find((term: any) => term.type === "prez").start);
+   prez.sort((l, r) => l.start.localeCompare(r.start));
+
+   const rows = prez.map(row => ({
+     name: row.name.first + " " + row.name.last,
+     birthday: row.bio.birthday
+   }));
 
 
-    const max_width = rows.reduce((w, r) => Math.max(w, r.name.length), 10);
-    worksheet["!cols"] = [{ wch: max_width }];
- */
+   const worksheet = XLSX.utils.json_to_sheet(rows);
 
-    const worksheet = XLSX.utils.table_to_sheet(ref.current)
+   const workbook = XLSX.utils.book_new();
+   XLSX.utils.book_append_sheet(workbook, worksheet, "Dates");
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Dates");
+   XLSX.utils.sheet_add_aoa(worksheet, [["Name", "Birthday"]], { origin: "A1" });
 
-    XLSX.writeFile(workbook, "Presidents.xlsx", { compression: true });
-  }
+
+   const max_width = rows.reduce((w, r) => Math.max(w, r.name.length), 10);
+   worksheet["!cols"] = [{ wch: max_width }];
+
+
+   const worksheet = XLSX.utils.table_to_sheet(ref.current)
+
+   const workbook = XLSX.utils.book_new();
+   XLSX.utils.book_append_sheet(workbook, worksheet, "Dates");
+
+   XLSX.writeFile(workbook, "Presidents.xlsx", { compression: true });
+ } */
 
   const onSubmit = (data: Report) => {
-    console.log(data);
-
-    form.reset();
+    setReport(data)
   }
 
 
   const data = useMemo(() => {
-    if (!form.formState.isSubmitSuccessful) return []
+    if (!report.report) return []
 
-    const rangeDate = form.getValues('range');
+    const rangeDate = report.range
 
     return dummyRatings.filter((rating) => {
       const { start, end } = rangeDate
@@ -97,7 +100,13 @@ const ReportsPage = () => {
 
       return ratingDate >= start && ratingDate <= end;
     });
-  }, [dummyRatings, form.watch('range'), form.formState])
+  }, [report])
+
+  useEffect(() => {
+    if (report.report && data.length > 0 && reportRef.current) {
+      reportRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [report, data])
 
 
   return (
@@ -139,7 +148,7 @@ const ReportsPage = () => {
                       </SelectContent>
                     </Select>
                     <p>
-                      {reportsGroup.flatMap(x => x.reports).find(report => report.name == form.getValues("report"))?.description}
+                      {reportsGroup.flatMap(x => x.reports).find(report => report.name === form.getValues("report"))?.description}
 
                     </p>
                     <FormMessage />
@@ -186,10 +195,22 @@ const ReportsPage = () => {
 
       </ContentLayout>
 
-      <ContentLayout navbar={false} className='mt-0'>
-        <ReportUserPerformance ratings={data} />
-
-      </ContentLayout>
+      {!!report && (
+        <ContentLayout navbar={false} className='mt-0'>
+          <div ref={reportRef}>
+            {(() => {
+              switch (report.report) {
+                case "user-satisfaction":
+                  return <ReportUserPerformance ratings={data} />
+                case "department-satisfaction":
+                  return <ReportDepartmentPerformance ratings={data} />
+                default:
+                  return <></>
+              }
+            })()}
+          </div>
+        </ContentLayout>
+      )}
 
 
     </>

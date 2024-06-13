@@ -1,15 +1,15 @@
 export const reportsGroup = [
   {
-    groupName: "Desempeño",
+    groupName: "Satisfacción",
     reports: [
       {
-        name: "department-performance",
-        title: "Desempeño por Departamento",
+        name: "department-satisfaction",
+        title: "Índice de Satisfacción por Departamento",
         description: "Presenta la cantidad de votos por nivel y el promedio de satisfacción para cada departamento."
       },
       {
-        name: "user-performance",
-        title: "Desempeño por Usuario",
+        name: "user-satisfaction",
+        title: "Índice de Satisfacción por Usuario",
         description: "Presenta la cantidad de votos por nivel y el promedio de satisfacción para cada usuario."
       },
     ]
