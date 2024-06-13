@@ -117,7 +117,7 @@ const ReportsPage = () => {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tipo de Reporte</FormLabel>
-                    <Select onValueChange={field.onChange} >
+                    <Select value={field.value} onValueChange={field.onChange} >
                       <FormControl>
                         <SelectTrigger className="w-full" id="report-type">
                           <SelectValue placeholder="Selecciona un reporte" />

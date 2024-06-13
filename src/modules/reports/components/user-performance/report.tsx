@@ -13,8 +13,11 @@ const ReportUserPerformance: React.FC<ReportUserPerformanceProps> = ({ ratings }
   const levels = levelsQuery.data ?? []
 
   const categories = levels.map((level) => ({ name: level.name, scale: level.scale })).toSorted((a, b) => a.scale - b.scale).map((level) => level.name);
-  const data = groupRatingsByField(ratings, "userName", ["departmentName"])
-  console.log("🚀 ~ data:", data)
+  const data = groupRatingsByField(ratings, {
+    field: 'userName',
+    extraFields: ['departmentName'],
+    fillEmptyValues: true
+  })
 
   const columns = buildColumns(categories)
 

@@ -7,11 +7,18 @@ import { Rating } from "../data/schema";
  * @returns An array of objects containing the department name and the count of ratings for each rating name level.
  */
 
-export const groupRatingsByField = (data: Rating[], field: "departmentName" | "userName", extraFields: string[] = []) => {
+type Config = {
+  field: "departmentName" | "userName",
+  extraFields?: string[]
+  fillEmptyValues?: boolean
+}
+export const groupRatingsByField = (data: Rating[], config: Config) => {
+  const { field, extraFields = [], fillEmptyValues = false } = config
+
   const groupedDepartments = Object.groupBy(data, rating => rating[field]);
 
   const allLevels = new Set<string>();
-  data.forEach(rating => allLevels.add(rating.levelName));
+  fillEmptyValues && data.forEach(rating => allLevels.add(rating.levelName));
 
   const resultArray = Object.entries(groupedDepartments).map(([department, ratings]) => {
     const groupedRatings = Object.groupBy(ratings ?? [], rating => rating.levelName);
@@ -31,11 +38,11 @@ export const groupRatingsByField = (data: Rating[], field: "departmentName" | "u
       });
     }
 
-    /* allLevels.forEach(level => {
+    fillEmptyValues && allLevels.forEach(level => {
       if (!(level in ratingCounts)) {
         ratingCounts[level] = 0;
       }
-    }); */
+    });
 
     return {
       name: department,
