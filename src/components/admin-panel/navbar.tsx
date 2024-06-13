@@ -8,7 +8,7 @@ interface NavbarProps {
 
 export function Navbar({ title }: NavbarProps) {
   return (
-    <header className="z-10 h-[var(--header-height)] supports-backdrop-blur:bg-background/60 sticky top-0 w-full shadow dark:shadow-secondary bg-background/95 backdrop-blur">
+    <header className="z-10 h-[var(--header-height)] supports-backdrop-blur:bg-background/60 sticky top-0 w-full shadow dark:shadow-secondary bg-background backdrop-blur">
       <div className="mx-4 sm:mx-8 flex  items-center  h-full">
         <div className="flex items-center space-x-4 lg:space-x-0">
           <SheetMenu />
