@@ -63,14 +63,10 @@ const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     const ratingDate = rating.date;
     return ratingDate >= start && ratingDate <= end;
   });
-  console.log("🚀 ~ filterData ~ filterData:", filterData)
-
 
   const data2 = useMemo(() => {
     return calculatePerformanceAvgByField(filterData, 'departmentName').map(data => ({ fullMark: 100, ...data }));
   }, [filterData]);
-  console.log("🚀 ~ data2 ~ data2:", data2)
-
 
   return (
     <>
