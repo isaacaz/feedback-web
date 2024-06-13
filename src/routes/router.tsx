@@ -66,6 +66,7 @@ import satisfactionSurveyRouter from "@/modules/satisfaction-survey/router";
 import deviceRouter from "@/modules/devices/router";
 import ratingRouter from "@/modules/ratings/router";
 import schedulePlanningRouter from "@/modules/schedule-planning/router";
+import reportsRouter from "@/modules/reports/router";
 
 const rutasProtegidas: RouteObject[] = [
   {
@@ -153,6 +154,7 @@ const rutasProtegidas: RouteObject[] = [
       deviceRouter,
       ratingRouter,
       schedulePlanningRouter,
+      reportsRouter
     ],
   },
   satisfactionSurveyRouter,
