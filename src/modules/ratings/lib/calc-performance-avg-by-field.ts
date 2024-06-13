@@ -10,18 +10,20 @@ import { calculatePercentage } from "./calc-percentaje";
  * @param maxScale - The maximum scale value.
  * @returns An object containing the average performance for each unique value in the specified field.
  */
+const MIN = 1;
+const MAX = 5;
 
 export const calculatePerformanceAvgByField = (data: Rating[], field: "departmentName" | "userName", minScale?: number, maxScale?: number) => {
   const performanceByField: any = {};
 
-  const scales = data.map(x => x.scale);
+  //const scales = data.map(x => x.scale);
 
   data.forEach(item => {
     const key = item[field];
     // TODO: Add dinamic min and max scale
 
     //const percentage = calculatePercentage(item.scale, minScale ? minScale : Math.min(...scales), maxScale ? maxScale : Math.max(...scales));
-    const percentage = calculatePercentage(item.scale, 1, 5);
+    const percentage = calculatePercentage(item.scale, MIN, MAX);
 
     if (!performanceByField[key]) {
       performanceByField[key] = { totalPercentage: 0, count: 0 };
