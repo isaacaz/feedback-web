@@ -10,6 +10,7 @@ import {
   Building2,
   Smile,
   Star,
+  FileSpreadsheet,
 } from "lucide-react";
 
 type Submenu = {
@@ -85,6 +86,13 @@ export function getMenuList(pathname: string): Group[] {
           label: "Calificaciones",
           active: pathname.includes("/ratings"),
           icon: Star,
+          submenus: [],
+        },
+        {
+          href: "/reports",
+          label: "Reportes",
+          active: pathname.includes("/reports"),
+          icon: FileSpreadsheet,
           submenus: [],
         },
         /*    {
