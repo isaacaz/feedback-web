@@ -29,7 +29,7 @@
       },
       "complexity": {
         "noForEach": "off"
-      },
+      }
     }
   }
 }
