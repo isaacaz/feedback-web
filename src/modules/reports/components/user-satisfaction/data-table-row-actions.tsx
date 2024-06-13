@@ -10,11 +10,8 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-import { departmentSchema } from "../../data/schema";
 import { Can } from "@/modules/ability/can";
 import { Link } from "react-router-dom";
-import { links } from "../../data/data";
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -23,7 +20,6 @@ interface DataTableRowActionsProps<TData> {
 export function DataTableRowActions<TData>({
   row,
 }: DataTableRowActionsProps<TData>) {
-  const department = departmentSchema.parse(row.original);
 
   return (
     <DropdownMenu>
@@ -37,11 +33,11 @@ export function DataTableRowActions<TData>({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[160px]">
-        <Can I="ACTUALIZAR" a="USUARIO">
-          <DropdownMenuItem asChild>
-            <Link to={`${links.edit}/${department.id}`}>Editar</Link>
-          </DropdownMenuItem>
-        </Can>
+        {/* <Can I="ACTUALIZAR" a="USUARIO"> */}
+        <DropdownMenuItem asChild>
+          HOLA
+        </DropdownMenuItem>
+        {/*   </Can> */}
 
         <DropdownMenuSeparator />
 

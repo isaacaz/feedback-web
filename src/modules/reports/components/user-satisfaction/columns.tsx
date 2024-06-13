@@ -130,8 +130,27 @@ export const buildColumns = (data: any): ColumnDef<any>[] => {
     },
     ...categoriesColumns,
     {
-      id: "actions",
-      cell: ({ row }) => <DataTableRowActions row={row} />,
+      accessorKey: "satisfaction",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Índ. Satisf." />
+      ),
+      cell: ({ row }) => {
+        const val = Number(row.getValue("satisfaction"));
+        return (
+          <div className="flex space-x-2">
+            <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+              {`${val.toFixed(0)}%` ?? "N/A"}
+            </span>
+          </div>
+        )
+      },
+      filterFn: (row, id, value) => {
+        return value.includes(row.getValue(id));
+      },
     },
+    /*   {
+        id: "actions",
+        cell: ({ row }) => <DataTableRowActions row={row} />,
+      }, */
   ];
 }

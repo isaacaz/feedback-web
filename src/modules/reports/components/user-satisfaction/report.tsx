@@ -1,6 +1,6 @@
-import { DataTable } from '../user-performance/data-table';
-import { buildColumns } from "../user-performance/columns";
-import { Rating } from '@/modules/ratings/data/schema';
+import { DataTable } from './data-table';
+import { buildColumns } from "./columns";
+import type { Rating } from '@/modules/ratings/data/schema';
 import { groupRatingsByField } from '@/modules/ratings/lib/group-ratings-by-deparment';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
 

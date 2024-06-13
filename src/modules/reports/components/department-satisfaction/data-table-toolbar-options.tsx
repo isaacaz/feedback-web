@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { File, ListFilter, PlusCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Can } from "@/modules/ability/can";
+import { useLevels } from "@/modules/levels/hooks/use-levels";
+import { sortLevelsByScale } from "@/modules/ratings/lib/sort-levels-by-scale";
 
 interface DataTableViewOptionsProps<TData> {
   table: Table<TData>;
@@ -11,21 +13,31 @@ interface DataTableViewOptionsProps<TData> {
 export function DataTableToolbarOptions<TData>({
   table,
 }: DataTableViewOptionsProps<TData>) {
+  const levelsQuery = useLevels()
+  const levels = levelsQuery.data || []
+  const sortedLevels = sortLevelsByScale(levels)
+  const levelsNames = sortedLevels.map((level) => level.name);
+
   const data = table.options.data as any[];
-  console.log("🚀 ~ data:", data)
+
+  const parsedData = data.map((row) => ({ ...row, satisfaction: row.satisfaction.toFixed(0) }))
 
   const handleExportData = async () => {
     const XLSX = await import("xlsx");
     const worksheet = XLSX.utils.aoa_to_sheet([[]])
 
-    const headers = Object.keys(data[0]);
+    //  const headers = Object.keys(data[0]);
 
-    XLSX.utils.sheet_add_aoa(worksheet, [["Reporte de Datos"]], { origin: "A1" });
-    XLSX.utils.sheet_add_json(worksheet, data, { origin: "A3" });
-    XLSX.utils.sheet_add_aoa(worksheet, [["Nombre", "Departamento"]], { origin: "A3" });
+    const headersKey = Object.keys(data[0]);
+    const headers = headersKey;
+    headers[0] = "Departamento";
+    headers[headers.length - 1] = "Índ. de Satisfacción";
 
+    XLSX.utils.sheet_add_aoa(worksheet, [["Índice de Satisfacción por Departamento"]], { origin: "A1" });
+    XLSX.utils.sheet_add_json(worksheet, parsedData, { origin: "A3" });
+    XLSX.utils.sheet_add_aoa(worksheet, [headers], { origin: "A3" });
 
-    const columnWidths = headers.map((header) => {
+    const columnWidths = headersKey.map((header) => {
       const maxWidth = Math.max(
         header.length,
         ...data.map(row => (row[header]?.toString().length || 0))
