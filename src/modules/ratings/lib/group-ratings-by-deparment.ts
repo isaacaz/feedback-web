@@ -137,11 +137,12 @@ export const groupRatingsByField = (data: Rating[], groupByFn: (rating: Rating) 
 
     const satisfaction = totalVotes === 0 ? 0 : (weightedSum / totalVotes);
 
+
     return {
       name: group,
       ...Object.fromEntries(Object.entries(extraData)),
       ...ratingCounts,
-      satisfaction
+      satisfaction: Number(satisfaction.toFixed(2))
     };
   });
   return resultArray;

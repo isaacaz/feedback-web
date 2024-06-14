@@ -8,5 +8,11 @@
  */
 
 export const calculatePercentage = (score: number, minScale: number, maxScale: number) => {
-  return ((score - minScale) / (maxScale - minScale)) * 100;
+  const result = ((score - minScale) / (maxScale - minScale)) * 100
+  //console.log("🚀 ~ calculatePercentage ~ result:", { score, result })
+
+  // TODO: This is a temporary fix for the issue with the calculation of the percentage.
+  /*  if (result === 0) result = 5; */
+
+  return Number(result.toFixed(2));
 }
