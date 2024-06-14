@@ -31,6 +31,7 @@ import {
 } from "@radix-ui/react-icons";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "./scroll-area";
+import { RANGE_DATE_PRESETS } from "./date-range-picker";
 
 export interface DateRangePickerDialogProps {
   /** Click handler for applying the updates from DateRangePickerDialog. */
@@ -90,18 +91,6 @@ interface Preset {
 }
 
 // Define presets
-const PRESETS: Preset[] = [
-  { name: "today", label: "Hoy" },
-  { name: "yesterday", label: "Ayer" },
-  { name: "last7", label: "Últimos 7 días" },
-  { name: "last14", label: "Últimos 14 días" },
-  { name: "last30", label: "Últimos 30 días" },
-  { name: "thisWeek", label: "Esta semana" },
-  { name: "lastWeek", label: "Semana pasada" },
-  { name: "thisMonth", label: "Este mes" },
-  { name: "lastMonth", label: "Mes pasado" },
-];
-
 /** The DateRangePickerDialog component allows a user to select a range of dates */
 export const DateRangePickerDialog: FC<DateRangePickerDialogProps> & {
   filePath: string;
@@ -163,7 +152,7 @@ export const DateRangePickerDialog: FC<DateRangePickerDialogProps> & {
     }, []);
 
     const getPresetRange = (presetName: string): DateRange => {
-      const preset = PRESETS.find(({ name }) => name === presetName);
+      const preset = RANGE_DATE_PRESETS.find(({ name }) => name === presetName);
       if (!preset) throw new Error(`Unknown date range preset: ${presetName}`);
       const from = new Date();
       const to = new Date();
@@ -246,7 +235,7 @@ export const DateRangePickerDialog: FC<DateRangePickerDialogProps> & {
     };
 
     const checkPreset = (): void => {
-      for (const preset of PRESETS) {
+      for (const preset of RANGE_DATE_PRESETS) {
         const presetRange = getPresetRange(preset.name);
 
         const normalizedRangeFrom = new Date(range.from);
@@ -529,7 +518,7 @@ export const DateRangePickerDialog: FC<DateRangePickerDialogProps> & {
                         <SelectValue placeholder="Select..." />
                       </SelectTrigger>
                       <SelectContent>
-                        {PRESETS.map((preset) => (
+                        {RANGE_DATE_PRESETS.map((preset) => (
                           <SelectItem key={preset.name} value={preset.name}>
                             {preset.label}
                           </SelectItem>
@@ -563,7 +552,7 @@ export const DateRangePickerDialog: FC<DateRangePickerDialogProps> & {
               {!isSmallScreen && (
                 <div className="flex flex-col items-end gap-1 pr-2 pl-6 pb-6">
                   <div className="flex w-full flex-col items-end gap-1 pr-2 pl-6 pb-6">
-                    {PRESETS.map((preset) => (
+                    {RANGE_DATE_PRESETS.map((preset) => (
                       <PresetButton
                         key={preset.name}
                         preset={preset.name}
@@ -732,7 +721,7 @@ export const DateRangePickerDialog: FC<DateRangePickerDialogProps> & {
                       <SelectValue placeholder="Select..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {PRESETS.map((preset) => (
+                      {RANGE_DATE_PRESETS.map((preset) => (
                         <SelectItem key={preset.name} value={preset.name}>
                           {preset.label}
                         </SelectItem>
@@ -767,7 +756,7 @@ export const DateRangePickerDialog: FC<DateRangePickerDialogProps> & {
             {!isSmallScreen && (
               <div className="flex flex-col items-end gap-1 pr-2 pl-6 pb-6">
                 <div className="flex w-full flex-col items-end gap-1 pr-2 pl-6 pb-6">
-                  {PRESETS.map((preset) => (
+                  {RANGE_DATE_PRESETS.map((preset) => (
                     <PresetButton
                       key={preset.name}
                       preset={preset.name}
