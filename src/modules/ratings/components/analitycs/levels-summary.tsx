@@ -2,7 +2,7 @@
 import { cn } from '@/lib/utils';
 import { SparkAreaChart } from '@tremor/react';
 import { Rating } from '../../data/schema';
-import { groupRatingsByField } from '../../lib/group-ratings-by-deparment';
+import { groupRatingsByFieldOld } from '../../lib/group-ratings-by-deparment';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 

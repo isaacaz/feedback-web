@@ -5,7 +5,7 @@ import type { Rating } from "@/modules/ratings/data/schema";
 import { Tracker } from "@/components/ui/tracker";
 import { usePageStore } from "@/store/use-page-store";
 import { differenceInMonths, differenceInYears, eachDayOfInterval, eachMonthOfInterval, eachYearOfInterval } from "date-fns";
-import { groupRatingsByField, groupRatingsByField2 } from "@/modules/ratings/lib/group-ratings-by-deparment";
+import { groupRatingsByFieldOld, groupRatingsByField } from "@/modules/ratings/lib/group-ratings-by-deparment";
 import { useMemo } from "react";
 
 type Props = {
@@ -83,7 +83,7 @@ const UserDisplay: React.FC<UserDisplayProps> = ({ ratings, datesConfig }) => {
 
   const { view, dates } = datesConfig;
 
-  const groupData = groupRatingsByField2(ratings, (x) => {
+  const groupData = groupRatingsByField(ratings, (x) => {
     if (view === "year") {
       return x.date.getFullYear().toString();
     }

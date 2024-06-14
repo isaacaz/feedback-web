@@ -21,18 +21,15 @@ import { LevelsSummary } from "../components/analitycs/levels-summary";
 import ReportsPage from "@/modules/reports/pages";
 import { Link } from "react-router-dom";
 import LevelPerformance from "../components/analitycs/level-performance";
+import { UsersActivity } from "../components/analitycs/users/users-performance";
+import { usePageStore } from "@/store/use-page-store";
 
 
 
 export default function DashboardPage() {
+  const { setRangeDates, selectedRangeDates: rangeDate } = usePageStore()
 
   const today = new Date();
-
-  const [rangeDate, setRangeDate] = useState<RangeDate>({
-    start: startOfMonth(today),
-    end: endOfMonth(today),
-  })
-
 
   const data = dummyRatings.filter((rating) => {
     const { start, end } = rangeDate
@@ -81,7 +78,7 @@ export default function DashboardPage() {
             <div className="flex items-center space-x-2">
               <DateRangePicker
                 onUpdate={(values) => {
-                  setRangeDate({
+                  setRangeDates({
                     start: values.range.from,
                     end: values.range.to,
                   })
@@ -104,7 +101,7 @@ export default function DashboardPage() {
               <TabsTrigger value="reports" asChild >
                 <Link to="/reports">Reportes</Link>
               </TabsTrigger>
-              <TabsTrigger value="notifications" disabled>
+              <TabsTrigger value="users" >
                 Usuarios
               </TabsTrigger>
             </TabsList>
@@ -127,7 +124,8 @@ export default function DashboardPage() {
                 </Card> */}
 
                 <Card>
-                  <CardHeader>
+                  <CardHeader >
+
                     <CardTitle>Índice de Satisfacción</CardTitle>
                     <CardDescription>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Vero optio nobis, vitae minus labore omnis voluptate! Autem ea facere ipsa</CardDescription>
                   </CardHeader>
@@ -142,6 +140,10 @@ export default function DashboardPage() {
 
             <TabsContent value="analytics">
               <LevelPerformance />
+            </TabsContent>
+
+            <TabsContent value="users">
+              <UsersActivity ratings={data} />
             </TabsContent>
 
 
