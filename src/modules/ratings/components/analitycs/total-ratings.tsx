@@ -1,21 +1,14 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress";
 import {
   CategoryBar,
-  DeltaBar,
-  MarkerBar,
-  ProgressBar,
 } from '@tremor/react';
 import { Rating } from "../../data/schema";
 import { cn } from "@/lib/utils";
-import { groupRatingsByDepartment } from "../../lib/group-ratings-by-deparment";
 import { scaleColors } from "../../data/scales";
 
 type Props = {
   ratings: Rating[]
 }
-
-
 
 const TotalRatings: React.FC<Props> = ({ ratings = [] }) => {
 
@@ -27,7 +20,7 @@ const TotalRatings: React.FC<Props> = ({ ratings = [] }) => {
     return acc;
   }, {} as { [key: number]: number }) : {}
 
-  const scalesKeys = Object.keys(scalesCount).map((key) => parseInt(key));
+  const scalesKeys = Object.keys(scalesCount).map((key) => Number.parseInt(key));
 
 
   const colors = scaleColors[scales.length] || scaleColors[5];
@@ -52,15 +45,12 @@ const TotalRatings: React.FC<Props> = ({ ratings = [] }) => {
 
       <CardContent>
 
-
-
-
         <div className="grid grid-cols-2 gap-4 ">
           {scalesKeys.map((scale, index) =>
             <div
               key={`${scale}-${index}`}
               className={cn([
-                "w-full rounded-tremor-default border border-tremor-border bg-tremor-background p-2 text-tremor-default shadow-tremor-dropdown",
+                "w-full border  rounded-md bg-background p-2 text-tremor-default shadow-tremor-dropdown",
                 (index === scalesKeys.length - 1 && scalesKeys.length % 2 !== 0) && "col-span-2"
               ])}>
               <div className="flex flex-1 space-x-2.5">
@@ -69,10 +59,10 @@ const TotalRatings: React.FC<Props> = ({ ratings = [] }) => {
                 />
                 <div className="w-full">
                   <div className="flex items-center justify-between space-x-8">
-                    <p className="whitespace-nowrap text-right text-tremor-content">
+                    <p className="whitespace-nowrap text-right text-muted-foreground">
                       {ratings.find((rating) => rating.scale === scale)?.levelName}
                     </p>
-                    <p className="whitespace-nowrap text-right font-medium text-tremor-content-emphasis">
+                    <p className="whitespace-nowrap text-right font-medium">
                       {Object.values(scalesCount)[index] as any}
                     </p>
                   </div>
