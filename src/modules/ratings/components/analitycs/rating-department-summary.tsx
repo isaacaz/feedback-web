@@ -128,7 +128,8 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
           x={ex + (cos >= 0 ? 1 : -1) * 12}
           y={ey}
           textAnchor={textAnchor}
-          fill="#333"
+
+          className="fill-muted-foreground"
         >{`Índ. de Satisf. ${percentajeFormatter(value)}`}</text>
         <text
           x={ex + (cos >= 0 ? 1 : -1) * 12}
@@ -149,27 +150,9 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
   const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"] as const;
   return (
     <>
-      {/*  <DonutChart
-        className="mt-8"
-        data={data2}
-        category="value"
-        index="name"
-        valueFormatter={percentajeFormatter}
-        colors={['cyan', 'blue', 'indigo', 'violet', 'pink']}
-        //@ts-ignore
-        label={<>
-          <span>{maxElement.name}</span>
-          <span>{percentajeFormatter(maxElement.value)}</span>
-        </>}
-        customTooltip={customTooltip}
-      /> */}
-
       <ResponsiveContainer height={300} width={"100%"} className="mx-auto">
 
         <PieChart
-        //className="[&>svg]:bg-red-400 flex items-center justify-center"
-
-        //onMouseEnter={this.onPieEnter}
         >
           <Pie
             activeIndex={activeIndex}
@@ -196,18 +179,22 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
 
       <p className="mt-8 flex items-center justify-between text-tremor-label text-tremor-content dark:text-dark-tremor-content">
         <span>Departamentos</span>
-        <span>Calificacion</span>
+        <span>Índ. Satisf.</span>
       </p>
 
+      {/* TODO: FIX COLORS SAME GRAPHICS */}
       <List className="mt-2">
-        {data2.map((item) => (
+        {data2.toSorted((a, b) => b.value - a.value).map((item, index) => (
           <ListItem key={item.name} className="space-x-6">
             <div className="flex items-center space-x-2.5 truncate">
               <span
                 className={cn(
-                  "bg-red-400",
+
                   'h-2.5 w-2.5 shrink-0 rounded-sm',
                 )}
+                style={{
+                  backgroundColor: COLORS[index % COLORS.length],
+                }}
                 aria-hidden={true}
               />
               <span className="truncate dark:text-dark-tremor-content-emphasis">
