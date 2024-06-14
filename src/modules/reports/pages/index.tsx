@@ -84,7 +84,6 @@ const ReportsPage = () => {
     setReport(data)
   }
 
-
   const data = useMemo(() => {
     if (!report.report) return []
 
@@ -107,7 +106,6 @@ const ReportsPage = () => {
       reportRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [report, data])
-
 
   return (
     <>
@@ -195,7 +193,7 @@ const ReportsPage = () => {
 
       </ContentLayout>
 
-      {!!report && (
+      {!!report.report && (
         <ContentLayout navbar={false} className='mt-0'>
           <div ref={reportRef}>
             {(() => {
