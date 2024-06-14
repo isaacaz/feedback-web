@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 //import { BarChart } from '@tremor/react';
 import { groupRatingsByDepartment } from '../../lib/group-ratings-by-deparment';
 import { Rating } from '../../data/schema';
@@ -26,10 +26,11 @@ export const RatingsGroupByDeparments: React.FC<Props> = ({ ratings }) => {
   return (
     <Card>
       <CardHeader>
-        <h3 className="text-lg font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-          Writing Contest: Entries
-        </h3>
+        <CardTitle>
+          Calificaciones por nivel y departamento
+        </CardTitle>
 
+        <CardDescription>Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab unde illum minus fugit dignissimos non exercitatione</CardDescription>
       </CardHeader>
 
       <CardContent>

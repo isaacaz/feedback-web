@@ -7,24 +7,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
-import { MainNav } from "../components/main-nav";
-import { Overview } from "../components/analitycs/overview";
-import { RecentSales } from "../components/analitycs/recent-sales";
-import { Search } from "../components/search";
-import TeamSwitcher from "../components/team-switcher";
-import { UserNav } from "../components/user-nav";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import RatingDepartmentSummary from "../components/analitycs/rating-department-summary";
-import { useEffect, useState } from "react";
-import ratingService from "../services/rating-service";
+import { useState } from "react";
 import { endOfDay, endOfMonth, startOfDay, startOfMonth } from "date-fns";
 import type { RangeDate } from "../types";
 import TotalRatings from "../components/analitycs/total-ratings";
 import { dummyRatings } from "../data/dummy";
 import { RatingsGroupByDeparments } from "../components/analitycs/ratings-group-by-department";
 import RatingRadarDepartmentSummary from "../components/analitycs/rating-radar-department-summary";
+import { LevelsSummary } from "../components/analitycs/levels-summary";
+import ReportsPage from "@/modules/reports/pages";
+import { Link } from "react-router-dom";
+import LevelPerformance from "../components/analitycs/level-performance";
 
 
 
@@ -48,13 +44,6 @@ export default function DashboardPage() {
 
     return ratingDate >= start && ratingDate <= end;
   });
-
-
-  /*   useEffect(() => {
-      const data = ratingService.getAll().then((data) => {
-        console.log(data);
-      })
-    }, []) */
 
   return (
     <ContentLayout title="Calificaciones" filled>
@@ -106,23 +95,23 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <Tabs defaultValue="overview" className="space-y-4">
+          <Tabs defaultValue="general" className="space-y-4">
             <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="analytics" disabled>
-                Analytics
+              <TabsTrigger value="general">General</TabsTrigger>
+              <TabsTrigger value="analytics">
+                Analiticas
               </TabsTrigger>
-              <TabsTrigger value="reports" disabled>
-                Reports
+              <TabsTrigger value="reports" asChild >
+                <Link to="/reports">Reportes</Link>
               </TabsTrigger>
               <TabsTrigger value="notifications" disabled>
-                Notifications
+                Usuarios
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="overview" className="space-y-4">
+            <TabsContent value="general" className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <TotalRatings ratings={data} />
-                <TotalRatings ratings={data} />
+                <LevelsSummary ratings={data} />
               </div>
 
               <RatingsGroupByDeparments ratings={data} />
@@ -139,7 +128,8 @@ export default function DashboardPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Overview</CardTitle>
+                    <CardTitle>Índice de Satisfacción</CardTitle>
+                    <CardDescription>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Vero optio nobis, vitae minus labore omnis voluptate! Autem ea facere ipsa</CardDescription>
                   </CardHeader>
                   <CardContent className="">
                     <RatingDepartmentSummary range={rangeDate} />
@@ -149,6 +139,12 @@ export default function DashboardPage() {
                 <RatingRadarDepartmentSummary range={rangeDate} />
               </div>
             </TabsContent>
+
+            <TabsContent value="analytics">
+              <LevelPerformance />
+            </TabsContent>
+
+
           </Tabs>
         </div>
       </div>
