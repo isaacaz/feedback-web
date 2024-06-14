@@ -139,7 +139,7 @@ export default function DashboardPage() {
             </TabsContent>
 
             <TabsContent value="analytics">
-              <LevelPerformance />
+              <LevelPerformance ratings={data} />
             </TabsContent>
 
             <TabsContent value="users">

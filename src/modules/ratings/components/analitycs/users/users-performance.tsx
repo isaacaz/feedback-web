@@ -5,7 +5,7 @@ import type { Rating } from "@/modules/ratings/data/schema";
 import { Tracker } from "@/components/ui/tracker";
 import { usePageStore } from "@/store/use-page-store";
 import { differenceInMonths, differenceInYears, eachDayOfInterval, eachMonthOfInterval, eachYearOfInterval } from "date-fns";
-import { groupRatingsByFieldOld, groupRatingsByField } from "@/modules/ratings/lib/group-ratings-by-deparment";
+import { groupRatingsByField } from "@/modules/ratings/lib/group-ratings-by-deparment";
 import { useMemo } from "react";
 
 type Props = {
@@ -63,7 +63,7 @@ export const UsersActivity: React.FC<Props> = ({ ratings }) => {
     <>
 
       <ul className="flex flex-wrap gap-2">
-        {Object.entries(data).map(([userName, ratings = []]) => (
+        {Object.entries(data).sort((a, b) => a[0].localeCompare(b[0])).map(([userName, ratings = []]) => (
           <li key={userName} className="basis-96 flex-1">
             <UserDisplay ratings={ratings} datesConfig={datesConfig} />
           </li>
@@ -126,15 +126,11 @@ const UserDisplay: React.FC<UserDisplayProps> = ({ ratings, datesConfig }) => {
     else if (rating.satisfaction >= 40) color = "bg-yellow-500";
     else color = "bg-red-500";
 
-    return { color, tooltip }
+    return { color, tooltip, satisfaction: rating.satisfaction }
   });
-
 
   return (
     <Card>
-      {/* 
-      <div class="flex flex-1 space-x-2.5"><div class="flex w-1.5 flex-col bg-red-500 rounded"></div><div class="w-full"><div class="flex items-center justify-between space-x-8"><p class="whitespace-nowrap text-right text-muted-foreground">Muy insatisfecho</p><p class="whitespace-nowrap text-right font-medium">2</p></div></div></div>
-      */}
       <CardHeader >
         <div className="flex flex-1 space-x-2.5">
           <div className="flex w-1.5 flex-col bg-green-500 rounded" />

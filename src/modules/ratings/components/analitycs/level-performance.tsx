@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Label,
   LineChart,
@@ -11,6 +11,10 @@ import {
   ReferenceArea,
   ResponsiveContainer,
 } from 'recharts';
+import { Rating } from '../../data/schema';
+import { differenceInMonths, differenceInYears, eachDayOfInterval, eachMonthOfInterval, eachYearOfInterval } from 'date-fns';
+import { usePageStore } from '@/store/use-page-store';
+import { groupRatingsByField } from '../../lib/group-ratings-by-deparment';
 
 const initialData = [
   { name: 1, cost: 4.11, impression: 100 },
@@ -35,10 +39,10 @@ const initialData = [
   { name: 20, cost: 7, impression: 100 },
 ];
 
-const getAxisYDomain = (from, to, ref, offset) => {
-  const refData = initialData.slice(from - 1, to);
+const getAxisYDomain = (from: any, to: any, ref: any, offset: any) => {
+  const refData: any = initialData.slice(from - 1, to);
   let [bottom, top] = [refData[0][ref], refData[0][ref]];
-  refData.forEach((d) => {
+  refData.forEach((d: any) => {
     if (d[ref] > top) top = d[ref];
     if (d[ref] < bottom) bottom = d[ref];
   });
@@ -46,17 +50,114 @@ const getAxisYDomain = (from, to, ref, offset) => {
   return [(bottom | 0) - offset, (top | 0) + offset];
 };
 
-const LevelPerformance = () => {
-  const [state, setState] = useState({
-    data: initialData,
+type LevelPerformanceProps = {
+  ratings: Rating[]
+}
+
+type DatesConfig = {
+  view: "year" | "month" | "day";
+  //  dates: Date[]
+}
+
+const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
+  const { selectedRangeDates } = usePageStore()
+
+  const start = selectedRangeDates.start;
+  const end = selectedRangeDates.end || selectedRangeDates.start;
+
+  const monthsDifference = differenceInMonths(end, start);
+  const yearsDifference = differenceInYears(end, start);
+
+  const datesConfig = useMemo((): DatesConfig => {
+
+    if (yearsDifference > 1) {
+      return {
+        view: "year",
+        /* dates: eachYearOfInterval({
+          start,
+          end
+        }) */
+      }
+    }
+
+    if (monthsDifference > 2) {
+      return {
+        view: "month",
+        /*   dates: eachMonthOfInterval({
+            start,
+            end
+          }) */
+      }
+    }
+
+    return {
+      view: "day",
+      /* dates: eachDayOfInterval({
+        start,
+        end
+      }) */
+    }
+  }, [selectedRangeDates])
+
+
+  const { view } = datesConfig;
+
+  const groupData = groupRatingsByField(ratings, (x) => {
+    if (view === "year") {
+      return x.date.getFullYear().toString();
+    }
+    if (view === "month") {
+      return x.date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+    }
+    return x.date.toLocaleDateString();
+  }
+  );
+
+  const averageSatisfaction = useMemo(() => {
+    const totalSatisfaction = groupData.reduce((sum, obj) => sum + obj.satisfaction, 0);
+    const average = totalSatisfaction / groupData.length;
+    return ((average / 100) * 100).toFixed(0);
+  }, [groupData])
+
+  /*   const data2 = dates.map((date) => {
+      const rating = groupData.find((rating) => {
+        if (view === "year") {
+          return rating.name === date.getFullYear().toString();
+        }
+        if (view === "month") {
+          return rating.name === date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+        }
+        return rating.name === date.toLocaleDateString();
+      });
+  
+      let tooltip = date.toLocaleDateString();
+  
+      if (view === "year") tooltip = date.getFullYear().toString();
+      if (view === "month") tooltip = date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+  
+      tooltip += ` - ${rating?.satisfaction || 0}%`;
+  
+      let color = "bg-gray-500"
+  
+      if (!rating) return { color, tooltip };
+  
+      if (rating.satisfaction >= 60) color = "bg-emerald-500";
+      else if (rating.satisfaction >= 40) color = "bg-yellow-500";
+      else color = "bg-red-500";
+  
+      return { color, tooltip, satisfaction: rating.satisfaction }
+    }); */
+
+  const [state, setState] = useState<any>({
+    data: groupData,
     left: 'dataMin',
     right: 'dataMax',
     refAreaLeft: '',
     refAreaRight: '',
-    top: 'dataMax+1',
-    bottom: 'dataMin-1',
-    top2: 'dataMax+20',
-    bottom2: 'dataMin-20',
+    top: 'dataMax',
+    bottom: 'dataMin',
+    top2: 'dataMax',
+    bottom2: 'dataMin',
     animation: true,
   });
 
@@ -65,7 +166,7 @@ const LevelPerformance = () => {
     const { data } = state;
 
     if (refAreaLeft === refAreaRight || refAreaRight === '') {
-      setState((prevState) => ({
+      setState((prevState: any) => ({
         ...prevState,
         refAreaLeft: '',
         refAreaRight: '',
@@ -78,7 +179,7 @@ const LevelPerformance = () => {
     const [bottom, top] = getAxisYDomain(refAreaLeft, refAreaRight, 'cost', 1);
     const [bottom2, top2] = getAxisYDomain(refAreaLeft, refAreaRight, 'impression', 50);
 
-    setState((prevState) => ({
+    setState((prevState: any) => ({
       ...prevState,
       refAreaLeft: '',
       refAreaRight: '',
@@ -94,7 +195,7 @@ const LevelPerformance = () => {
 
   const zoomOut = () => {
     const { data } = state;
-    setState((prevState) => ({
+    setState((prevState: any) => ({
       ...prevState,
       data: data.slice(),
       refAreaLeft: '',
@@ -110,6 +211,24 @@ const LevelPerformance = () => {
 
   const { data, left, right, refAreaLeft, refAreaRight, top, bottom, top2, bottom2 } = state;
 
+
+  const dataDev = Object.groupBy(ratings, (rating) => rating.departmentName);
+
+  const xd = Object.entries(dataDev).map(([userName, ratings = []]) => {
+    const groupData = groupRatingsByField(ratings, (x) => {
+      if (view === "year") {
+        return x.date.getFullYear().toString();
+      }
+      if (view === "month") {
+        return x.date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+      }
+      return x.date.toLocaleDateString();
+    }
+    );
+    console.log("🚀 ~ groupData ~ groupData:", groupData)
+
+  })
+
   return (
     <Card>
       <CardHeader>
@@ -123,28 +242,53 @@ const LevelPerformance = () => {
             Zoom Out
           </button>
 
-          <ResponsiveContainer width="100%" height={400}>
-            <LineChart
-              width={800}
-              height={400}
-              data={data}
-              onMouseDown={(e) => setState((prevState) => ({ ...prevState, refAreaLeft: e.activeLabel }))}
-              onMouseMove={(e) => state.refAreaLeft && setState((prevState) => ({ ...prevState, refAreaRight: e.activeLabel }))}
-              onMouseUp={zoom}
-            >
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis allowDataOverflow dataKey="name" domain={[left, right]} type="number" />
-              <YAxis allowDataOverflow domain={[bottom, top]} type="number" yAxisId="1" />
-              <YAxis orientation="right" allowDataOverflow domain={[bottom2, top2]} type="number" yAxisId="2" />
-              <Tooltip />
-              <Line yAxisId="1" type="natural" dataKey="cost" stroke="#8884d8" animationDuration={300} />
-              <Line yAxisId="2" type="natural" dataKey="impression" stroke="#82ca9d" animationDuration={300} />
+          <div className='flex gap-2'>
+            <ResponsiveContainer width="100%" height={400}>
+              <LineChart
+                height={400}
+                data={data}
+                onMouseDown={(e) => setState((prevState: any) => ({ ...prevState, refAreaLeft: e.activeLabel }))}
+                onMouseMove={(e) => state.refAreaLeft && setState((prevState: any) => ({ ...prevState, refAreaRight: e.activeLabel }))}
+                onMouseUp={zoom}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name"
+                  domain={[left, right]}
+                />
+                <YAxis
+                  domain={[bottom, top]}
+                  yAxisId="1"
+                />
+                <YAxis orientation="right"
+                  //domain={[bottom2, top2]}
+                  yAxisId="2" />
+                <Tooltip />
+                <Line yAxisId="1" type="monotone" dataKey="satisfaction" stroke="#8884d8" strokeWidth={2} animationDuration={300} />
+                {/*                 <Line yAxisId="2" type="natural" dataKey="impression" stroke="#82ca9d" strokeWidth={2} animationDuration={300} /> */}
 
-              {refAreaLeft && refAreaRight ? (
-                <ReferenceArea yAxisId="1" x1={refAreaLeft} x2={refAreaRight} strokeOpacity={0.3} />
-              ) : null}
-            </LineChart>
-          </ResponsiveContainer>
+                {refAreaLeft && refAreaRight ? (
+                  <ReferenceArea yAxisId="1" x1={refAreaLeft} x2={refAreaRight} strokeOpacity={0.3} />
+                ) : null}
+              </LineChart>
+            </ResponsiveContainer>
+            <div className='space-y-4'>
+
+              {[1, 2, 3, 4, 6].map((x) => (<div key={x} className="flex flex-1 space-x-2.5 w-52">
+                <div className="flex w-1.5 flex-col bg-green-500 rounded" />
+                <div className="flex flex-col">
+                  <p className='font-semibold text-xl'>Sistemas</p>
+                  <span>99%</span>
+
+                </div>
+              </div>))}
+
+
+            </div>
+          </div>
+
+
+
+
         </div>
       </CardContent>
     </Card>
