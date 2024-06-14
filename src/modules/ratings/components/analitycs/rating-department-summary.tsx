@@ -129,7 +129,7 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
           y={ey}
           textAnchor={textAnchor}
           fill="#333"
-        >{`Puntuacion ${percentajeFormatter(value)}`}</text>
+        >{`Índ. de Satisf. ${percentajeFormatter(value)}`}</text>
         <text
           x={ex + (cos >= 0 ? 1 : -1) * 12}
           y={ey}
