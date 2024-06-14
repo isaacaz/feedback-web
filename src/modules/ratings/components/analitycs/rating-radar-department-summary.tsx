@@ -4,52 +4,11 @@ import { dummyRatings } from "../../data/dummy";
 import { endOfMonth, startOfMonth } from "date-fns";
 import type { RangeDate } from "../../types";
 import { calculatePerformanceAvgByField } from "../../lib/calc-performance-avg-by-field";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 type RatingDepartmentSummaryProps = {
   range: RangeDate
 };
-
-
-const data = [
-  {
-    subject: 'Math',
-    A: 120,
-    B: 110,
-    fullMark: 150,
-  },
-  {
-    subject: 'Chinese',
-    A: 98,
-    B: 130,
-    fullMark: 150,
-  },
-  {
-    subject: 'English',
-    A: 86,
-    B: 130,
-    fullMark: 150,
-  },
-  {
-    subject: 'Geography',
-    A: 99,
-    B: 100,
-    fullMark: 150,
-  },
-  {
-    subject: 'Physics',
-    A: 85,
-    B: 90,
-    fullMark: 150,
-  },
-  {
-    subject: 'History',
-    A: 65,
-    B: 85,
-    fullMark: 150,
-  },
-];
-
 
 const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
   props,
@@ -72,9 +31,8 @@ const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     <>
       <Card>
         <CardHeader>
-          <h3 className="text-lg font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-            Department Performance
-          </h3>
+          <CardTitle>Índice de Satisfacción</CardTitle>
+          <CardDescription>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Alias eos odit rerum accusamus  </CardDescription>
         </CardHeader>
 
         <CardContent>
