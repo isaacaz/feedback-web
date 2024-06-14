@@ -48,7 +48,7 @@ export const RatingsGroupByDeparments: React.FC<Props> = ({ ratings }) => {
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" />
             <YAxis />
-            <Tooltip />
+            <Tooltip wrapperClassName='!bg-secondary !border-border' />
             <Legend />
             {categories.map((category, index) => (
               <Bar key={category} dataKey={category}
