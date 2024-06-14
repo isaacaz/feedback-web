@@ -1,4 +1,5 @@
-import type { Rating } from "../data/schema";
+
+import { Rating } from "@/modules/ratings/data/schema";
 import { calculatePercentage } from "./calc-percentaje";
 
 /**
