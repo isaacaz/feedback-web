@@ -104,7 +104,7 @@ export const buildColumns = (data: any): ColumnDef<any>[] => {
       cell: ({ row }) => (
         <div className="flex space-x-2">
           <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-            {row.getValue("name") || "N/A"}
+            {(row.getValue("name") as unknown as any)?.split('|')[0] || "N/A"}
           </span>
         </div>
       ),

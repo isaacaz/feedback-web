@@ -1,7 +1,7 @@
 import { DataTable } from './data-table';
 import { buildColumns } from "./columns";
 import type { Rating } from '@/modules/ratings/data/schema';
-import { groupRatingsByFieldOld } from '@/modules/ratings/lib/group-ratings-by-deparment';
+import { groupRatingsByField, groupRatingsByFieldOld } from '@/modules/ratings/lib/group-ratings-by-deparment';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
 
 type ReportUserPerformanceProps = {
@@ -13,8 +13,7 @@ const ReportUserPerformance: React.FC<ReportUserPerformanceProps> = ({ ratings }
   const levels = levelsQuery.data ?? []
 
   const categories = levels.map((level) => ({ name: level.name, scale: level.scale })).toSorted((a, b) => a.scale - b.scale).map((level) => level.name);
-  const data = groupRatingsByFieldOld(ratings, {
-    field: 'userName',
+  const data = groupRatingsByField(ratings, (rating) => `${rating.userName} | ${rating.departmentName}`, {
     extraFields: ['departmentName'],
     fillEmptyValues: true
   })
