@@ -9,7 +9,7 @@ import { calculatePercentage } from "./calc-percentaje";
  */
 
 type Config = {
-  field: "departmentName" | "userName",
+  field: "departmentName" | "userName" | "levelName",
   extraFields?: string[]
   fillEmptyValues?: boolean
 }
