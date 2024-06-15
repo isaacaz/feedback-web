@@ -13,8 +13,7 @@ import {
   Brush,
   ReferenceLine,
 } from 'recharts';
-import { Rating } from '../../data/schema';
-import { differenceInMonths, differenceInYears, eachDayOfInterval, eachMonthOfInterval, eachYearOfInterval } from 'date-fns';
+import { formCompareDepartmentsSchema, type Rating, FormCompareDepartments } from '../../data/schema';
 import { usePageStore } from '@/store/use-page-store';
 import { groupRatingsByField } from '../../lib/group-ratings-by-deparment';
 import {
@@ -38,28 +37,18 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { COLORS_HEX } from '../../data/colors';
+import { getDatesConfig } from '../../lib/get-dates-config';
 
 
 type LevelPerformanceProps = {
   ratings: Rating[]
 }
 
-type DatesConfig = {
-  view: "year" | "month" | "day";
-  //  dates: Date[]
+const averageSatisfaction = (data: any[]) => {
+  const totalSatisfaction = data.reduce((sum, obj) => sum + obj, 0);
+  const average = totalSatisfaction / data.length;
+  return Number(average.toFixed(0))
 }
-
-const FormSchema = z.object({
-  items: z.array(z.object({
-    color: z.string(),
-    name: z.string()
-  })).refine((value) => value.some((item) => item), {
-    message: "Debes seleccionar al menos 1.",
-  }),
-})
-
-type FormValues = z.infer<typeof FormSchema>
-
 
 const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
   const { selectedRangeDates } = usePageStore()
@@ -67,80 +56,42 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
   const start = selectedRangeDates.start;
   const end = selectedRangeDates.end || selectedRangeDates.start;
 
-  const monthsDifference = differenceInMonths(end, start);
-  const yearsDifference = differenceInYears(end, start);
+  const datesConfig = useMemo(() => getDatesConfig(start, end, { includeIntervals: true }), [start, end])
 
-  const datesConfig = useMemo((): DatesConfig => {
+  const { view, dates } = datesConfig;
 
-    if (yearsDifference > 1) {
+  const onSubmitCompare = (data: FormCompareDepartments) => {
+    const newData = data.items.map((item, index) => {
       return {
-        view: "year",
-        /* dates: eachYearOfInterval({
-          start,
-          end
-        }) */
+        ...item,
+        color: COLORS_HEX[index]
       }
-    }
-
-    if (monthsDifference > 2) {
-      return {
-        view: "month",
-        /*   dates: eachMonthOfInterval({
-            start,
-            end
-          }) */
-      }
-    }
-
-    return {
-      view: "day",
-      /* dates: eachDayOfInterval({
-        start,
-        end
-      }) */
-    }
-  }, [selectedRangeDates])
-
-  const { view } = datesConfig;
+    })
+    setSelectedDepartments({ items: newData })
+  }
 
   const groupDataByDates = Object.groupBy(ratings, (x) => {
-    if (view === "year") {
-      return x.date.getFullYear().toString();
-    }
-    if (view === "month") {
-      return x.date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
-    }
+    if (view === "year") return x.date.getFullYear().toString();
+    if (view === "month") return x.date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
     return x.date.toLocaleDateString();
   }
   );
 
-  const averageSatisfaction = (data: any[]) => {
-    console.log("🚀 ~ averageSatisfaction ~ data:", data)
-    const totalSatisfaction = data.reduce((sum, obj) => sum + obj, 0);
-    const average = totalSatisfaction / data.length;
-    return Number(average.toFixed(0))
-  }
-
-
-  const departments = useMemo(() => {
+  const avalaibleDepartments = useMemo(() => {
     const departments = new Set<string>();
     ratings.forEach(rating => departments.add(rating.departmentName));
     return Array.from(departments);
-  }, [])
+  }, [ratings])
 
-  const [selectedDepartments, setSelectedDepartments] = useState<FormValues>({
-    items: departments.length > 0 ? [{
+  const [selectedDepartments, setSelectedDepartments] = useState<FormCompareDepartments>({
+    items: avalaibleDepartments.length > 0 ? [{
       color: COLORS_HEX[0],
-      name: departments[0]
+      name: avalaibleDepartments[0]
     }] : []
   })
 
-  const onSubmitCompare = (data: FormValues) => {
-    setSelectedDepartments(data)
-  }
-
-
   const data = Object.entries(groupDataByDates).sort((a, b) => a[0].localeCompare(b[0])).map(([date, ratings = []]) => {
+
 
     const item: any = {}
 
@@ -160,83 +111,31 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
       ...item
     }
   })
-  console.log("🚀 ~ data ~ data:", data)
-  const SelectDepartment = () => {
-    const form = useForm<FormValues>({
-      resolver: zodResolver(FormSchema),
-      defaultValues: selectedDepartments
-    })
 
-    const [open, setOpen] = useState(false)
+  const newData = dates.map((date) => {
+    let nameDate = date.toLocaleDateString();
+    if (view === "year") nameDate = date.getFullYear().toString();
+    else if (view === "month") nameDate = date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
 
-    const onSubmit = (data: FormValues) => {
-      onSubmitCompare(data)
-      setOpen(false)
+    const ratings = groupDataByDates[nameDate]
+
+    const item: any = {}
+
+    if (ratings) {
+      const group = groupRatingsByField(ratings, (x) => x.departmentName)
+
+      group.forEach((x) => {
+        /*  if (departments.includes(x.name)) { */
+        item[x.name] = x.satisfaction
+        /*    } */
+      })
     }
-    return <Popover modal open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" className='text-primary gap-2 hover:underline'><Plus className='size-5' /> Comparar datos</Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-80">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField
-              control={form.control}
-              name="items"
-              render={() => (
-                <FormItem>
-                  <div className="mb-4">
-                    <FormLabel className="text-base">Departamentos</FormLabel>
-                    <FormDescription>
-                      Selecciona el departamento que te gustaria comparar
-                    </FormDescription>
-                  </div>
-                  {departments.map((department) => (
-                    <FormField
-                      key={department}
-                      control={form.control}
-                      name="items"
-                      render={({ field }) => {
-                        return (
-                          <FormItem
-                            key={department}
-                            className="flex flex-row items-start space-x-3 space-y-0"
-                          >
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value ? field.value.find((value) => value.name === department) !== undefined : undefined}
-                                onCheckedChange={(checked) => {
-                                  return checked
-                                    ? field.onChange([...field.value, {
-                                      color: COLORS_HEX[field.value.length],
-                                      name: department
-                                    }])
-                                    : field.onChange(
-                                      field.value?.filter(
-                                        (value) => value.name !== department
-                                      )
-                                    )
-                                }}
-                              />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              {department}
-                            </FormLabel>
-                          </FormItem>
-                        )
-                      }}
-                    />
-                  ))}
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit">Confirmar</Button>
-          </form>
-        </Form>
-      </PopoverContent>
-    </Popover>
-  }
+
+    return {
+      name: nameDate,
+      ...item
+    }
+  })
 
   return (
     <Card>
@@ -257,7 +156,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
                 <LineChart
                   syncId="anyId"
                   height={400}
-                  data={data}
+                  data={newData}
                 // onMouseDown={(e) => setState((prevState: any) => ({ ...prevState, refAreaLeft: e.activeLabel }))}
                 //onMouseMove={(e) => state.refAreaLeft && setState((prevState: any) => ({ ...prevState, refAreaRight: e.activeLabel }))}
                 //onMouseUp={zoom}
@@ -313,7 +212,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
                 </div>
               })}
 
-              <SelectDepartment />
+              <SelectDepartment departments={avalaibleDepartments} selectedDepartments={selectedDepartments} onSubmitCompare={onSubmitCompare} />
 
 
             </div>
@@ -327,5 +226,87 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
     </Card>
   );
 };
+
+type SelectDepartmentProps = {
+  onSubmitCompare: (data: FormCompareDepartments) => void
+  selectedDepartments?: FormCompareDepartments
+  departments: string[]
+}
+const SelectDepartment: React.FC<SelectDepartmentProps> = ({ onSubmitCompare, selectedDepartments, departments }) => {
+  const form = useForm<FormCompareDepartments>({
+    resolver: zodResolver(formCompareDepartmentsSchema),
+    defaultValues: selectedDepartments
+  })
+
+  const [open, setOpen] = useState(false)
+
+  const onSubmit = (data: FormCompareDepartments) => {
+    onSubmitCompare(data)
+    setOpen(false)
+  }
+  return <Popover modal open={open} onOpenChange={setOpen}>
+    <PopoverTrigger asChild>
+      <Button variant="ghost" className='text-primary gap-2 hover:underline'><Plus className='size-5' /> Comparar datos</Button>
+    </PopoverTrigger>
+    <PopoverContent className="w-80">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <FormField
+            control={form.control}
+            name="items"
+            render={() => (
+              <FormItem>
+                <div className="mb-4">
+                  <FormLabel className="text-base">Departamentos</FormLabel>
+                  <FormDescription>
+                    Selecciona el departamento que te gustaria comparar
+                  </FormDescription>
+                </div>
+                {departments.map((department) => (
+                  <FormField
+                    key={department}
+                    control={form.control}
+                    name="items"
+                    render={({ field }) => {
+                      return (
+                        <FormItem
+                          key={department}
+                          className="flex flex-row items-start space-x-3 space-y-0"
+                        >
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value ? field.value.find((value) => value.name === department) !== undefined : undefined}
+                              onCheckedChange={(checked) => {
+                                return checked
+                                  ? field.onChange([...field.value, {
+                                    color: COLORS_HEX[field.value.length],
+                                    name: department
+                                  }])
+                                  : field.onChange(
+                                    field.value?.filter(
+                                      (value) => value.name !== department
+                                    )
+                                  )
+                              }}
+                            />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            {department}
+                          </FormLabel>
+                        </FormItem>
+                      )
+                    }}
+                  />
+                ))}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit">Confirmar</Button>
+        </form>
+      </Form>
+    </PopoverContent>
+  </Popover>
+}
 
 export default LevelPerformance;

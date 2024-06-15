@@ -1,5 +1,8 @@
+import { useAppConfigStore } from "@/store/use-app-config-store";
 import { Rating } from "../data/schema";
 import { calculatePercentage } from "./calc-percentaje";
+import { sortLevelsByScale } from './sort-levels-by-scale';
+import levelWeights from "./level-weights";
 
 
 type Config = {
@@ -80,6 +83,8 @@ type Config2 = {
 
   extraFields?: string[]
   fillEmptyValues?: boolean
+  includeSatisfaction?: boolean
+  includeName?: boolean
 }
 
 /**
@@ -88,17 +93,45 @@ type Config2 = {
  * @param groupByFn - The function used to group the ratings.
  * @param config - The configuration options for grouping and calculating satisfaction.
  * @returns An array of objects representing the grouped ratings with calculated satisfaction.
+ * 
+ * @example
+ * 
+ * const data = [
+    * {
+        "idDevice": "H6OOciTAMGwnqrGXhsEK",
+        "levelName": "Muy satisfecho",
+        "departmentName": "Marketing",
+        "idUser": "oCoIBoYAiNDmRFh1AgBS",
+        "idLevel": "8GVN08Mp28ItrGznI3Zg",
+        "date": "2024-05-12T11:04:10.622Z",
+        "userName": "Isac",
+        "scale": 5,
+        "id": "nAOo24hbFhexItaask57"
+      },
+      {
+        "levelName": "Satisfecho",
+        "idLevel": "b9gtiLmrsEB5LxXpzBK8",
+        "idDevice": "7rR890GYpa53ehbh1gjD",
+        "departmentName": "Caja",
+        "scale": 4,
+        "idUser": "clPTfBaUzYHNtg4wLk4y",
+        "date": "2024-05-19T12:11:49.944Z",
+        "userName": "Dante CAJA",
+        "id": "8f66TXeGPUFDYCbab6lr"
+      }
+ * ]
  */
 
 export const groupRatingsByField = (data: Rating[], groupByFn: (rating: Rating) => string, config: Config2 = {}) => {
+  if (Object.keys(levelWeights).length === 0) throw new Error("No levels found");
+
+  const { includeName = true, includeSatisfaction = true } = config
+
   const { extraFields = [], fillEmptyValues = false } = config;
 
   const groupedData = Object.groupBy(data, groupByFn);
 
-  const allLevels = new Set<string>();
-  if (fillEmptyValues) {
-    data.forEach(rating => allLevels.add(rating.levelName));
-  }
+  const allLevels = useAppConfigStore.getState().levels.map(level => level.name);
 
   const resultArray = Object.entries(groupedData).map(([group, ratings = []]) => {
     const groupedRatings = Object.groupBy(ratings ?? [], rating => rating.levelName);
@@ -130,14 +163,21 @@ export const groupRatingsByField = (data: Rating[], groupByFn: (rating: Rating) 
     let totalVotes = 0;
 
     ratings.forEach(rating => {
-      const percentage = calculatePercentage(rating.scale, MIN, MAX);
-      weightedSum += percentage;
+      const weightedPercentage = levelWeights[rating.levelName] || 0;
+      weightedSum += weightedPercentage;
       totalVotes += 1;
     });
 
     const satisfaction = totalVotes === 0 ? 0 : (weightedSum / totalVotes);
 
+    let obj: any = { ...ratingCounts };
 
+    if (includeSatisfaction) obj = { ...obj, satisfaction };
+    if (includeName) obj = { ...obj, name: group };
+    if (extraFields.length > 0) obj = { ...obj, ...Object.fromEntries(Object.entries(extraData)) };
+
+    return obj;
+    // console.log(ratingCounts);
     return {
       name: group,
       ...Object.fromEntries(Object.entries(extraData)),

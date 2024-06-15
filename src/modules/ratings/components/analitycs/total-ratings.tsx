@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import {
   CategoryBar,
 } from '@tremor/react';
-import { Rating } from "../../data/schema";
+import type { Rating } from "../../data/schema";
 import { cn } from "@/lib/utils";
 import { scaleColors } from "../../data/scales";
 
@@ -22,9 +22,7 @@ const TotalRatings: React.FC<Props> = ({ ratings = [] }) => {
 
   const scalesKeys = Object.keys(scalesCount).map((key) => Number.parseInt(key));
 
-
   const colors = scaleColors[scales.length] || scaleColors[5];
-
 
   return (
     <Card>
