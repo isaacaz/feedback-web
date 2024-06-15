@@ -67,6 +67,7 @@ import deviceRouter from "@/modules/devices/router";
 import ratingRouter from "@/modules/ratings/router";
 import schedulePlanningRouter from "@/modules/schedule-planning/router";
 import reportsRouter from "@/modules/reports/router";
+import Layout from "@/modules/_layout";
 
 const rutasProtegidas: RouteObject[] = [
   {
@@ -78,7 +79,9 @@ const rutasProtegidas: RouteObject[] = [
     // ---------------------
 
     // POR ESTE NUEVO USANDO LAZY
-    element: <AdminV2 />,
+    element: <Layout>
+      <AdminV2 />
+    </Layout>,
     children: [
       {
         path: "",
