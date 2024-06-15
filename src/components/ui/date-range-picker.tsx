@@ -212,7 +212,7 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
           to.setHours(23, 59, 59, 999)
           break
         case "thisYear":
-          from.setFullYear(from.getFullYear() - 1)
+          from.setFullYear(from.getFullYear())
           from.setMonth(0)
           from.setDate(1)
           from.setHours(0, 0, 0, 0)
