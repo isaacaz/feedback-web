@@ -11,19 +11,45 @@ export const createUser = onDocumentCreated(
   async (event) => {
     if (!event.data) return;
 
+    const db = admin.firestore();
+
     const user = event.data.data() as User;
     const uid = event.data.id;
+
+    const { email, createAccount = false } = user;
+
+    if (!email) {
+      console.log("User doesn't have an email");
+      return;
+    }
+
+    if (!createAccount) {
+      console.log("User doesn't want to create an account");
+      return;
+    }
+
+    const existUser = await admin.auth().getUserByEmail(email);
+
+    if (existUser) {
+      console.log("User already exists");
+      await db.collection("Users").doc(uid).delete();
+      return;
+    }
 
     const password = generatePassword();
 
     await admin.auth().createUser({
       uid,
-      email: user.email,
+      email,
       emailVerified: true,
       password,
     });
 
-    const email = user.email;
+    // update hasAccount field and remove createAccount field
+    await db.collection("Users").doc(uid).update({
+      hasAccount: true,
+      createAccount: admin.firestore.FieldValue.delete(),
+    });
 
     const link = await admin.auth().generateSignInWithEmailLink(email, {
       url: `${CONSTANTS.BASE_URL}/sign-in-link/${email}`,

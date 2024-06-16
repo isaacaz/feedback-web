@@ -2,4 +2,5 @@ export type User = {
   name: string;
   email: string;
   rol: string;
+  createAccount: boolean;
 };
