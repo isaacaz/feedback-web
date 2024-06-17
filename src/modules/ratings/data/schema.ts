@@ -23,15 +23,36 @@ export const ratingSchema = z.object({
 });
 
 export const formCompareDepartmentsSchema = z.object({
-  items: z.array(z.object({
-    color: z.string(),
-    name: z.string()
-  })).refine((value) => value.some((item) => item), {
-    message: "Debes seleccionar al menos 1.",
-  }),
-})
+  items: z
+    .array(
+      z.object({
+        color: z.string(),
+        name: z.string(),
+      }),
+    )
+    .refine((value) => value.some((item) => item), {
+      message: "Debes seleccionar al menos 1.",
+    }),
+});
 
-export type FormCompareDepartments = z.infer<typeof formCompareDepartmentsSchema>
+export type FormCompareDepartments = z.infer<
+  typeof formCompareDepartmentsSchema
+>;
+
+export const formCompareUsersSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        color: z.string(),
+        name: z.string(),
+      }),
+    )
+    .refine((value) => value.some((item) => item), {
+      message: "Debes seleccionar al menos 1.",
+    }),
+});
+
+export type FormCompareUsers = z.infer<typeof formCompareUsersSchema>;
 
 export type Rating = z.infer<typeof ratingSchema>;
 export type RatingWithoutId = Omit<Rating, "id">;
