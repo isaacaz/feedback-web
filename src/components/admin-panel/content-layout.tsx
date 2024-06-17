@@ -10,6 +10,7 @@ interface ContentLayoutProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
   classNameContainer?: string;
   filled?: boolean;
+  fullWidth?: boolean;
 }
 
 export function ContentLayout({
@@ -21,6 +22,7 @@ export function ContentLayout({
   classNameContainer,
   style,
   filled = false,
+  fullWidth = false,
 }: ContentLayoutProps) {
   const hasBreadcrumb = breadcrumbItems?.length;
   return (
@@ -28,9 +30,10 @@ export function ContentLayout({
       {navbar && <Navbar title={title} />}
       <div
         className={cn([
-          "container  pb-8 px-4 sm:px-8",
+          "pb-8 px-4 sm:px-8",
           hasBreadcrumb && " pt-8",
-          classNameContainer
+          classNameContainer,
+          !fullWidth && "container",
         ])}
         style={style}
       >
