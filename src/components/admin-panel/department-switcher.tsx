@@ -66,7 +66,7 @@ type PopoverTriggerProps = React.ComponentPropsWithoutRef<
   typeof PopoverTrigger
 >;
 
-interface DepartmentSwitcherProps extends PopoverTriggerProps {}
+interface DepartmentSwitcherProps extends PopoverTriggerProps { }
 
 export default function DepartmentSwitcher({
   className,
@@ -110,13 +110,45 @@ export default function DepartmentSwitcher({
       <PopoverContent className="w-full p-0" align="start">
         <Command>
           <CommandList>
-            <CommandInput placeholder="Search departamento..." />
+            <CommandInput placeholder="Buscar departamento..." />
             <CommandEmpty>No departamento found.</CommandEmpty>
 
             <CommandGroup heading={"Departamentos"}>
+              {/* TODO: REMOVE LOGIC BY ROLE Director */}
+              <CommandItem
+                //    key={department.id}
+                onSelect={() => {
+                  setSelectedDepartment({
+                    id: "ninguno",
+                    name: "Ninguno",
+                  });
+                  setOpen(false);
+                }}
+                className="text-sm"
+              >
+                <Avatar className="mr-2 h-5 w-5">
+                  <AvatarImage
+                    src={`https://avatar.vercel.sh/ninguno.png`}
+
+                    className="grayscale"
+                  />
+                  <AvatarFallback>SC</AvatarFallback>
+                </Avatar>
+                Ninguno
+                <CheckIcon
+                  className={cn(
+                    "ml-auto h-4 w-4",
+                    selectedDepartment.name === "Ninguno"
+                      ? "opacity-100"
+                      : "opacity-0",
+                  )}
+                />
+              </CommandItem>
+
               {departments.map((department) => (
                 <CommandItem
                   key={department.id}
+                  value={department.id}
                   onSelect={() => {
                     setSelectedDepartment(department);
                     setOpen(false);
@@ -135,7 +167,7 @@ export default function DepartmentSwitcher({
                   <CheckIcon
                     className={cn(
                       "ml-auto h-4 w-4",
-                      selectedDepartment.name === department.name
+                      selectedDepartment.id === department.id
                         ? "opacity-100"
                         : "opacity-0",
                     )}
