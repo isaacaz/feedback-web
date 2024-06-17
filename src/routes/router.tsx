@@ -83,10 +83,10 @@ const rutasProtegidas: RouteObject[] = [
       <AdminV2 />
     </Layout>,
     children: [
-      {
-        path: "",
-        element: <DashboardPage />,
-      },
+      /*    {
+           path: "",
+           element: <DashboardPage />,
+         }, */
       {
         path: "comunicados",
         //element: <AnnouncementsPage />,
