@@ -44,13 +44,6 @@ export function getMenuList(pathname: string): Group[] {
           icon: LayoutGrid,
           submenus: [],
         },
-        {
-          href: "/satisfaction-survey",
-          label: "Calificación de Experiencia",
-          active: pathname.includes("/satisfaction-survey"),
-          icon: Smile,
-          submenus: [],
-        },
       ],
     },
     {
