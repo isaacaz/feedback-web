@@ -1,22 +1,22 @@
 import BreadCrumb from "@/components/custom/breadcrumb";
 import { PermissionForm } from "../components/form";
+import { ContentLayout } from "@/components/admin-panel/content-layout";
 
 const breadcrumbItems = [
   {
     title: "Permisos",
-    link: "/permisos",
+    link: "/permissions",
   },
   {
     title: "Nuevo",
-    link: "/permisos/new",
+    link: "/permissions/new",
   },
 ];
 
 export default function NewPermissionPage() {
   return (
-    <div className="flex-1 space-y-4 p-8">
-      <BreadCrumb items={breadcrumbItems} />
+    <ContentLayout title="Permisos" breadcrumbItems={breadcrumbItems}>
       <PermissionForm initialData={null} />
-    </div>
+    </ContentLayout>
   );
 }

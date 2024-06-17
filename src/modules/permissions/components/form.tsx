@@ -96,9 +96,10 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
   }, [form.watch("type"), form.watch("idPermissionModule")]);
 
   return (
-    <>
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
         <Heading title={title} description={description} />
+
         {initialData && (
           <Button
             disabled={permissionCreateMutation.isPending}
@@ -110,6 +111,7 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
           </Button>
         )}
       </div>
+
       <Separator />
 
       <Form {...form}>
@@ -136,8 +138,8 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
                       >
                         {field.value
                           ? permissionModules?.find(
-                              (module) => module.id === field.value
-                            )?.name
+                            (module) => module.id === field.value
+                          )?.name
                           : "Selecciona un modulo "}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
@@ -225,9 +227,22 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
               <FormItem className="flex flex-col">
                 <FormLabel>Tipo</FormLabel>
                 <Popover>
+
                   <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
+                    <FormControl className="relative">
+                      <div className="relative">
+                        <Input
+                          {...field}
+                          placeholder="Descripcion del permiso"
+                          value={field.value || ""}
+                          onChange={(e) => field.onChange(e.target.value.toUpperCase())}
+                        />
+                        <button type="button" className="absolute top-0 right-4 bottom-0  my-auto">
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 " />
+                        </button>
+                      </div>
+
+                      {/*   <Button
                         variant="outline"
                         role="combobox"
                         className={cn(
@@ -237,12 +252,13 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
                       >
                         {field.value
                           ? types?.find((type) => type.value === field.value)
-                              ?.label
+                            ?.label
                           : "Selecciona un tipo "}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
+                      </Button> */}
                     </FormControl>
                   </PopoverTrigger>
+
                   <PopoverContent className="w-full p-0" align="start">
                     <Command>
                       <CommandInput placeholder="Buscar..." />
@@ -303,6 +319,6 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
           </Button>
         </form>
       </Form>
-    </>
+    </div>
   );
 };

@@ -117,8 +117,8 @@ export const entities = [
 
 export const types = [
   {
-    value: "LISTAR",
-    label: "Listar",
+    value: "VER",
+    label: "Ver",
     icon: StopwatchIcon,
   },
   {
@@ -136,21 +136,21 @@ export const types = [
     label: "Eliminar",
     icon: StopwatchIcon,
   },
-  {
-    value: "RESPONDER",
-    label: "Responder",
-    icon: StopwatchIcon,
-  },
-  {
-    value: "DESACTIVAR",
-    label: "Desactivar",
-    icon: StopwatchIcon,
-  },
-  {
-    value: "REENVIAR",
-    label: "Reenviar",
-    icon: StopwatchIcon,
-  },
+  /*  {
+     value: "RESPONDER",
+     label: "Responder",
+     icon: StopwatchIcon,
+   },
+   {
+     value: "DESACTIVAR",
+     label: "Desactivar",
+     icon: StopwatchIcon,
+   },
+   {
+     value: "REENVIAR",
+     label: "Reenviar",
+     icon: StopwatchIcon,
+   }, */
 ];
 
 export const codes = entities.flatMap((entity) =>

@@ -31,11 +31,25 @@ export const columns: ColumnDef<Permission>[] = [
     enableHiding: false,
   },
   {
+    accessorKey: "type",
+
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Code" />
+    ),
+    cell: ({ row }) => (
+      <div className="flex space-x-2">
+        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+          {row.getValue("type")}
+        </span>
+      </div>
+    ),
+  },
+  {
     accessorKey: "entity",
     accessorFn: (row) =>
       row?.permissionModule ? row.permissionModule.name : "S/N",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Code" />
+      <DataTableColumnHeader column={column} title="Modulo" />
     ),
     cell: ({ row }) => (
       <div className="flex space-x-2">
@@ -62,6 +76,7 @@ export const columns: ColumnDef<Permission>[] = [
       </div>
     ),
   },
+
   {
     accessorKey: "description",
     /*   accessorFn: (row) =>
