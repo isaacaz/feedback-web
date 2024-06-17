@@ -4,29 +4,22 @@ import {
   doc,
   getDoc,
   getDocs,
+  orderBy,
   query,
+  setDoc,
   updateDoc,
   where,
+  deleteDoc,
 } from "firebase/firestore";
 import { User, UserWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
 import roleService from "@/modules/roles/services/role-service";
 import { sanitizeData } from "@/lib/sanitize-data";
+import { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 
 const FIREBASE_KEY = "Users";
 
-export type GetAllParams = {
-  where?: {
-    field: "idDepartment";
-    operator: "<" | "<=" | "==" | "!=" | ">" | ">=";
-    value: string;
-  }[],
-  joins?: {
-    field: "rol"
-  }[]
-}
-
-const getAll = async (params?: GetAllParams) => {
+const getAll = async (params?: FirebaseParamsQuery<User>) => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
     const queryFilters: any[] = [];
@@ -37,7 +30,13 @@ const getAll = async (params?: GetAllParams) => {
       });
     }
 
-    const joins = params?.joins?.map(j => j.field) ?? ["rol"];
+    const joins = params?.joins?.map((j) => j.field) ?? ["rol"];
+
+    if (params?.orderBy) {
+      params.orderBy.forEach((order) => {
+        queryFilters.push(orderBy(order.field, order.direction));
+      });
+    }
 
     const finalQuery = query(dataRef, ...queryFilters);
 
@@ -47,7 +46,9 @@ const getAll = async (params?: GetAllParams) => {
       snapshot.docs.map(async (doc) => {
         const data = doc.data() as User;
 
-        const rol = joins.includes("rol") ? await roleService.getById(data.idRol) : undefined;
+        const rol = joins.includes("rol")
+          ? await roleService.getById(data.idRol)
+          : undefined;
 
         return {
           ...data,
@@ -144,11 +145,44 @@ const update = async (data: Partial<User>) => {
   }
 };
 
+//! Only for testing purposes
+const setData = async (values: User) => {
+  const { id, ...data } = values;
+  try {
+    const existAccount = await existUser(data.email);
+
+    if (existAccount) {
+      const error = new Error("User already exists");
+      // @ts-ignore
+      error.code = "auth/email-already-in-use";
+      throw error;
+    }
+
+    await setDoc(doc(FirebaseDB, FIREBASE_KEY, `${id}`), data);
+    return id;
+  } catch (e: any) {
+    console.log("🚀 ~ create ~ e:", e);
+    throw e;
+  }
+};
+
+//! Only for testing purposes
+const remove = async (id: string) => {
+  try {
+    await deleteDoc(doc(FirebaseDB, FIREBASE_KEY, id));
+    return id;
+  } catch (e: any) {
+    console.log("🚀 ~ remove ~ e:", e);
+    throw e;
+  }
+};
+
 export default {
   getAll,
   getById,
   create,
   update,
   getUsersByRole,
-
+  setData,
+  remove,
 };

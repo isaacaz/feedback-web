@@ -5,6 +5,7 @@ import {
   getDoc,
   getDocs,
   query,
+  setDoc,
   updateDoc,
   where,
 } from "firebase/firestore";
@@ -94,9 +95,21 @@ const update = async (data: Partial<Department>) => {
   }
 };
 
+const setData = async (values: Department) => {
+  const { id, ...data } = values;
+  try {
+    await setDoc(doc(FirebaseDB, FIREBASE_KEY, id), data);
+    return values.id;
+  } catch (e: any) {
+    console.log("🚀 ~ create ~ e:", e);
+    throw e;
+  }
+};
+
 export default {
   getAll,
   getById,
   create,
   update,
+  setData,
 };
