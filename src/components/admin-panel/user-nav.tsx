@@ -34,7 +34,7 @@ import { useAuth } from "@/modules/auth/hooks/use-auth";
 export function UserNav() {
   const { handleLogout, user } = useAuth();
 
-  const { name } = user;
+  const { name, email } = user;
 
   const initiales = name
     .split(" ")
@@ -66,7 +66,12 @@ export function UserNav() {
       </TooltipProvider>
 
       <DropdownMenuContent className="w-56 mr-5">
-        <DropdownMenuLabel>Mi cuenta</DropdownMenuLabel>
+        <DropdownMenuLabel>Mi cuenta
+
+          <p className=" text-muted-foreground">{email}</p>
+        </DropdownMenuLabel>
+
+
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem>

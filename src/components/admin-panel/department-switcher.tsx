@@ -20,47 +20,15 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useDepartments } from "@/modules/departments/hooks/use-departments";
 import { Department } from "@/modules/departments/data/schema";
 import { usePageStore } from "@/store/use-page-store";
+import { useAbility } from "@/modules/ability/use-ability";
 
-const groups = [
-  {
-    label: "Departments",
-    departamentos: [
-      {
-        label: "Acme Inc.",
-        value: "acme-inc",
-      },
-      {
-        label: "Monsters Inc.",
-        value: "monsters",
-      },
-    ],
-  },
-];
 
 type PopoverTriggerProps = React.ComponentPropsWithoutRef<
   typeof PopoverTrigger
@@ -68,13 +36,29 @@ type PopoverTriggerProps = React.ComponentPropsWithoutRef<
 
 interface DepartmentSwitcherProps extends PopoverTriggerProps { }
 
+//TODO: FIX LOGIC
 export default function DepartmentSwitcher({
   className,
 }: DepartmentSwitcherProps) {
   const [open, setOpen] = React.useState(false);
   const { selectedDepartment, setSelectedDepartment } = usePageStore();
 
-  const departmentsQuery = useDepartments();
+  const ability = useAbility()
+  const canSeeSwitch = ability.can("CAMBIAR", "DEPARTAMENTO")
+
+  const departmentsQuery = useDepartments({
+    where: canSeeSwitch ? [] : [{
+      field: "id",
+      operator: "==",
+      value: selectedDepartment?.id
+    }],
+    orderBy: [
+      {
+        field: "name",
+        direction: "asc",
+      }
+    ]
+  });
 
   const departments = departmentsQuery.data ?? [];
 
@@ -93,7 +77,7 @@ export default function DepartmentSwitcher({
           role="combobox"
           aria-expanded={open}
           aria-label="Select a departamento"
-          className={cn("w-[200px] justify-between", className)}
+          className={cn(" justify-between", className)}
         >
           <Avatar className="mr-2 h-5 w-5">
             {/*  <AvatarImage
@@ -107,15 +91,15 @@ export default function DepartmentSwitcher({
           <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start">
+      <PopoverContent className="w-full max-w-xs p-0" align="start">
         <Command>
           <CommandList>
             <CommandInput placeholder="Buscar departamento..." />
             <CommandEmpty>No departamento found.</CommandEmpty>
 
             <CommandGroup heading={"Departamentos"}>
-              {/* TODO: REMOVE LOGIC BY ROLE Director */}
-              <CommandItem
+
+              {/* <CommandItem
                 //    key={department.id}
                 onSelect={() => {
                   setSelectedDepartment({
@@ -143,7 +127,7 @@ export default function DepartmentSwitcher({
                       : "opacity-0",
                   )}
                 />
-              </CommandItem>
+              </CommandItem> */}
 
               {departments.map((department) => (
                 <CommandItem
