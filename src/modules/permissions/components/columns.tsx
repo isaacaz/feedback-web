@@ -35,7 +35,7 @@ export const columns: ColumnDef<Permission>[] = [
     accessorFn: (row) =>
       row?.permissionModule ? row.permissionModule.name : "S/N",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Modulo" />
+      <DataTableColumnHeader column={column} title="Code" />
     ),
     cell: ({ row }) => (
       <div className="flex space-x-2">

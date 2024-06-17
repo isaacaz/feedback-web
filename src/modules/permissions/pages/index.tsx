@@ -1,12 +1,16 @@
 import { DataTable } from "../components/data-table";
 import { columns } from "../components/columns";
-
 import { Separator } from "@/components/ui/separator";
-
 import { Heading } from "@/components/ui/heading";
 import { usePermissions } from "../hooks/use-permissions";
-import { Button } from "@/components/ui/button";
-import { File, ListFilter, PlusCircle } from "lucide-react";
+import { ContentLayout } from "@/components/admin-panel/content-layout";
+
+const breadcrumbItems = [
+  {
+    title: "Permisos",
+    link: "/permissions",
+  },
+];
 
 export default function PermissionsPage() {
   const permissionsQuery = usePermissions();
@@ -24,16 +28,19 @@ export default function PermissionsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-5 p-8">
-      <div className="flex items-start justify-between">
-        <Heading
-          title={`Permisos`}
-          description="Listado de permisos disponibles en la aplicación."
-        />
-      </div>
-      <Separator />
+    <ContentLayout title="Permisos" breadcrumbItems={breadcrumbItems}>
+      <div className="flex flex-col gap-5 ">
+        <div className="flex items-start justify-between">
+          <Heading
+            title={`Permisos`}
+            description="Listado de permisos disponibles en la aplicación."
+          />
+        </div>
+        <Separator />
 
-      <DataTable data={sortedData} columns={columns} />
-    </div>
+        <DataTable data={sortedData} columns={columns} />
+      </div>
+    </ContentLayout>
+
   );
 }
