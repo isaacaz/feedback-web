@@ -75,13 +75,6 @@ export function getMenuList(pathname: string): Group[] {
           submenus: [],
         },
         {
-          href: "/ratings",
-          label: "Calificaciones",
-          active: pathname.includes("/ratings"),
-          icon: Star,
-          submenus: [],
-        },
-        {
           href: "/reports",
           label: "Reportes",
           active: pathname.includes("/reports"),
