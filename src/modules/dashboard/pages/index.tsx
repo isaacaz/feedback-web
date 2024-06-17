@@ -1,12 +1,11 @@
 import { ContentLayout } from "@/components/admin-panel/content-layout";
-import BreadCrumb from "@/components/custom/breadcrumb";
-import PlaceholderContent from "@/components/custom/placeholder-content";
 import { Button } from "@/components/ui/button";
+import { database_departments, database_levels, database_upds, database_users_adm, database_users_becarios } from "@/data/mockup/users-mock";
+import departmentService from "@/modules/departments/services/department-service";
 import { dummyRatings } from "@/modules/ratings/data/dummy";
-import { useRatings } from "@/modules/ratings/hooks/use-ratings";
 import ratingService from "@/modules/ratings/services/rating-service";
-import { addYears, subMonths, subYears } from "date-fns";
-import { getAuth, unlink } from "firebase/auth";
+import userService from "@/modules/users/services/user-service";
+import { addMonths, addYears, subMonths, subYears } from "date-fns";
 
 const devices = [
   {
@@ -245,6 +244,178 @@ export default function DashboardPage() {
     return true;
   };
 
+  function generateCustomId(length = 20) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let id = '';
+    for (let i = 0; i < length; i++) {
+      id += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return id;
+  }
+
+  const getDepartments = () => {
+    const setDepartments = new Set<string>();
+
+    database_upds.forEach((rating) => {
+      setDepartments.add(rating.area);
+    })
+
+    const departments = Array.from(setDepartments);
+
+    const newDeparments = departments.map((department) => {
+      return {
+        id: generateCustomId(),
+        name: department,
+        head: "",
+        description: `Departamento de ${department}`,
+        location: "",
+        idHead: "",
+      }
+    })
+    console.log("🚀 ~ newDeparments ~ newDeparments:", newDeparments)
+
+  }
+
+  const getUsersBecarios = () => {
+    const normalUsers = database_upds.filter((rating) => rating.tipo === "Aprendizaje");
+
+
+    const users = normalUsers.map((user) => {
+      const nameSplit = user.name.split(" ");
+      let names = `${nameSplit[0]} ${nameSplit[1]}`
+      let lastNames = `${nameSplit[2]} ${nameSplit[3]}`
+
+      if (nameSplit.length === 2) {
+        names = nameSplit[0]
+        lastNames = nameSplit[1]
+      }
+
+      const email = `${names.split(" ")[0]}.${lastNames.split(" ")[0]}@upds.edu.bo`
+
+      return {
+        id: generateCustomId(),
+        name: user.name,
+        email,
+        idDepartment: database_departments.find((dep) => dep.name === user.area)?.id || "",
+        idRol: "codigo_rol",
+        position: "Becario",
+        provider: "",
+      }
+    })
+    console.log("🚀 ~ users ~ users:", users)
+  }
+
+  const getUsersAdministrativos = () => {
+    const normalUsers = database_upds.filter((rating) => rating.tipo === "Adm");
+
+
+    const users = normalUsers.map((user) => {
+      const nameSplit = user.name.split(" ");
+      let names = `${nameSplit[0]} ${nameSplit[1]}`
+      let lastNames = `${nameSplit[2]} ${nameSplit[3]}`
+
+      if (nameSplit.length === 2) {
+        names = nameSplit[0]
+        lastNames = nameSplit[1]
+      }
+
+      const email = `${names.split(" ")[0]}.${lastNames.split(" ")[0]}@upds.edu.bo`
+
+      return {
+        id: generateCustomId(),
+        name: user.name,
+        email,
+        idDepartment: database_departments.find((dep) => dep.name === user.area)?.id || "",
+        idRol: "codigo_rol",
+        position: "Becario",
+        provider: "",
+      }
+    })
+    console.log("🚀 ~ users ~ users:", users)
+  }
+
+  const fillDepartments = () => {
+    const departments = database_departments;
+
+    departments.forEach((department) => {
+      departmentService.setData(department)
+    })
+  }
+
+  const fillUsers = () => {
+    /* const becarios = database_users_adm;
+    const newBecairo = becarios.map((becario) => ({
+      ...becario,
+      email: becario.email.toLowerCase(),
+    }))
+
+    console.log("🚀 ~ newBecairo ~ newBecairo:", newBecairo) */
+    const users = [...database_users_becarios, ...database_users_adm];
+
+    users.forEach((user) => {
+      //@ts-ignore
+      userService.setData(user)
+    })
+  }
+
+  const deleteFilledUsers = () => {
+    const users = [...database_users_becarios, ...database_users_becarios];
+
+    users.forEach((user) => {
+      //@ts-ignore
+      userService.remove(user.id)
+    })
+  }
+
+  function getRandomDate(start: Date, end: Date) {
+    return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+  }
+
+  const fillRatings = (n: number) => {
+
+    const ratings = [];
+
+    // Obtener fechas límite para los ratings (entre hace 4 meses y 1 mes en adelante)
+    const today = new Date();
+    const fourMonthsAgo = subMonths(today, 4);
+    const oneMonthAhead = addMonths(today, 1);
+
+    for (let i = 0; i < n; i++) {
+      // Escoger aleatoriamente un nivel y usuario para la calificación
+      const level = database_levels[Math.floor(Math.random() * database_levels.length)];
+      const user = database_users_becarios[Math.floor(Math.random() * database_users_becarios.length)];
+
+      // Obtener departamento del usuario
+      const department = database_departments.find(dep => dep.id === user.idDepartment);
+
+      // Generar una fecha aleatoria dentro del rango establecido
+      const date = getRandomDate(fourMonthsAgo, oneMonthAhead);
+
+      // Construir el objeto de calificación conforme al esquema
+      const rating = {
+        idLevel: level.id,
+        idDevice: 'dispositivo_dummy', // Puedes ajustar esto según necesites
+        idUser: user.id,
+        date,
+        userName: user.name,
+        departmentName: department ? department.name : 'Departamento no encontrado',
+        levelName: level.name,
+        scale: level.scale
+      };
+
+      ratingService.create(rating);
+    }
+
+
+
+  }
+
+  const getRatings = async () => {
+    const ratings = await ratingService.getAll();
+
+    console.log(ratings);
+  }
+
   return (
     <ContentLayout
       title="Dashboard"
@@ -260,25 +431,33 @@ export default function DashboardPage() {
         },
       ]}
     >
-      <Button
+      <Button disabled onClick={getDepartments}>GET DEPARTMENTS</Button>
+      <Button disabled onClick={getUsersBecarios}>GET USERS BECARIOS</Button>
+      <Button disabled onClick={getUsersAdministrativos}>GET USERS ADMINISTRATIVOS</Button>
+      <Button disabled onClick={fillDepartments}>FILL DEPARTMENTS</Button>
+      <Button disabled onClick={fillUsers}>FILL USERS</Button>
+      <Button disabled onClick={deleteFilledUsers}>DELETE FILLED USERS</Button>
+      <Button disabled onClick={() => fillRatings(7)}>FILL RATINGS</Button>
+      <Button onClick={getRatings}>GET RATINGS</Button>
+      {/*  <Button
         onClick={() => {
           //  generateRatingData(200);
-          const filteData = dummyRatings.filter((rating) => rating.departmentName === "Sistemas" && rating.scale != 5)
+          const filteData = dummyRatings.filter((rating) => rating.departmentName === "Sistemas" && rating.scale !== 5)
           console.log("🚀 ~ DashboardPage ~ filteData:", filteData)
           //Muy satisfecho"
           //8GVN08Mp28ItrGznI3Zg
           filteData.forEach((rating) => {
-            /* ratingService.update({
-              id: rating.id,
-              idLevel: "8GVN08Mp28ItrGznI3Zg",
-              levelName: "Muy satisfecho",
-              scale: 5,
-            }) */
+            // ratingService.update({
+            //   id: rating.id,
+            //   idLevel: "8GVN08Mp28ItrGznI3Zg",
+            //   levelName: "Muy satisfecho",
+            //   scale: 5,
+            // }) 
           })
         }}
       >
         UNLINK
-      </Button>
+      </Button> */}
     </ContentLayout>
   );
 }

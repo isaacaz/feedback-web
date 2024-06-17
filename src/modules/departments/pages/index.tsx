@@ -26,7 +26,7 @@ export default function DeparmentsPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Departamentos ${departments.length}`}
+            title={`Departamentos (${departments.length})`}
             description="Listado de departamentos de la institución registrados en el sistema. Puedes crear, editar y eliminar departamentos."
           />
         </div>
