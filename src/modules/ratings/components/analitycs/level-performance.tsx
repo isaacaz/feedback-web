@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Label,
   LineChart,
@@ -22,7 +22,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Form,
@@ -38,6 +38,8 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { COLORS_HEX } from '../../data/colors';
 import { getDatesConfig } from '../../lib/get-dates-config';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
 
 
 type LevelPerformanceProps = {
@@ -181,10 +183,10 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
                 </LineChart>
               </ResponsiveContainer>
 
-              <ResponsiveContainer width="100%" height={40}>
+              <ResponsiveContainer width="100%" height={"100%"} maxHeight={200}>
                 <LineChart
-                  width={500}
-                  height={200}
+                  /*   width={500}
+                    height={200} */
                   data={data}
                   syncId="anyId"
 
@@ -197,30 +199,41 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
             </div>
 
             <div className='space-y-4'>
+              <ScrollArea>
+                <div className='space-y-4 max-h-96'>
+                  {selectedDepartments.items.map((department) => {
+                    const percentaje = averageSatisfaction(data.map(x => x[department.name]).filter(Boolean))
 
-              {selectedDepartments.items.map((department) => {
-                const percentaje = averageSatisfaction(data.map(x => x[department.name]).filter(Boolean))
+                    return <div key={department.name} className="flex flex-1 space-x-2.5 w-52 relative">
+                      {/* CLOSE BUTTON */}
+                      <div className="absolute top-0 right-1">
+                        <button
+                          type='button'
+                          onClick={() => {
+                            setSelectedDepartments({
+                              items: selectedDepartments.items.filter(x => x.name !== department.name)
+                            })
 
-                return <div key={department.name} className="flex flex-1 space-x-2.5 w-52">
-                  <div className="flex w-1.5 flex-col  rounded" style={{
-                    backgroundColor: department.color
-                  }} />
-                  <div className="flex flex-col">
-                    <p className='font-semibold text-xl'>{department.name}</p>
-                    <span>{percentaje ? `${percentaje}%` : "Sin Datos"}</span>
-                  </div>
+                          }}
+                        ><X className='size-4' /></button>
+                      </div>
+
+                      <div className="flex min-w-1.5 flex-col  rounded" style={{
+                        backgroundColor: department.color
+                      }} />
+                      <div className="flex flex-col">
+                        <p className='font-semibold text-xl  text-ellipsis line-clamp-2'>{department.name}</p>
+                        <span>{percentaje ? `${percentaje}%` : "Sin Datos"}</span>
+                      </div>
+                    </div>
+                  })}
+
                 </div>
-              })}
+              </ScrollArea>
 
-              <SelectDepartment departments={avalaibleDepartments} selectedDepartments={selectedDepartments} onSubmitCompare={onSubmitCompare} />
-
-
+              <SelectDepartment className='w-full' departments={avalaibleDepartments} selectedDepartments={selectedDepartments} onSubmitCompare={onSubmitCompare} />
             </div>
           </div>
-
-
-
-
         </div>
       </CardContent>
     </Card>
@@ -230,9 +243,10 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
 type SelectDepartmentProps = {
   onSubmitCompare: (data: FormCompareDepartments) => void
   selectedDepartments?: FormCompareDepartments
-  departments: string[]
+  departments: string[],
+  className?: string
 }
-const SelectDepartment: React.FC<SelectDepartmentProps> = ({ onSubmitCompare, selectedDepartments, departments }) => {
+const SelectDepartment: React.FC<SelectDepartmentProps> = ({ onSubmitCompare, selectedDepartments, departments, className }) => {
   const form = useForm<FormCompareDepartments>({
     resolver: zodResolver(formCompareDepartmentsSchema),
     defaultValues: selectedDepartments
@@ -244,9 +258,18 @@ const SelectDepartment: React.FC<SelectDepartmentProps> = ({ onSubmitCompare, se
     onSubmitCompare(data)
     setOpen(false)
   }
-  return <Popover modal open={open} onOpenChange={setOpen}>
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    form.setValue('items', selectedDepartments?.items || [])
+  }, [selectedDepartments])
+
+  return <Popover modal={false} open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>
-      <Button variant="ghost" className='text-primary gap-2 hover:underline'><Plus className='size-5' /> Comparar datos</Button>
+      <Button variant="ghost" className={cn([
+        "text-primary gap-2 hover:underline",
+        className
+      ])}><Plus className='size-5' /> Comparar datos</Button>
     </PopoverTrigger>
     <PopoverContent className="w-80">
       <Form {...form}>

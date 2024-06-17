@@ -64,65 +64,12 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
       item = sumarValoresPorClave(group)
 
     }
-    console.log(item);
 
     return {
       name: nameDate,
       ...item
     }
   })
-
-  console.log(newData);
-
-
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      month: 'short',
-      day: '2-digit',
-      year: 'numeric'
-    });
-  };
-
-  const createInitialObject = (date: any) => {
-    const initialObject: any = { date };
-    levelNames.forEach(levelName => {
-      initialObject[levelName] = 0;
-    });
-    return initialObject;
-  };
-
-  const ratingsResult = ratings.reduce((acc: any, curr) => {
-    const date = formatDate(curr.date);
-
-    if (!acc[date]) {
-      acc[date] = {}
-    }
-
-    if (!acc[date][curr.levelName]) {
-      acc[date][curr.levelName] = 0
-    }
-
-    if (acc[date][curr.levelName] !== undefined) {
-      acc[date][curr.levelName] += 1;
-    }
-
-    return acc;
-  }, {});
-
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="custom-tooltip">
-          <p className="label">{`${label} : ${payload[0].value}`}</p>
-          <p className="intro">{label}</p>
-          <p className="desc">Anything you want can be displayed here.</p>
-        </div>
-      );
-    }
-
-    return null;
-  };
-
 
   return (
     <>
