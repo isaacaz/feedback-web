@@ -41,8 +41,8 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
   const defaultValues = initialData
     ? initialData
     : {
-        name: "",
-      };
+      name: "",
+    };
 
   const form = useForm<PermissionModule>({
     resolver: zodResolver(permissionModuleSchema),
@@ -58,7 +58,7 @@ export const PermissionForm: React.FC<PermissionFormProps> = ({
     } else {
       await permissionModuleCreateMutation.mutateAsync(data);
     }
-    navigate("/permisos-modulos"); // Cambia a la ruta apropiada
+    navigate("/permission-modules"); // Cambia a la ruta apropiada
   };
 
   return (
