@@ -12,19 +12,27 @@ import LevelPerformance from "../components/analitycs/level-performance";
 import { UsersActivity } from "../components/analitycs/users/users-performance";
 import { usePageStore } from "@/store/use-page-store";
 import UserPerformanceCompare from "../components/analitycs/users/users-performance-compare";
+import { Can } from "@/modules/ability/can";
+import { useAbility } from "@/modules/ability/use-ability";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
 
 export default function DashboardPage() {
   const { setRangeDates, selectedRangeDates: rangeDate, selectedDepartment } = usePageStore()
+  const { user } = useAuth()
+
+  const ability = useAbility()
 
   const data = dummyRatings.filter((rating) => {
     const { start, end } = rangeDate
     const ratingDate = rating.date;
 
+    const canSeeAll = ability.can("VER_ANALITICAS_GENERAL", "DASHBOARD")
+
     if (!end) {
-      return ratingDate >= start && (rating.departmentName === selectedDepartment.name || selectedDepartment.name === "Ninguno")
+      return ratingDate >= start && (canSeeAll || rating.departmentName === selectedDepartment.name)
     }
 
-    return (ratingDate >= start && ratingDate <= end) && (rating.departmentName === selectedDepartment.name || selectedDepartment.name === "Ninguno")
+    return (ratingDate >= start && ratingDate <= end) && (canSeeAll || rating.departmentName === selectedDepartment.name)
   });
 
   return (
@@ -102,6 +110,9 @@ export default function DashboardPage() {
 
               <RatingsGroupByDeparments ratings={data} />
               {/* TODO: REMOVE LOGIC BY ROLE Director */}
+              <Can I="VER_ANALITICAS_GENERAL" a="DASHBOARD">
+                HOLA
+              </Can>
               {selectedDepartment.name === "Ninguno" && <div className="grid md:grid-cols-2 gap-4 ">
                 <RatingDepartmentSummary ratings={data} />
 

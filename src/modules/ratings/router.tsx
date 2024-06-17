@@ -11,7 +11,7 @@ const RatingsPage = lazy(() => import("@/modules/ratings/pages"));
 );
  */
 const router: RouteObject = {
-  path: "ratings",
+  path: "",
   children: [
     {
       path: "",
