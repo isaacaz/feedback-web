@@ -1,4 +1,3 @@
-import BreadCrumb from "@/components/custom/breadcrumb";
 import { UserForm } from "../components/form";
 import { useParams } from "react-router-dom";
 import { useUser } from "../hooks/use-users";
@@ -13,6 +12,7 @@ export default function EditUserPage() {
   if (userQuery.isError) return <div>Error: {userQuery.error.message}</div>;
 
   const user = userQuery.data;
+  console.log("🚀 ~ EditUserPage ~ user:", user)
 
   const breadcrumbItems = [
     {
@@ -29,7 +29,7 @@ export default function EditUserPage() {
   return (
     <ContentLayout title="Usuarios" breadcrumbItems={breadcrumbItems}>
       <div className="flex flex-col gap-5 ">
-        <UserForm initialData={null} />
+        <UserForm initialData={user} />
       </div>
     </ContentLayout>
   );

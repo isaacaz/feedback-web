@@ -273,8 +273,8 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                       >
                         {field.value
                           ? departments?.find(
-                              (department) => department.id === field.value,
-                            )?.name
+                            (department) => department.id === field.value,
+                          )?.name
                           : "Selecciona un departamento "}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
@@ -322,8 +322,8 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
           <Button
             //disabled={mutation.isPending}
             className="ml-auto"
-            //  type="button"
-            //onClick={() => form.handleSubmit(onSubmit)()}
+          //  type="button"
+          //onClick={() => form.handleSubmit(onSubmit)()}
           >
             {action}
           </Button>
