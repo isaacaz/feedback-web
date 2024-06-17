@@ -13,17 +13,17 @@ import { UsersActivity } from "../components/analitycs/users/users-performance";
 import { usePageStore } from "@/store/use-page-store";
 
 export default function DashboardPage() {
-  const { setRangeDates, selectedRangeDates: rangeDate } = usePageStore()
+  const { setRangeDates, selectedRangeDates: rangeDate, selectedDepartment } = usePageStore()
 
   const data = dummyRatings.filter((rating) => {
     const { start, end } = rangeDate
     const ratingDate = rating.date;
 
     if (!end) {
-      return ratingDate >= start
+      return ratingDate >= start && (rating.departmentName === selectedDepartment.name || selectedDepartment.name === "Ninguno")
     }
 
-    return ratingDate >= start && ratingDate <= end;
+    return (ratingDate >= start && ratingDate <= end) && (rating.departmentName === selectedDepartment.name || selectedDepartment.name === "Ninguno")
   });
 
   return (
@@ -100,12 +100,12 @@ export default function DashboardPage() {
               </div>
 
               <RatingsGroupByDeparments ratings={data} />
-
-              <div className="grid md:grid-cols-2 gap-4 ">
+              {/* TODO: REMOVE LOGIC BY ROLE Director */}
+              {selectedDepartment.name === "Ninguno" && <div className="grid md:grid-cols-2 gap-4 ">
                 <RatingDepartmentSummary ratings={data} />
 
                 <RatingRadarDepartmentSummary ratings={data} />
-              </div>
+              </div>}
             </TabsContent>
 
             <TabsContent value="analytics">
