@@ -1,26 +1,14 @@
 import type { Role } from "@/modules/roles/data/schema";
+import type { User } from "@/modules/users/data/schema";
 import z from "zod";
 
 export type AuthProvider = "google.com" | "microsoft.com";
-
-export type User = {
-  id: string;
-  name: string;
-  email: string;
-  idRol: string;
-  rol: Role;
-  provider: AuthProvider;
-};
 
 export type UserAuth = {
   id: string;
   name: string;
   email: string;
-  profile: {
-    idRol: string;
-    rol: Role;
-    provider: AuthProvider;
-  };
+  profile: User;
   can: {
     [key: string]: string[];
   };
