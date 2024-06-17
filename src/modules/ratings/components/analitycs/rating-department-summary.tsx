@@ -11,6 +11,10 @@ import { COLORS_HEX } from "../../data/colors";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
+import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
+import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
+import { useCallback } from 'react';
+
 type RatingDepartmentSummaryProps = {
   ratings: Rating[]
 };
@@ -27,6 +31,13 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     ratings
   },
 ) => {
+  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+    title: "Rendimiento",
+
+  });
+  const handleDownload = useCallback(async (extension: Extensions) => {
+    await downloadChart(extension);
+  }, [downloadChart]);
 
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -119,14 +130,16 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
 
   return (
     <>
-      <Card>
+      <Card className="relative">
+        <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
+
         <CardHeader >
           <CardTitle>Índice de Satisfacción</CardTitle>
           <CardDescription>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Vero optio nobis, vitae minus labore omnis voluptate! Autem ea facere ipsa</CardDescription>
         </CardHeader>
-        <CardContent>
-          <ResponsiveContainer height={300} width={"100%"} className="">
 
+        <CardContent ref={ref}>
+          <ResponsiveContainer height={300} width={"100%"} className="">
             <PieChart
             >
               <Pie

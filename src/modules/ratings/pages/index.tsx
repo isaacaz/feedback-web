@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import LevelPerformance from "../components/analitycs/level-performance";
 import { UsersActivity } from "../components/analitycs/users/users-performance";
 import { usePageStore } from "@/store/use-page-store";
+import UserPerformanceCompare from "../components/analitycs/users/users-performance-compare";
 
 export default function DashboardPage() {
   const { setRangeDates, selectedRangeDates: rangeDate, selectedDepartment } = usePageStore()
@@ -108,8 +109,9 @@ export default function DashboardPage() {
               </div>}
             </TabsContent>
 
-            <TabsContent value="analytics">
+            <TabsContent value="analytics" className="space-y-4">
               <LevelPerformance ratings={data} />
+              <UserPerformanceCompare ratings={data} />
             </TabsContent>
 
             <TabsContent value="users">

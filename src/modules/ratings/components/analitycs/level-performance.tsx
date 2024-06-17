@@ -148,32 +148,20 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
 
       <CardContent>
         <div className="highlight-bar-charts" style={{ userSelect: 'none', width: '100%' }}>
-          {/*  <button type="button" className="btn update" onClick={zoomOut}>
-            Zoom Out
-          </button> */}
-
           <div className='flex gap-8'>
             <div className='w-full'>
               <ResponsiveContainer width="100%" height={400}>
                 <LineChart
                   syncId="anyId"
-                  height={400}
-                  data={newData}
-                // onMouseDown={(e) => setState((prevState: any) => ({ ...prevState, refAreaLeft: e.activeLabel }))}
-                //onMouseMove={(e) => state.refAreaLeft && setState((prevState: any) => ({ ...prevState, refAreaRight: e.activeLabel }))}
-                //onMouseUp={zoom}
 
+                  data={newData}
                 >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name"
-                  // domain={[left, right]}
                   />
                   <YAxis
-                  // domain={[bottom, top]}
-
                   />
                   <YAxis orientation="right"
-                  //domain={[bottom2, top2]}
                   />
                   <Tooltip />
                   {selectedDepartments.items.map((department) => (
@@ -183,7 +171,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
                 </LineChart>
               </ResponsiveContainer>
 
-              <ResponsiveContainer width="100%" height={"100%"} maxHeight={200}>
+              <ResponsiveContainer width="100%" height={80}>
                 <LineChart
                   /*   width={500}
                     height={200} */

@@ -8,15 +8,27 @@ import { BarChart, Bar, Rectangle, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 import { chartColors } from '@/lib/chartUtils';
 import { cn } from '@/lib/utils';
 import TWColors from 'tailwindcss/colors'
+import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
+import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
+import { useCallback } from 'react';
 
 type Props = {
   ratings: Rating[]
 }
 
 export const RatingsGroupByDeparments: React.FC<Props> = ({ ratings }) => {
+  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+    title: "Rendimiento",
+    onlySvg: true
+  });
+  const handleDownload = useCallback(async (extension: Extensions) => {
+    await downloadChart(extension);
+  }, [downloadChart]);
+
   const levelsQuery = useLevels();
   const levels = levelsQuery.data ?? [];
 
+  //TODO: Implement groupRatingsByField
   const data = groupRatingsByDepartment(ratings)
 
   const categories = levels.map((level) => ({ name: level.name, scale: level.scale })).toSorted((a, b) => a.scale - b.scale).map((level) => level.name);
@@ -24,42 +36,46 @@ export const RatingsGroupByDeparments: React.FC<Props> = ({ ratings }) => {
   const colors = scaleColors[levels.length];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          Calificaciones por nivel y departamento
-        </CardTitle>
+    <div className='relative'>
+      <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
+      <Card className='h-full' ref={ref}>
 
-        <CardDescription>Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab unde illum minus fugit dignissimos non exercitatione</CardDescription>
-      </CardHeader>
+        <CardHeader>
+          <CardTitle>
+            Calificaciones por nivel y departamento
+          </CardTitle>
 
-      <CardContent>
-        <ResponsiveContainer width="100%" height={500}>
-          <BarChart
+          <CardDescription>Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab unde illum minus fugit dignissimos non exercitatione</CardDescription>
+        </CardHeader>
 
-            data={data}
-            margin={{
-              top: 5,
-              right: 30,
-              left: 20,
-              bottom: 5,
-            }}
-          >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip wrapperClassName='!bg-secondary !border-border' />
-            <Legend />
-            {categories.map((category, index) => (
-              <Bar key={category} dataKey={category}
-                //@ts-ignore
-                fill={TWColors[colors[index]][500]}
-              />
-            ))
-            }
-          </BarChart>
-        </ResponsiveContainer>
-      </CardContent>
-    </Card>
+        <CardContent>
+          <ResponsiveContainer width="100%" height={500}>
+            <BarChart
+
+              data={data}
+              margin={{
+                top: 5,
+                right: 30,
+                left: 20,
+                bottom: 5,
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="name" />
+              <YAxis />
+              <Tooltip wrapperClassName='!bg-secondary !border-border' />
+              <Legend />
+              {categories.map((category, index) => (
+                <Bar key={category} dataKey={category}
+                  //@ts-ignore
+                  fill={TWColors[colors[index]][500]}
+                />
+              ))
+              }
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

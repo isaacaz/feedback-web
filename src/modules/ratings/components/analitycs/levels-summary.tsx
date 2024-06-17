@@ -6,16 +6,22 @@ import { groupRatingsByField } from '../../lib/group-ratings-by-deparment';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { usePageStore } from '@/store/use-page-store';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { getDatesConfig } from '../../lib/get-dates-config';
 import { useAppConfigStore } from '@/store/use-app-config-store';
-import { Area, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+import { Area, Legend, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis } from 'recharts';
+import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
+import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
 
 type Props = {
   ratings: Rating[]
 }
 
 export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
+  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+    title: "Rendimiento",
+  });
+
   const { selectedRangeDates } = usePageStore()
   const { levels } = useAppConfigStore()
   const levelNames = levels.map(level => level.name);
@@ -24,6 +30,10 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
   const end = selectedRangeDates.end || selectedRangeDates.start;
   const datesConfig = useMemo(() => getDatesConfig(start, end, { includeIntervals: true }), [start, end])
   const { view, dates } = datesConfig;
+
+  const handleDownload = useCallback(async (extension: Extensions) => {
+    await downloadChart(extension);
+  }, [downloadChart]);
 
   const groupDataByDates = Object.groupBy(ratings, (x) => {
     if (view === "year") return x.date.getFullYear().toString();
@@ -72,28 +82,31 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
   })
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Rendimiento</CardTitle>
 
-          <CardDescription>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Aperiam hic quos vero saepe maiores? Maxime deleniti si.</CardDescription>
-        </CardHeader>
+    <Card className='relative'>
+      <CardHeader>
+        <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
 
-        <CardContent>
-          <ul className="mt-8 space-y-8">
-            {levels.map((item) => (
-              <li
-                key={item.name}
-                className="flex items-center justify-between space-x-6"
-              >
-                <div className="truncate">
-                  <p className="truncate text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                    {item.name}
-                  </p>
-                </div>
-                <div className="flex-1">
-                  {/*  <SparkAreaChart
+        <CardTitle>Rendimiento</CardTitle>
+
+        <CardDescription>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Aperiam hic quos vero saepe maiores? Maxime deleniti si.</CardDescription>
+      </CardHeader>
+
+      <CardContent ref={ref}>
+
+        <ul className="mt-8 space-y-8">
+          {levels.map((item) => (
+            <li
+              key={item.name}
+              className="flex items-center justify-between space-x-6"
+            >
+              <div className="truncate">
+                <p className="truncate text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                  {item.name}
+                </p>
+              </div>
+              <div className="flex-1">
+                {/*  <SparkAreaChart
                     data={data}
                     index="date"
                     categories={[item.name]}
@@ -105,15 +118,17 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
                     className="h-10 w-32 flex-none sm:w-44"
                   /> */}
 
-                  <ResponsiveContainer width={"100%"} height={60} className={"w-full"}>
-                    <LineChart data={newData} >
-                      {/*     <Tooltip content={<CustomTooltip />} /> */}
-                      {/*   <XAxis dataKey={"name"} /> */}
-                      {/*  <Area type="monotone" dataKey={item.name} stroke="#82ca9d" fill="#82ca9d" /> */}
-                      <Line dot={false} connectNulls type="monotone" dataKey={item.name} stroke="#8884d8" strokeWidth={2} />
-                    </LineChart>
-                  </ResponsiveContainer>
-                  {/*    <div className="w-14 text-right sm:w-16">
+
+                <ResponsiveContainer width={"100%"} height={60} className={"w-full"} >
+                  <LineChart data={newData} >
+                    {/*     <Tooltip content={<CustomTooltip />} /> */}
+                    {/*   <XAxis dataKey={"name"} /> */}
+                    {/*  <Area type="monotone" dataKey={item.name} stroke="#82ca9d" fill="#82ca9d" /> */}
+
+                    <Line dot={false} connectNulls type="monotone" dataKey={item.name} stroke="#8884d8" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+                {/*    <div className="w-14 text-right sm:w-16">
                   <p className="text-tremor-default font-medium text-tremor-content-strong dark:text-dark-tremor-content-strong">
                     {item.value}
                   </p>
@@ -128,12 +143,12 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
                     {item.change}
                   </p>
                 </div> */}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </CardContent>
-      </Card>
-    </>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+
   );
 }
