@@ -2,17 +2,7 @@ import BreadCrumb from "@/components/custom/breadcrumb";
 import { UserForm } from "../components/form";
 import { useParams } from "react-router-dom";
 import { useUser } from "../hooks/use-users";
-
-const breadcrumbItems = [
-  {
-    title: "Usuarios",
-    link: "/users",
-  },
-  {
-    title: "Nuevo",
-    link: "/users/new",
-  },
-];
+import { ContentLayout } from "@/components/admin-panel/content-layout";
 
 export default function EditUserPage() {
   const { id = "" } = useParams<{ id: string }>();
@@ -24,10 +14,23 @@ export default function EditUserPage() {
 
   const user = userQuery.data;
 
+  const breadcrumbItems = [
+    {
+      title: "Usuarios",
+      link: "/users",
+    },
+    {
+      title: user?.name ?? "Usuario",
+      link: `/xd`,
+    },
+  ];
+
+
   return (
-    <div className="flex-1 space-y-4 p-8">
-      <BreadCrumb items={breadcrumbItems} />
-      <UserForm initialData={user} />
-    </div>
+    <ContentLayout title="Usuarios" breadcrumbItems={breadcrumbItems}>
+      <div className="flex flex-col gap-5 ">
+        <UserForm initialData={null} />
+      </div>
+    </ContentLayout>
   );
 }

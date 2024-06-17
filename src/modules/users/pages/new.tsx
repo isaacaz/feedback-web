@@ -15,7 +15,7 @@ const breadcrumbItems = [
 
 export default function NewUserPage() {
   return (
-    <ContentLayout title="Dashboard" breadcrumbItems={breadcrumbItems}>
+    <ContentLayout title="Usuarios" breadcrumbItems={breadcrumbItems}>
       <div className="flex flex-col gap-5 ">
         <UserForm initialData={null} />
       </div>

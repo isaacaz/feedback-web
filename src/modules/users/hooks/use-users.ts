@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import userService, { type GetAllParams } from "../services/user-service";
+import userService from "../services/user-service";
+import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
+import type { User } from "../data/schema";
 
-export const useUsers = (params?: GetAllParams) =>
+export const useUsers = (params?: FirebaseParamsQuery<User>) =>
   useQuery({
     queryKey: ["users", params],
     queryFn: () => userService.getAll(params),

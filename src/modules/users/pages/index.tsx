@@ -13,7 +13,14 @@ const breadcrumbItems = [
   },
 ];
 export default function UsersPage() {
-  const usersQuery = useUsers();
+  const usersQuery = useUsers({
+    orderBy: [
+      {
+        field: "name",
+        direction: "asc",
+      }
+    ]
+  });
 
   if (usersQuery.isLoading) return <div>Loading...</div>;
   if (usersQuery.isPending) return <div>isPending...</div>;
@@ -26,7 +33,7 @@ export default function UsersPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Usuarios ${users.length}`}
+            title={`Usuarios (${users.length})`}
             description="Listado de usuarios en la aplicación."
           />
         </div>
