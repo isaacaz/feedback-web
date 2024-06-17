@@ -7,9 +7,12 @@ import { Rating } from '../../data/schema';
 import { calculatePerformanceAvgByField } from "../../lib/calc-performance-avg-by-field";
 import { DonutChart, List, ListItem } from '@tremor/react';
 import { cn } from "@/lib/utils";
+import { COLORS_HEX } from "../../data/colors";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 type RatingDepartmentSummaryProps = {
-  range: RangeDate
+  ratings: Rating[]
 };
 
 type CustomTooltipTypeDonut = {
@@ -20,55 +23,21 @@ type CustomTooltipTypeDonut = {
 
 
 const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
-  props,
+  {
+    ratings
+  },
 ) => {
-  const { start = startOfMonth(new Date()), end = endOfMonth(new Date()) } =
-    props.range;
 
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const filterData = dummyRatings.filter((rating) => {
-    const ratingDate = rating.date;
-    return ratingDate >= start && ratingDate <= end;
-  });
-
-
-  const data2 = useMemo(() => {
-    return calculatePerformanceAvgByField(filterData, 'departmentName');
-  }, [filterData]);
+  const data = useMemo(() => {
+    return calculatePerformanceAvgByField(ratings, 'departmentName');
+  }, [ratings]);
 
 
   const percentajeFormatter = (number: number) => {
     return `${number.toFixed(0)}%`
   };
-
-  const customTooltip = (props: CustomTooltipTypeDonut) => {
-    const { payload, active } = props;
-    if (!active || !payload) return null;
-    const categoryPayload = payload?.[0];
-    if (!categoryPayload) return null;
-    return (
-      <div className="rounded-tremor-default border border-tremor-border bg-tremor-background p-2 text-tremor-default shadow-tremor-dropdown">
-        <div className="flex flex-1 space-x-2.5">
-          <div
-            className={`flex w-1.5 flex-col bg-${categoryPayload?.color}-500 rounded`}
-          />
-          <div className="w-full">
-            <div className="flex items-center justify-between space-x-8">
-              <p className="whitespace-nowrap text-right text-tremor-content">
-                {categoryPayload.name}
-              </p>
-              <p className="whitespace-nowrap text-right font-medium text-tremor-content-emphasis">
-                {percentajeFormatter(categoryPayload.value)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  const maxElement = data2.length > 0 ? data2.reduce((max, current) => (max.value > current.value) ? max : current) : {};
 
   const renderActiveShape = (props: any) => {
     const RADIAN = Math.PI / 180;
@@ -96,8 +65,8 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     const textAnchor = cos >= 0 ? "start" : "end";
 
     return (
-      <g className="z-[999999]">
-        <text x={cx} y={cy} dy={8} textAnchor="middle" fill={fill}>
+      <g className="z-[999999] pointer-events-none">
+        <text x={cx} y={cy} dy={8} width={10} textAnchor="middle" fill={fill} className="max-w-4 t overflow-ellipsis">
           {payload.name}
         </text>
         <Sector
@@ -147,69 +116,78 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
   const onPieEnter = (_: any, index: number) => {
     setActiveIndex(index);
   };
-  const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042"] as const;
+
   return (
     <>
-      <ResponsiveContainer height={300} width={"100%"} className="mx-auto">
+      <Card>
+        <CardHeader >
+          <CardTitle>Índice de Satisfacción</CardTitle>
+          <CardDescription>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Vero optio nobis, vitae minus labore omnis voluptate! Autem ea facere ipsa</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ResponsiveContainer height={300} width={"100%"} className="">
 
-        <PieChart
-        >
-          <Pie
-            activeIndex={activeIndex}
-            activeShape={renderActiveShape}
-            onMouseEnter={onPieEnter}
-            data={data2}
-            /*          cx={120}
-            cy={200} */
-            innerRadius={60}
-            outerRadius={80}
-            fill="#8884d8"
-            paddingAngle={5}
-            dataKey="value"
-          >
-            {data2.map((entry, index) => (
-              <Cell
-                key={`cell-${entry.name}`}
-                fill={COLORS[index % COLORS.length]}
-              />
-            ))}
-          </Pie>
-        </PieChart>
-      </ResponsiveContainer>
+            <PieChart
+            >
+              <Pie
+                activeIndex={activeIndex}
+                activeShape={renderActiveShape}
+                onMouseEnter={onPieEnter}
+                data={data}
+                /*          cx={120}
+                cy={200} */
+                innerRadius={60}
+                outerRadius={80}
+                //fill="#8884d8"
+                paddingAngle={5}
+                dataKey="value"
 
-      <p className="mt-8 flex items-center justify-between text-tremor-label text-tremor-content dark:text-dark-tremor-content">
-        <span>Departamentos</span>
-        <span>Índ. Satisf.</span>
-      </p>
+              >
+                {data.toSorted((a, b) => b.value - a.value).map((entry, index) => (
+                  <Cell
+                    key={`cell-${entry.name}`}
+                    fill={COLORS_HEX[index]}
+                  />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
 
-      {/* TODO: FIX COLORS SAME GRAPHICS */}
-      <List className="mt-2">
-        {data2.toSorted((a, b) => b.value - a.value).map((item, index) => (
-          <ListItem key={item.name} className="space-x-6">
-            <div className="flex items-center space-x-2.5 truncate">
-              <span
-                className={cn(
+          <p className="mt-8 flex items-center justify-between text-tremor-label text-tremor-content dark:text-dark-tremor-content">
+            <span>Departamentos</span>
+            <span>Índ. Satisf.</span>
+          </p>
 
-                  'h-2.5 w-2.5 shrink-0 rounded-sm',
-                )}
-                style={{
-                  backgroundColor: COLORS[index % COLORS.length],
-                }}
-                aria-hidden={true}
-              />
-              <span className="truncate dark:text-dark-tremor-content-emphasis">
-                {item.name}
-              </span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <span className="font-medium tabular-nums text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                {percentajeFormatter(item.value)}
-              </span>
-            </div>
-          </ListItem>
-        ))}
-      </List>
+          <ScrollArea>
+            <List className="mt-2 h-52 pr-4">
+              {data.toSorted((a, b) => b.value - a.value).map((item, index) => (
+                <ListItem key={item.name} className="space-x-6">
+                  <div className="flex items-center space-x-2.5 truncate">
+                    <span
+                      className={cn(
 
+                        'h-2.5 w-2.5 shrink-0 rounded-sm',
+                      )}
+                      style={{
+                        backgroundColor: COLORS_HEX[index],
+                      }}
+                      aria-hidden={true}
+                    />
+                    <span className="truncate dark:text-dark-tremor-content-emphasis">
+                      {item.name}
+                    </span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-medium tabular-nums text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                      {percentajeFormatter(item.value)}
+                    </span>
+                  </div>
+                </ListItem>
+              ))}
+            </List>
+          </ScrollArea>
+        </CardContent>
+      </Card>
     </>
   );
 };

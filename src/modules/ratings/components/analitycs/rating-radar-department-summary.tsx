@@ -1,31 +1,21 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
-import { dummyRatings } from "../../data/dummy";
-import { endOfMonth, startOfMonth } from "date-fns";
-import type { RangeDate } from "../../types";
 import { calculatePerformanceAvgByField } from "../../lib/calc-performance-avg-by-field";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Rating } from "../../data/schema";
 
 type RatingDepartmentSummaryProps = {
-  range: RangeDate
+  ratings: Rating[]
 };
 
-const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
-  props,
+export const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
+  {
+    ratings
+  },
 ) => {
-  const { start = startOfMonth(new Date()), end = endOfMonth(new Date()) } =
-    props.range;
-
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const filterData = dummyRatings.filter((rating) => {
-    const ratingDate = rating.date;
-    return ratingDate >= start && ratingDate <= end;
-  });
-
   const data2 = useMemo(() => {
-    return calculatePerformanceAvgByField(filterData, 'departmentName').map(data => ({ fullMark: 100, ...data }));
-  }, [filterData]);
+    return calculatePerformanceAvgByField(ratings, 'departmentName').map(data => ({ fullMark: 100, ...data }));
+  }, [ratings]);
 
   return (
     <>
@@ -42,7 +32,7 @@ const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
               <PolarGrid />
               <PolarAngleAxis dataKey="name" />
               <PolarRadiusAxis domain={[0, 100]} />
-              <Radar name="Mike" dataKey="value" stroke="#8884d8" fill="#8884d8" fillOpacity={0.6} />
+              <Radar name="Índ. Satisf." dataKey="value" stroke="#8884d8" fill="#8884d8" fillOpacity={0.6} />
             </RadarChart>
           </ResponsiveContainer>
         </CardContent>
@@ -52,4 +42,3 @@ const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     </>
   );
 };
-export default RatingRadarDepartmentSummary;
