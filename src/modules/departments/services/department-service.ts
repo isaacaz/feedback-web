@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  orderBy,
   query,
   setDoc,
   updateDoc,
@@ -12,13 +13,30 @@ import {
 import type { Department, DepartmentWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
 import { sanitizeData } from "@/lib/sanitize-data";
+import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 
 const FIREBASE_KEY = "Departments";
 
-const getAll = async () => {
+const getAll = async (params?: FirebaseParamsQuery<Department>) => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
-    const snapshot = await getDocs(dataRef);
+    const queryFilters: any[] = [];
+
+    if (params?.where) {
+      params.where.forEach((filter) => {
+        queryFilters.push(where(filter.field, filter.operator, filter.value));
+      });
+    }
+
+    if (params?.orderBy) {
+      params.orderBy.forEach((order) => {
+        queryFilters.push(orderBy(order.field, order.direction));
+      });
+    }
+
+    const finalQuery = query(dataRef, ...queryFilters);
+
+    const snapshot = await getDocs(finalQuery);
 
     const data = snapshot.docs.map((doc) => {
       const data = doc.data() as Department;
