@@ -7,6 +7,7 @@ export const ratingSchema = z.object({
   idLevel: z.string(), // ID del nivel que está siendo calificado
   idDevice: z.string(), // ID del dispositivo en que se está calificando
   idUser: z.string(), // ID del usuario al que se le está calificando
+  idDepartment: z.string(), // ID del departamento al que pertenece el usuario
   date: z.date(), // Fecha de cuando se hizo la calificación
   comments: z.string().optional().nullable(), // Comentarios adicionales
 
