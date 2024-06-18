@@ -7,7 +7,7 @@ import type { Department } from "../data/schema";
 import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 
 type Config = Omit<
-  UndefinedInitialDataOptions<Department>,
+  UndefinedInitialDataOptions<Department[]>,
   "queryKey" | "queryFn"
 >;
 
@@ -16,8 +16,7 @@ export const useDepartments = (
   config?: Config,
 ) =>
   useQuery({
-    queryKey: ["departments"],
-    //TODO: FIX ERROR
+    queryKey: ["departments", params],
     queryFn: () => departmentService.getAll(params),
     staleTime: 1000 * 60 * 60,
     ...config,
