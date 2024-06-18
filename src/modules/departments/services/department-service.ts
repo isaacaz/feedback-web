@@ -9,6 +9,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  documentId,
 } from "firebase/firestore";
 import type { Department, DepartmentWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
@@ -24,7 +25,10 @@ const getAll = async (params?: FirebaseParamsQuery<Department>) => {
 
     if (params?.where) {
       params.where.forEach((filter) => {
-        queryFilters.push(where(filter.field, filter.operator, filter.value));
+        if (filter.field === "id") {
+          queryFilters.push(where(documentId(), filter.operator, filter.value));
+        } else
+          queryFilters.push(where(filter.field, filter.operator, filter.value));
       });
     }
 
