@@ -28,6 +28,7 @@ import { useDepartments } from "@/modules/departments/hooks/use-departments";
 import { Department } from "@/modules/departments/data/schema";
 import { usePageStore } from "@/store/use-page-store";
 import { useAbility } from "@/modules/ability/use-ability";
+import { useAppConfigStore } from "@/store/use-app-config-store";
 
 
 type PopoverTriggerProps = React.ComponentPropsWithoutRef<
@@ -41,33 +42,13 @@ export default function DepartmentSwitcher({
   className,
 }: DepartmentSwitcherProps) {
   const [open, setOpen] = React.useState(false);
-  const { selectedDepartment, setSelectedDepartment } = usePageStore();
-
-  const ability = useAbility()
-  const canSeeSwitch = ability.can("CAMBIAR", "DEPARTAMENTO")
-
-  const departmentsQuery = useDepartments({
-    where: canSeeSwitch ? [] : [{
-      field: "id",
-      operator: "==",
-      value: selectedDepartment?.id
-    }],
-    orderBy: [
-      {
-        field: "name",
-        direction: "asc",
-      }
-    ]
-  });
-
-  const departments = departmentsQuery.data ?? [];
-
-  React.useEffect(() => {
-    if (departments.length > 0 && !selectedDepartment?.id)
-      setSelectedDepartment(departments[0]);
-  }, [departments, selectedDepartment, setSelectedDepartment]);
+  const { selectedDepartment, setSelectedDepartment, departments } = useAppConfigStore();
 
   if (!selectedDepartment) return null;
+
+  const departmentName = selectedDepartment?.name ?? "N A";
+
+  const initials = departmentName.split(" ").filter(word => word.length > 2).map((word) => word[0]).join("").slice(0, 2).toUpperCase();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -77,17 +58,12 @@ export default function DepartmentSwitcher({
           role="combobox"
           aria-expanded={open}
           aria-label="Select a departamento"
-          className={cn(" justify-between", className)}
+          className={cn(" justify-between w-full", className)}
         >
           <Avatar className="mr-2 h-5 w-5">
-            {/*  <AvatarImage
-              src={`https://avatar.vercel.sh/${selectedDepartment.value}.png`}
-              alt={selectedDepartment.label}
-              className="grayscale"
-            /> */}
-            <AvatarFallback>SC</AvatarFallback>
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-          {selectedDepartment?.name}
+          <p className="truncate">{selectedDepartment?.name ?? "Ninguno"}</p>
           <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -99,13 +75,9 @@ export default function DepartmentSwitcher({
 
             <CommandGroup heading={"Departamentos"}>
 
-              {/* <CommandItem
-                //    key={department.id}
+              <CommandItem
                 onSelect={() => {
-                  setSelectedDepartment({
-                    id: "ninguno",
-                    name: "Ninguno",
-                  });
+                  setSelectedDepartment({} as Department);
                   setOpen(false);
                 }}
                 className="text-sm"
@@ -116,23 +88,23 @@ export default function DepartmentSwitcher({
 
                     className="grayscale"
                   />
-                  <AvatarFallback>SC</AvatarFallback>
+                  <AvatarFallback>NA</AvatarFallback>
                 </Avatar>
                 Ninguno
                 <CheckIcon
                   className={cn(
                     "ml-auto h-4 w-4",
-                    selectedDepartment.name === "Ninguno"
+                    selectedDepartment?.id === undefined
                       ? "opacity-100"
                       : "opacity-0",
                   )}
                 />
-              </CommandItem> */}
+              </CommandItem>
 
               {departments.map((department) => (
                 <CommandItem
                   key={department.id}
-                  value={department.id}
+                  value={department.name}
                   onSelect={() => {
                     setSelectedDepartment(department);
                     setOpen(false);
@@ -145,7 +117,7 @@ export default function DepartmentSwitcher({
                       alt={department.name}
                       className="grayscale"
                     />
-                    <AvatarFallback>SC</AvatarFallback>
+                    <AvatarFallback>{department.name.split(" ").filter(word => word.length > 2).map((word) => word[0]).join("").slice(0, 2)}</AvatarFallback>
                   </Avatar>
                   {department.name}
                   <CheckIcon
