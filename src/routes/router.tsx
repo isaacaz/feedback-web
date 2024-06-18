@@ -88,6 +88,10 @@ const rutasProtegidas: RouteObject[] = [
            element: <DashboardPage />,
          }, */
       {
+        path: "testing",
+        element: <TestingPage />,
+      },
+      {
         path: "comunicados",
         //element: <AnnouncementsPage />,
       },
