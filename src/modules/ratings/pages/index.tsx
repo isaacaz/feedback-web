@@ -16,6 +16,9 @@ import { Can } from "@/modules/ability/can";
 import { useAbility } from "@/modules/ability/use-ability";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { useAppConfigStore } from "@/store/use-app-config-store";
+import { SatisfactionGral } from "../components/analitycs/satisfaction-gral";
+import CardsGral from "../components/analitycs/cards-gral";
+import { useRatings } from "../hooks/use-ratings";
 
 export default function DashboardPage() {
   const { setRangeDates, selectedRangeDates: rangeDate } = usePageStore()
@@ -24,18 +27,57 @@ export default function DashboardPage() {
   const { user } = useAuth()
 
   const ability = useAbility()
-  console.log("🚀 ~ data ~ selectedDepartment:", selectedDepartment)
 
-  const data = dummyRatings.filter((rating) => {
-    const { start, end } = rangeDate
-    const ratingDate = rating.date;
+  const ratingsQuery = useRatings({
+    where: selectedDepartment?.id ? [
+      {
+        field: "date",
+        operator: ">=",
+        value: rangeDate.start
+      },
+      {
+        field: "date",
+        operator: "<=",
+        value: rangeDate.end
+      },
+      {
+        field: "idDepartment",
+        operator: "==",
+        value: selectedDepartment.id
+      }
+    ] : [
+      {
+        field: "date",
+        operator: ">=",
+        value: rangeDate.start
+      },
+      {
+        field: "date",
+        operator: "<=",
+        value: rangeDate.end
+      },
+    ],
+  }, {
+    enabled: Boolean(rangeDate.start) && (Boolean(selectedDepartment.id) || ability.can("CAMBIAR", "DEPARTAMENTO"))
+  })
 
-    if (!end) {
-      return ratingDate >= start && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
-    }
+  const data = ratingsQuery.data || []
 
-    return (ratingDate >= start && ratingDate <= end) && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
-  });
+  /*   const data = dummyRatings.filter((rating) => {
+      const { start, end } = rangeDate
+      const ratingDate = rating.date;
+  
+      if (!end) {
+        return ratingDate >= start && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
+      }
+  
+      return (ratingDate >= start && ratingDate <= end) && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
+    }); */
+
+  const departmentsWithoutRepeat = data.map((x) => x.departmentName).filter((value, index, self) => self.indexOf(value) === index)
+
+  if (ratingsQuery.isLoading) return <ContentLayout title="Calificaciones" filled fullWidth>Loading...</ContentLayout>
+  if (ratingsQuery.isError) return <ContentLayout title="Calificaciones" filled fullWidth>Error...</ContentLayout>
 
   return (
     <ContentLayout title="Calificaciones" filled fullWidth>
@@ -78,18 +120,27 @@ export default function DashboardPage() {
             </TabsList>
 
             <TabsContent value="general" className="space-y-4">
+              <CardsGral />
+              {/*   <div className="grid md:grid-cols-2 gap-4">
+                <SatisfactionGral ratings={data} />
+                <SatisfactionGral ratings={data} />
+
+              </div> */}
+
               <div className="grid md:grid-cols-2 gap-4">
                 <TotalRatings ratings={data} />
                 <LevelsSummary ratings={data} />
               </div>
 
-              <RatingsGroupByDeparments ratings={data} />
+              {departmentsWithoutRepeat.length > 1 && <RatingsGroupByDeparments ratings={data} />}
+
               <Can I="VER_ANALITICAS_GENERAL" a="DASHBOARD">
-                <div className="grid md:grid-cols-2 gap-4 ">
+                {!selectedDepartment?.id && <div className="grid md:grid-cols-2 gap-4 ">
                   <RatingDepartmentSummary ratings={data} />
 
                   <RatingRadarDepartmentSummary ratings={data} />
-                </div>
+                </div>}
+
               </Can>
 
             </TabsContent>

@@ -234,6 +234,7 @@ export default function DashboardPage() {
         levelName: randomLevel.name,
         idLevel: randomLevel.id,
         idUser: randomUser.id,
+        idDepartment: "xd"
       };
     };
 
@@ -400,7 +401,8 @@ export default function DashboardPage() {
         userName: user.name,
         departmentName: department ? department.name : 'Departamento no encontrado',
         levelName: level.name,
-        scale: level.scale
+        scale: level.scale,
+        idDepartment: "XD"
       };
 
       ratingService.create(rating);

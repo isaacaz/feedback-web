@@ -11,24 +11,39 @@ import {
   setDoc,
   orderBy,
   getCountFromServer,
+  documentId,
 } from "firebase/firestore";
 import type { Rating, RatingWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase/config";
 import resourceService from "@/modules/resources/services/resource-service";
 import { transformFirebaseData } from "@/lib/transform-firebase-data";
+import { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 
 const FIREBASE_KEY = "Ratings";
 
-const getAll = async () => {
+const getAll = async (params?: FirebaseParamsQuery<Rating>) => {
   try {
     const dataRef = collection(FirebaseDB, FIREBASE_KEY);
-    const querySnapshot = query(
-      dataRef,
-      /* where("state", "==", true), */
-      orderBy("date"),
-    );
+    const queryFilters: any[] = [];
 
-    const snapshot = await getDocs(querySnapshot);
+    if (params?.where) {
+      params.where.forEach((filter) => {
+        if (filter.field === "id") {
+          queryFilters.push(where(documentId(), filter.operator, filter.value));
+        } else
+          queryFilters.push(where(filter.field, filter.operator, filter.value));
+      });
+    }
+
+    if (params?.orderBy) {
+      params.orderBy.forEach((order) => {
+        queryFilters.push(orderBy(order.field, order.direction));
+      });
+    }
+
+    const finalQuery = query(dataRef, ...queryFilters);
+
+    const snapshot = await getDocs(finalQuery);
 
     const data = snapshot.docs.map((doc) => {
       const data = transformFirebaseData(doc.data() as Rating);
@@ -38,8 +53,7 @@ const getAll = async () => {
         ...data,
         id,
       } as Rating;
-    })
-
+    });
 
     return data;
   } catch (e: any) {
@@ -99,7 +113,7 @@ const create = async (data: RatingWithoutId) => {
   }
 }; */
 
-type UpdateData = Partial<Rating> & { id: string }
+type UpdateData = Partial<Rating> & { id: string };
 
 const update = async (data: UpdateData) => {
   try {
@@ -117,7 +131,7 @@ export default {
   getById,
   getTotal,
   create,
-  update
+  update,
   /*   remove,
   update,
   insertWithId,

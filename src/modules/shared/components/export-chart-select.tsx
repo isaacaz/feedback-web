@@ -7,19 +7,24 @@ import {
 } from "@/components/ui/popover"
 import { extensions, type Extensions } from "@/hooks/use-generate-image";
 import { Download, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 
 type Props = {
   onExport: (type: Extensions) => void;
   isLoading?: boolean;
+  className?: string;
 }
 
-export const ExportChartSelect: React.FC<Props> = ({ onExport, isLoading }) => {
+export const ExportChartSelect: React.FC<Props> = ({ onExport, isLoading, className }) => {
   const [open, setOpen] = React.useState(false)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="absolute top-4 right-4" >
+      <PopoverTrigger className={cn([
+        "absolute top-4 right-4",
+        className
+      ])} >
         {isLoading ? <Loader2 className="animate-spin" size={20} /> : <Download size={20} />}
 
       </PopoverTrigger>
@@ -30,7 +35,7 @@ export const ExportChartSelect: React.FC<Props> = ({ onExport, isLoading }) => {
               setOpen(false)
               onExport(extension as Extensions)
             }}>
-              Exportar ,{extension}
+              Exportar .{extension}
             </button>
           ))}
         </ul>

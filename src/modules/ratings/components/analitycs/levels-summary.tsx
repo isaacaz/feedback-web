@@ -9,7 +9,7 @@ import { usePageStore } from '@/store/use-page-store';
 import { useCallback, useMemo } from 'react';
 import { getDatesConfig } from '../../lib/get-dates-config';
 import { useAppConfigStore } from '@/store/use-app-config-store';
-import { Area, Legend, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis } from 'recharts';
+import { Area, Legend, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, ReferenceLine } from 'recharts';
 import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
 import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
 
@@ -94,7 +94,7 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
 
       <CardContent ref={ref}>
 
-        <ul className="mt-8 space-y-8">
+        <ul className="mt-8 space-y-0">
           {levels.map((item) => (
             <li
               key={item.name}
@@ -119,13 +119,15 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
                   /> */}
 
 
-                <ResponsiveContainer width={"100%"} height={60} className={"w-full"} >
+                <ResponsiveContainer width={"100%"} height={40} className={"w-full"} >
                   <LineChart data={newData} >
                     {/*     <Tooltip content={<CustomTooltip />} /> */}
                     {/*   <XAxis dataKey={"name"} /> */}
                     {/*  <Area type="monotone" dataKey={item.name} stroke="#82ca9d" fill="#82ca9d" /> */}
 
-                    <Line dot={false} connectNulls type="monotone" dataKey={item.name} stroke="#8884d8" strokeWidth={2} />
+                    <Line dot={false} connectNulls type="monotone" dataKey={item.name} stroke="hsl(var(--primary))" strokeWidth={2} />
+                    {/* LINE REFERCENCE RECHARTS ON 0 */}
+                    <ReferenceLine y={0} stroke="hsl(var(--border))" strokeWidth={.5} />
                   </LineChart>
                 </ResponsiveContainer>
                 {/*    <div className="w-14 text-right sm:w-16">

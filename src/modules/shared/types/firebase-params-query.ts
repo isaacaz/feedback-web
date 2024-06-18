@@ -19,7 +19,7 @@ export type FirebaseParamsQuery<T = string> = {
   where?: {
     field: T extends string ? string : keyof T;
     operator: WhereFilterOp;
-    value: string;
+    value: any;
   }[];
   joins?: {
     field: string;
