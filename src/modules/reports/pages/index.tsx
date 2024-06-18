@@ -21,10 +21,13 @@ import { dummyRatings } from '@/modules/ratings/data/dummy';
 import { DateRangePickerDialog } from '@/components/ui/date-range-picker-dialog';
 import ReportUserPerformance from '../components/user-satisfaction/report';
 import ReportDepartmentPerformance from '../components/department-satisfaction/report';
-
+import { useAbility } from '@/modules/ability/use-ability';
+import { useAppConfigStore } from '@/store/use-app-config-store';
 
 const ReportsPage = () => {
+  const ability = useAbility()
   const today = new Date();
+  const { selectedDepartment } = useAppConfigStore()
 
   const defaultValues = {
     report: "",
@@ -43,42 +46,6 @@ const ReportsPage = () => {
   })
 
   const reportRef = useRef<any>()
-  /*
- async function export_data() {
-   const XLSX = await import("xlsx");
-
-
-
- const prez = raw_data.filter((row: any) => row.terms.some((term: any) => term.type === "prez"));
-
-   prez.forEach(row => row.start = row.terms.find((term: any) => term.type === "prez").start);
-   prez.sort((l, r) => l.start.localeCompare(r.start));
-
-   const rows = prez.map(row => ({
-     name: row.name.first + " " + row.name.last,
-     birthday: row.bio.birthday
-   }));
-
-
-   const worksheet = XLSX.utils.json_to_sheet(rows);
-
-   const workbook = XLSX.utils.book_new();
-   XLSX.utils.book_append_sheet(workbook, worksheet, "Dates");
-
-   XLSX.utils.sheet_add_aoa(worksheet, [["Name", "Birthday"]], { origin: "A1" });
-
-
-   const max_width = rows.reduce((w, r) => Math.max(w, r.name.length), 10);
-   worksheet["!cols"] = [{ wch: max_width }];
-
-
-   const worksheet = XLSX.utils.table_to_sheet(ref.current)
-
-   const workbook = XLSX.utils.book_new();
-   XLSX.utils.book_append_sheet(workbook, worksheet, "Dates");
-
-   XLSX.writeFile(workbook, "Presidents.xlsx", { compression: true });
- } */
 
   const onSubmit = (data: Report) => {
     setReport(data)
@@ -94,10 +61,10 @@ const ReportsPage = () => {
       const ratingDate = rating.date;
 
       if (!end) {
-        return ratingDate >= start
+        return ratingDate >= start && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
       }
 
-      return ratingDate >= start && ratingDate <= end;
+      return (ratingDate >= start && ratingDate <= end) && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
     });
   }, [report])
 
@@ -136,7 +103,7 @@ const ReportsPage = () => {
                             <SelectGroup key={group.groupName}>
                               <SelectLabel className='font-bold -ml-2'>{group.groupName}</SelectLabel>
                               {
-                                group.reports.map(report => (
+                                group.reports.filter(x => ability.can(x.can.action, x.can.module)).map(report => (
                                   <SelectItem value={report.name} key={report.name}>{report.title}</SelectItem>
                                 ))
                               }
