@@ -154,7 +154,7 @@ function applyInlineStyles(element: Element) {
       }
     });
 
-    resolve();
+    resolve(true);
   })
 }
 
