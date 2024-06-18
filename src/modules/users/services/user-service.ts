@@ -92,7 +92,6 @@ const existUser = async (email: string) => {
 };
 
 const getUsersByRole = async (idRol: string) => {
-  console.log("🚀 ~ getUsersByRole ~ idRol:", idRol);
   const dataRef = collection(FirebaseDB, FIREBASE_KEY);
   const querySnapshot = query(dataRef, where("idRol", "==", idRol));
 
@@ -106,7 +105,6 @@ const getUsersByRole = async (idRol: string) => {
       id: doc.id,
     } as User;
   });
-  console.log("🚀 ~ data ~ data:", data);
 
   return data;
 };
