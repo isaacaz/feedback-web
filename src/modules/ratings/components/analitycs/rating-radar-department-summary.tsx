@@ -40,7 +40,7 @@ export const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps
         <CardContent ref={ref}>
           <ResponsiveContainer width="100%" height={400}>
             <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data2} >
-              <Tooltip />
+              <Tooltip wrapperClassName='!bg-secondary !border-border' />
               <PolarGrid />
               <PolarAngleAxis dataKey="name" />
               <PolarRadiusAxis domain={[0, 100]} />

@@ -84,7 +84,7 @@ const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({ ratings }) => 
   }, [ratings])
 
   const [selectedUsers, setSelectedUsers] = useState<FormCompareUsers>({
-    items: avalaibleUsers.length > 0 ? [1, 2, 3, 4, 5].map((val, index) => ({
+    items: avalaibleUsers.length > 0 ? Array(Math.min(5, avalaibleUsers.length)).fill(0).map((val, index) => ({
       color: COLORS_HEX[index],
       name: avalaibleUsers[index]
     })) : []
@@ -139,7 +139,7 @@ const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({ ratings }) => 
                   />
                   <YAxis orientation="right"
                   />
-                  <Tooltip />
+                  <Tooltip wrapperClassName='!bg-secondary !border-border' />
                   {selectedUsers.items.map((user) => (
                     <Line connectNulls animateNewValues key={user.name} type="monotone" dataKey={user.name} stroke={user.color} strokeWidth={2} animationDuration={300} />
                   ))}
@@ -157,7 +157,7 @@ const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({ ratings }) => 
                 >
 
                   <Line type="monotone" dataKey="Caka" stroke="#82ca9d" fill="#82ca9d" />
-                  <Brush />
+                  <Brush stroke={"hsl(var(--primary))"} fill="hsl(var(--background))" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -251,7 +251,7 @@ const SelectUser: React.FC<SelectUserProps> = ({ onSubmitCompare, selectedUsers,
                 </div>
 
                 <ScrollArea>
-                  <div className='h-96'>
+                  <div className='max-h-96 space-y-2'>
                     {users.toSorted((a, b) => a.localeCompare(b)).map((user) => (
                       <FormField
                         key={user}

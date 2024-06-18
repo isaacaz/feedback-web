@@ -163,7 +163,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
                   />
                   <YAxis orientation="right"
                   />
-                  <Tooltip />
+                  <Tooltip wrapperClassName='!bg-secondary !border-border' />
                   {selectedDepartments.items.map((department) => (
                     <Line connectNulls animateNewValues key={department.name} type="monotone" dataKey={department.name} stroke={department.color} strokeWidth={2} animationDuration={300} />
                   ))}
@@ -180,8 +180,8 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
 
                 >
 
-                  <Line type="monotone" dataKey="Caka" stroke="#82ca9d" fill="#82ca9d" />
-                  <Brush />
+                  <Line type="monotone" dataKey="Caka" stroke="#82ca9d" fill="red" />
+                  <Brush /* className=' !fill-primary-400' */ stroke={"hsl(var(--primary))"} fill="hsl(var(--background))" />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -192,7 +192,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
                   {selectedDepartments.items.map((department) => {
                     const percentaje = averageSatisfaction(data.map(x => x[department.name]).filter(Boolean))
 
-                    return <div key={department.name} className="flex flex-1 space-x-2.5 w-52 relative">
+                    return <div key={department.name} className="flex flex-1 space-x-2.5 w-52 relative bg-card">
                       {/* CLOSE BUTTON */}
                       <div className="absolute top-0 right-1">
                         <button
