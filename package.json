@@ -74,6 +74,7 @@
     "react-image": "^4.1.0",
     "react-photo-view": "^1.2.4",
     "react-router-dom": "^6.23.1",
+    "react-virtuoso": "^4.7.11",
     "recharts": "^2.12.7",
     "simple-zustand-devtools": "^1.1.0",
     "tailwind-merge": "^2.3.0",

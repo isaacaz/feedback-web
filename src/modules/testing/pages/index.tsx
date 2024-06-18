@@ -234,6 +234,7 @@ export default function DashboardPage() {
         levelName: randomLevel.name,
         idLevel: randomLevel.id,
         idUser: randomUser.id,
+        idDepartment: department ? department.id : "Unknown",
       };
     };
 
@@ -398,9 +399,10 @@ export default function DashboardPage() {
         idUser: user.id,
         date,
         userName: user.name,
-        departmentName: department ? department.name : 'Departamento no encontrado',
+        departmentName: department ? department.name : 'Unknown',
         levelName: level.name,
-        scale: level.scale
+        scale: level.scale,
+        idDepartment: department ? department.id : 'Unknown',
       };
 
       ratingService.create(rating);
@@ -420,12 +422,17 @@ export default function DashboardPage() {
     const ratings = dummyRatings.map((rating) => {
       const depId = database_departments.find((dep) => dep.name === rating.departmentName)?.id || "";
 
+      /* ratingService.update({
+        id: rating.id,
+        idDepartment: depId ? depId : "Unknown"
+      }) */
+
       return {
         ...rating,
         idDepartment: depId
       }
     })
-    console.log("🚀 ~ ratings ~ ratings:", ratings)
+
   }
 
   return (
@@ -451,7 +458,7 @@ export default function DashboardPage() {
       <Button disabled onClick={deleteFilledUsers}>DELETE FILLED USERS</Button>
       <Button disabled onClick={() => fillRatings(7)}>FILL RATINGS</Button>
       <Button disabled onClick={getRatings}>GET RATINGS</Button>
-      <Button onClick={fixRatings}>FIX RATINGS</Button>
+      <Button disabled onClick={fixRatings}>FIX RATINGS</Button>
       {/*  <Button
         onClick={() => {
           //  generateRatingData(200);
