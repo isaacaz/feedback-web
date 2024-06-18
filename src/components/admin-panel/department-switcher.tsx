@@ -61,7 +61,7 @@ export default function DepartmentSwitcher({
           className={cn(" justify-between w-full", className)}
         >
           <Avatar className="mr-2 h-5 w-5">
-            <AvatarFallback>{initials}</AvatarFallback>
+            <AvatarFallback>{initials || "?"}</AvatarFallback>
           </Avatar>
           <p className="truncate">{selectedDepartment?.name ?? "Ninguno"}</p>
           <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
@@ -83,12 +83,7 @@ export default function DepartmentSwitcher({
                 className="text-sm"
               >
                 <Avatar className="mr-2 h-5 w-5">
-                  <AvatarImage
-                    src={`https://avatar.vercel.sh/ninguno.png`}
-
-                    className="grayscale"
-                  />
-                  <AvatarFallback>NA</AvatarFallback>
+                  <AvatarFallback>?</AvatarFallback>
                 </Avatar>
                 Ninguno
                 <CheckIcon
@@ -115,7 +110,7 @@ export default function DepartmentSwitcher({
                     <AvatarImage
                       src={`https://avatar.vercel.sh/${department.name}.png`}
                       alt={department.name}
-                      className="grayscale"
+                    //  className="grayscale"
                     />
                     <AvatarFallback>{department.name.split(" ").filter(word => word.length > 2).map((word) => word[0]).join("").slice(0, 2)}</AvatarFallback>
                   </Avatar>
