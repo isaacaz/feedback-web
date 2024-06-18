@@ -7,23 +7,21 @@ import {
   OAuthProvider,
   signInWithPopup,
   linkWithPopup,
-  fetchSignInMethodsForEmail,
-  EmailAuthProvider,
   isSignInWithEmailLink,
   signInWithEmailLink,
   getAuth,
   deleteUser,
-  UserCredential,
+  type UserCredential,
 } from "firebase/auth";
 import permissionsService from "@/modules/permissions/services/permissions-service";
 import { FirebaseAuth, FirebaseDB } from "@/firebase";
 import type {
   LoginForm,
   LoginResponse,
-  User,
   UserAuth,
 } from "@/modules/auth/data/schema";
 import roleService from "@/modules/roles/services/role-service";
+import type { User } from "@/modules/users/data/schema";
 
 const validProviders = ["microsoft.com", "google.com"];
 
@@ -131,8 +129,8 @@ const signInWithLink = async (email: string) => {
 
   const user = await getProfileByIdUser(uid);
 
-  if (validProviders.includes(user.profile.provider)) {
-    const provider = new OAuthProvider(user.profile.provider);
+  if (user.provider && validProviders.includes(user.provider)) {
+    const provider = new OAuthProvider(user.provider);
 
     const currentUser = getAuth().currentUser;
 
@@ -147,7 +145,7 @@ const signInWithLink = async (email: string) => {
   };
 };
 
-const getProfileByIdUser = async (id: string) => {
+const getProfileByIdUser = async (id: string): Promise<UserAuth> => {
   const dataRef = doc(FirebaseDB, FIREBASE_USER_KEY, id);
 
   const docSnap = await getDoc(dataRef);
@@ -188,15 +186,8 @@ const getProfileByIdUser = async (id: string) => {
 
   return {
     ...user,
-    profile: {
-      idRol: rol.id,
-      rol: {
-        ...rol,
-      },
-      provider: user.provider,
-    },
     can,
-  } as UserAuth;
+  } as User & { can: { [key: string]: string[] } };
 };
 
 const resetPassword = async (email: string) => {
