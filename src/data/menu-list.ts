@@ -159,6 +159,13 @@ export function getMenuList(pathname: string): Group[] {
           icon: Settings,
           submenus: [],
         },
+        {
+          href: "/testing",
+          label: "Testing",
+          active: pathname.includes("/testing"),
+          icon: Settings,
+          submenus: [],
+        },
       ],
     },
   ];
