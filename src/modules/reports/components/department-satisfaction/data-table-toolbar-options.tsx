@@ -20,7 +20,15 @@ export function DataTableToolbarOptions<TData>({
 
   const data = table.options.data as any[];
 
-  const parsedData = data.map((row) => ({ ...row, satisfaction: row.satisfaction.toFixed(0) }))
+  const parsedData = data.map(({ name, departmentName, satisfaction, ...rest }) => ({
+    name: name.split("|")[0],
+    departmentName,
+    ...levelsNames.reduce((acc, level) => {
+      acc[level] = rest[level] || 0;
+      return acc;
+    }, {} as Record<string, number>),
+    satisfaction: Number(satisfaction.toFixed(2))
+  })).toSorted((a, b) => b.satisfaction - a.satisfaction);
 
   const handleExportData = async () => {
     const XLSX = await import("xlsx");
@@ -28,10 +36,10 @@ export function DataTableToolbarOptions<TData>({
 
     //  const headers = Object.keys(data[0]);
 
-    const headersKey = Object.keys(data[0]);
-    const headers = headersKey;
-    headers[0] = "Departamento";
-    headers[headers.length - 1] = "Índ. de Satisfacción";
+    const headersKey = Object.keys(parsedData[0]);
+    const headers = [...headersKey];
+    headers[headers.indexOf("departmentName")] = "Departamento"
+    headers[headers.indexOf("satisfaction")] = "Índ. de Satisf."
 
     XLSX.utils.sheet_add_aoa(worksheet, [["Índice de Satisfacción por Departamento"]], { origin: "A1" });
     XLSX.utils.sheet_add_json(worksheet, parsedData, { origin: "A3" });
@@ -40,7 +48,8 @@ export function DataTableToolbarOptions<TData>({
     const columnWidths = headersKey.map((header) => {
       const maxWidth = Math.max(
         header.length,
-        ...data.map(row => (row[header]?.toString().length || 0))
+        //@ts-ignore
+        ...parsedData.map(row => (row[header]?.toString().length || 0))
       );
       return { wch: maxWidth };
     });
