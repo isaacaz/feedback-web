@@ -43,6 +43,9 @@ export default function DepartmentSwitcher({
 }: DepartmentSwitcherProps) {
   const [open, setOpen] = React.useState(false);
   const { selectedDepartment, setSelectedDepartment, departments } = useAppConfigStore();
+  const ability = useAbility();
+
+  const canSeeAllDeparments = ability.can("CAMBIAR", "DEPARTAMENTO");
 
   if (!selectedDepartment) return null;
 
@@ -75,7 +78,7 @@ export default function DepartmentSwitcher({
 
             <CommandGroup heading={"Departamentos"}>
 
-              <CommandItem
+              {canSeeAllDeparments && <CommandItem
                 onSelect={() => {
                   setSelectedDepartment({} as Department);
                   setOpen(false);
@@ -94,7 +97,7 @@ export default function DepartmentSwitcher({
                       : "opacity-0",
                   )}
                 />
-              </CommandItem>
+              </CommandItem>}
 
               {departments.map((department) => (
                 <CommandItem

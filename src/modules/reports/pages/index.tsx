@@ -23,18 +23,19 @@ import ReportUserPerformance from '../components/user-satisfaction/report';
 import ReportDepartmentPerformance from '../components/department-satisfaction/report';
 import { useAbility } from '@/modules/ability/use-ability';
 import { useAppConfigStore } from '@/store/use-app-config-store';
+import { useRatings } from '@/modules/ratings/hooks/use-ratings';
+import { usePageStore } from '@/store/use-page-store';
 
 const ReportsPage = () => {
   const ability = useAbility()
-  const today = new Date();
+
+  const { setRangeDates, selectedRangeDates: rangeDate } = usePageStore()
+
   const { selectedDepartment } = useAppConfigStore()
 
   const defaultValues = {
     report: "",
-    range: {
-      start: startOfMonth(today),
-      end: endOfMonth(today),
-    }
+    range: rangeDate
   }
 
   const [report, setReport] = useState<Report>(defaultValues)
@@ -51,28 +52,74 @@ const ReportsPage = () => {
     setReport(data)
   }
 
-  const data = useMemo(() => {
-    if (!report.report) return []
-
-    const rangeDate = report.range
-
-    return dummyRatings.filter((rating) => {
-      const { start, end } = rangeDate
-      const ratingDate = rating.date;
-
-      if (!end) {
-        return ratingDate >= start && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
+  const ratingsQuery = useRatings({
+    where: selectedDepartment?.id ? [
+      {
+        field: "date",
+        operator: ">=",
+        value: rangeDate.start
+      },
+      {
+        field: "date",
+        operator: "<=",
+        value: rangeDate.end
+      },
+      {
+        field: "idDepartment",
+        operator: "==",
+        value: selectedDepartment.id
       }
+    ] : [
+      {
+        field: "date",
+        operator: ">=",
+        value: rangeDate.start
+      },
+      {
+        field: "date",
+        operator: "<=",
+        value: rangeDate.end
+      },
+    ],
+  }, {
+    enabled: Boolean(report.report.length) && Boolean(rangeDate.start) && (Boolean(selectedDepartment.id) || ability.can("CAMBIAR", "DEPARTAMENTO"))
+  })
 
-      return (ratingDate >= start && ratingDate <= end) && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
-    });
-  }, [report])
+  const data = ratingsQuery.data || []
 
   useEffect(() => {
     if (report.report && data.length > 0 && reportRef.current) {
       reportRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [report, data])
+
+
+  const ReportComponent = () => {
+    if (ratingsQuery.isLoading) return <ContentLayout title="Reportes" filled fullWidth>Loading...</ContentLayout>
+    if (ratingsQuery.isError) return <ContentLayout title="Reportes" filled fullWidth>Error...</ContentLayout>
+
+    return <>
+      {!!report.report && (
+        <ContentLayout navbar={false} className='mt-0'>
+          <div ref={reportRef}>
+            {(() => {
+              switch (report.report) {
+                case "user-satisfaction":
+                  return <ReportUserPerformance ratings={data} />
+                case "department-satisfaction":
+                  return <ReportDepartmentPerformance ratings={data} />
+                default:
+                  return <></>
+              }
+            })()}
+          </div>
+        </ContentLayout>
+      )}
+
+    </>
+  }
+
+
 
   return (
     <>
@@ -160,24 +207,8 @@ const ReportsPage = () => {
 
       </ContentLayout>
 
-      {!!report.report && (
-        <ContentLayout navbar={false} className='mt-0'>
-          <div ref={reportRef}>
-            {(() => {
-              switch (report.report) {
-                case "user-satisfaction":
-                  return <ReportUserPerformance ratings={data} />
-                case "department-satisfaction":
-                  return <ReportDepartmentPerformance ratings={data} />
-                default:
-                  return <></>
-              }
-            })()}
-          </div>
-        </ContentLayout>
-      )}
 
-
+      <ReportComponent />
     </>
   )
 }

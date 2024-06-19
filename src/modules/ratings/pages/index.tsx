@@ -24,8 +24,6 @@ export default function DashboardPage() {
   const { setRangeDates, selectedRangeDates: rangeDate } = usePageStore()
   const { selectedDepartment } = useAppConfigStore()
 
-  const { user } = useAuth()
-
   const ability = useAbility()
 
   const ratingsQuery = useRatings({
@@ -62,17 +60,6 @@ export default function DashboardPage() {
   })
 
   const data = ratingsQuery.data || []
-
-  /*   const data = dummyRatings.filter((rating) => {
-      const { start, end } = rangeDate
-      const ratingDate = rating.date;
-  
-      if (!end) {
-        return ratingDate >= start && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
-      }
-  
-      return (ratingDate >= start && ratingDate <= end) && (!selectedDepartment?.id || rating.idDepartment === selectedDepartment.id)
-    }); */
 
   const departmentsWithoutRepeat = data.map((x) => x.departmentName).filter((value, index, self) => self.indexOf(value) === index)
 
