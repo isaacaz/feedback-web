@@ -3,7 +3,14 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { mountStoreDevtool } from "simple-zustand-devtools";
 import type { Department } from "@/modules/departments/data/schema";
 import type { RangeDate } from "@/modules/ratings/types";
-import { endOfDay, endOfMonth, startOfDay, startOfMonth } from "date-fns";
+import {
+  endOfDay,
+  endOfMonth,
+  endOfWeek,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+} from "date-fns";
 
 type State = {
   selectedDepartment: Department;
@@ -20,8 +27,8 @@ const today = new Date();
 const initialStore: State = {
   selectedDepartment: {} as Department,
   selectedRangeDates: {
-    start: startOfDay(today),
-    end: endOfDay(today),
+    start: startOfWeek(today),
+    end: endOfWeek(today),
   },
 };
 

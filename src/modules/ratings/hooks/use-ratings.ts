@@ -17,6 +17,7 @@ export const useRatings = (
   useQuery({
     queryKey: ["ratings", params],
     queryFn: async () => {
+      console.log(1);
       //throw new Error("Not implemented");
       /*     await sleep(1000);
       const data = dummyRatings.filter((rating) => {
