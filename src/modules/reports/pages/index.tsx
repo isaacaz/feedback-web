@@ -25,6 +25,7 @@ import { useAbility } from '@/modules/ability/use-ability';
 import { useAppConfigStore } from '@/store/use-app-config-store';
 import { useRatings } from '@/modules/ratings/hooks/use-ratings';
 import { usePageStore } from '@/store/use-page-store';
+import EmptyData from '@/modules/shared/components/empty-data';
 
 const ReportsPage = () => {
   const ability = useAbility()
@@ -57,12 +58,12 @@ const ReportsPage = () => {
       {
         field: "date",
         operator: ">=",
-        value: rangeDate.start
+        value: report.range.start
       },
       {
         field: "date",
         operator: "<=",
-        value: rangeDate.end
+        value: report.range.end
       },
       {
         field: "idDepartment",
@@ -73,12 +74,12 @@ const ReportsPage = () => {
       {
         field: "date",
         operator: ">=",
-        value: rangeDate.start
+        value: report.range.start
       },
       {
         field: "date",
         operator: "<=",
-        value: rangeDate.end
+        value: report.range.end
       },
     ],
   }, {
@@ -93,10 +94,14 @@ const ReportsPage = () => {
     }
   }, [report, data])
 
+  const isEmptyData = !ratingsQuery.isLoading && ratingsQuery?.data?.length === 0
 
   const ReportComponent = () => {
+
     if (ratingsQuery.isLoading) return <ContentLayout title="Reportes" filled fullWidth>Loading...</ContentLayout>
     if (ratingsQuery.isError) return <ContentLayout title="Reportes" filled fullWidth>Error...</ContentLayout>
+
+    if (isEmptyData) return <ReportComponent />
 
     return <>
       {!!report.report && (
@@ -207,8 +212,8 @@ const ReportsPage = () => {
 
       </ContentLayout>
 
-
       <ReportComponent />
+
     </>
   )
 }
