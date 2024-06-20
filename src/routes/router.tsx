@@ -69,6 +69,10 @@ import schedulePlanningRouter from "@/modules/schedule-planning/router";
 import reportsRouter from "@/modules/reports/router";
 import Layout from "@/modules/_layout";
 
+import GeneralError from '@/modules/shared/errors/pages/general-error'
+import NotFoundError from '@/modules/shared/errors/pages/not-found-error'
+import MaintenanceError from '@/modules/shared/errors/pages/maintenance-error'
+
 const rutasProtegidas: RouteObject[] = [
   {
     path: "/",
@@ -82,6 +86,7 @@ const rutasProtegidas: RouteObject[] = [
     element: <Layout>
       <AdminV2 />
     </Layout>,
+
     children: [
       /*    {
            path: "",
@@ -160,11 +165,14 @@ const rutasProtegidas: RouteObject[] = [
       levelRouter,
       deviceRouter,
       ratingRouter,
-      schedulePlanningRouter,
+      ///schedulePlanningRouter,
       reportsRouter
     ],
   },
   satisfactionSurveyRouter,
+  { path: '/500', Component: GeneralError },
+  { path: '/404', Component: NotFoundError },
+  { path: '/503', Component: MaintenanceError },
   {
     path: "/*",
     element: <Navigate to="" />,
