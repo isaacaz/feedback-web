@@ -19,6 +19,13 @@ import { useAppConfigStore } from "@/store/use-app-config-store";
 import { SatisfactionGral } from "../components/analitycs/satisfaction-gral";
 import CardsGral from "../components/analitycs/cards-gral";
 import { useRatings } from "../hooks/use-ratings";
+import { RatingsGroupByUsers } from "../components/analitycs/ratings-group-by-user";
+import BaseCard from "@/modules/shared/components/base-card";
+import EmptyData from "@/modules/shared/components/empty-data";
+import SatisfactionAvg from "../components/analitycs/cards/satisfaction-avg";
+import MaxLevelVoted from "../components/analitycs/cards/max-level-voted";
+import VotingAvg from "../components/analitycs/cards/voting-avg";
+import DevicesOnline from "../components/analitycs/cards/devices-online";
 
 export default function DashboardPage() {
   const { setRangeDates, selectedRangeDates: rangeDate } = usePageStore()
@@ -59,12 +66,15 @@ export default function DashboardPage() {
     enabled: Boolean(rangeDate.start) && (Boolean(selectedDepartment.id) || ability.can("CAMBIAR", "DEPARTAMENTO"))
   })
 
+  const isLoading = ratingsQuery.isLoading
   const data = ratingsQuery.data || []
+
+  const emptyContent = !isLoading && data.length === 0
 
   const departmentsWithoutRepeat = data.map((x) => x.departmentName).filter((value, index, self) => self.indexOf(value) === index)
 
-  if (ratingsQuery.isLoading) return <ContentLayout title="Calificaciones" filled fullWidth>Loading...</ContentLayout>
   if (ratingsQuery.isError) return <ContentLayout title="Calificaciones" filled fullWidth>Error...</ContentLayout>
+
 
   return (
     <ContentLayout title="Calificaciones" filled fullWidth>
@@ -106,43 +116,61 @@ export default function DashboardPage() {
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="general" className="space-y-4">
-              <CardsGral />
-              {/*   <div className="grid md:grid-cols-2 gap-4">
+            {!emptyContent ?
+              <>
+                <TabsContent value="general" className="space-y-4">
+                  <div className="grid  gap-6 sm:grid-cols-1  xl:grid-cols-4">
+                    <SatisfactionAvg ratings={data} isLoading={isLoading} />
+                    <MaxLevelVoted ratings={data} isLoading={isLoading} />
+                    <VotingAvg ratings={data} isLoading={isLoading} />
+                    <DevicesOnline />
+                  </div>
+                  {/* <CardsGral /> */}
+                  {/*   <div className="grid md:grid-cols-2 gap-4">
                 <SatisfactionGral ratings={data} />
                 <SatisfactionGral ratings={data} />
 
               </div> */}
 
-              <div className="grid md:grid-cols-2 gap-4">
-                <TotalRatings ratings={data} />
-                <LevelsSummary ratings={data} />
-              </div>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <TotalRatings ratings={data} isLoading={isLoading} />
+                    <LevelsSummary ratings={data} isLoading={isLoading} />
+                  </div>
 
-              {departmentsWithoutRepeat.length > 1 && <RatingsGroupByDeparments ratings={data} />}
 
-              <Can I="VER_ANALITICAS_GENERAL" a="DASHBOARD">
+                  <RatingsGroupByDeparments ratings={data} isLoading={isLoading} />
+
+                  {/* <RatingsGroupByUsers ratings={data} /> */}
+
+                  {/* <Can I="VER_ANALITICAS_GENERAL" a="DASHBOARD">
                 {!selectedDepartment?.id && <div className="grid md:grid-cols-2 gap-4 ">
                   <RatingDepartmentSummary ratings={data} />
 
                   <RatingRadarDepartmentSummary ratings={data} />
                 </div>}
+              </Can> */}
 
-              </Can>
+                  <div className="grid md:grid-cols-2 gap-4 ">
+                    <RatingDepartmentSummary ratings={data} isLoading={isLoading} />
 
-            </TabsContent>
+                    <RatingRadarDepartmentSummary ratings={data} isLoading={isLoading} />
+                  </div>
 
-            <TabsContent value="analytics" className="space-y-4">
-              <Can I="VER_ANALITICAS_GENERAL" a="DASHBOARD" >
-                <LevelPerformance ratings={data} />
-              </Can>
+                </TabsContent>
 
-              <UserPerformanceCompare ratings={data} />
-            </TabsContent>
+                <TabsContent value="analytics" className="space-y-4">
+                  <Can I="VER_ANALITICAS_GENERAL" a="DASHBOARD" >
+                    <LevelPerformance ratings={data} isLoading={isLoading} />
+                  </Can>
 
-            <TabsContent value="users">
-              <UsersActivity ratings={data} />
-            </TabsContent>
+                  <UserPerformanceCompare ratings={data} isLoading={isLoading} />
+                </TabsContent>
+
+                <TabsContent value="users">
+                  <UsersActivity ratings={data} />
+                </TabsContent>
+              </>
+              : <EmptyData className="h-[50vh]" />}
 
 
           </Tabs>

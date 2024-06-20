@@ -14,27 +14,26 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
 import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
 import { useCallback } from 'react';
+import { useAppConfigStore } from "@/store/use-app-config-store";
+import SpinLoader from "@/modules/shared/components/spin-loader";
 
 type RatingDepartmentSummaryProps = {
   ratings: Rating[]
+  isLoading?: boolean
 };
-
-type CustomTooltipTypeDonut = {
-  payload: any;
-  active: boolean | undefined;
-  label: any;
-};
-
 
 const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
   {
-    ratings
+    ratings = [],
+    isLoading
   },
 ) => {
-  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+  const [downloadChart, { ref, isLoading: isLoadingExport }] = useGenerateImage<any>({
     title: "Rendimiento",
-
   });
+
+  const { selectedDepartment } = useAppConfigStore()
+
   const handleDownload = useCallback(async (extension: Extensions) => {
     await downloadChart(extension);
   }, [downloadChart]);
@@ -42,9 +41,9 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
   const [activeIndex, setActiveIndex] = useState(0);
 
   const data = useMemo(() => {
-    return calculatePerformanceAvgByField(ratings, 'departmentName');
+    return calculatePerformanceAvgByField(ratings, selectedDepartment?.id ? 'userName' : "departmentName").map((x, index) => ({ ...x, color: COLORS_HEX[index] }));
   }, [ratings]);
-
+  console.log("🚀 ~ data ~ data:", data)
 
   const percentajeFormatter = (number: number) => {
     return `${number.toFixed(0)}%`
@@ -128,10 +127,12 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     setActiveIndex(index);
   };
 
+  if (isLoading) return <SpinLoader className="h-[35rem]" />
+
   return (
     <>
       <Card className="relative">
-        <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
+        <ExportChartSelect onExport={handleDownload} isLoading={isLoadingExport} />
 
         <CardHeader >
           <CardTitle>Índice de Satisfacción</CardTitle>
@@ -155,11 +156,13 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
                 paddingAngle={5}
                 dataKey="value"
 
+
               >
                 {data.toSorted((a, b) => b.value - a.value).map((entry, index) => (
                   <Cell
+
                     key={`cell-${entry.name}`}
-                    fill={COLORS_HEX[index]}
+                    fill={entry.color}
                   />
                 ))}
               </Pie>
@@ -182,7 +185,7 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
                         'h-2.5 w-2.5 shrink-0 rounded-sm',
                       )}
                       style={{
-                        backgroundColor: COLORS_HEX[index],
+                        backgroundColor: item.color
                       }}
                       aria-hidden={true}
                     />

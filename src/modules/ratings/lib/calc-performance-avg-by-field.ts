@@ -1,34 +1,27 @@
 import type { Rating } from "../data/schema";
-import { calculatePercentage } from "./calc-percentaje";
+import levelWeights from "./level-weights";
 
 /**
- * Calculates the average performance by a specified field in the given data array.
- *
+ * Calculates the average performance by a specified field in the given data.
  * @param data - The array of ratings data.
  * @param field - The field by which to calculate the average performance. Can be "departmentName" or "userName".
- * @param minScale - The minimum scale value.
- * @param maxScale - The maximum scale value.
- * @returns An object containing the average performance for each unique value in the specified field.
+ * @returns An array of objects containing the name of the field and its corresponding average performance value.
+ * @throws Error if no levelsWeights are found.
  */
-const MIN = 1;
-const MAX = 5;
 
 export const calculatePerformanceAvgByField = (
   data: Rating[],
   field: "departmentName" | "userName",
-  minScale?: number,
-  maxScale?: number,
 ) => {
   const performanceByField: any = {};
 
-  //const scales = data.map(x => x.scale);
+  if (Object.keys(levelWeights).length === 0)
+    throw new Error("No levels found");
 
   data.forEach((item) => {
     const key = item[field];
-    // TODO: Add dinamic min and max scale
 
-    //const percentage = calculatePercentage(item.scale, minScale ? minScale : Math.min(...scales), maxScale ? maxScale : Math.max(...scales));
-    const percentage = calculatePercentage(item.scale, MIN, MAX);
+    const percentage = levelWeights[item.levelName] || 0;
 
     if (!performanceByField[key]) {
       performanceByField[key] = { totalPercentage: 0, count: 0 };
@@ -48,7 +41,6 @@ export const calculatePerformanceAvgByField = (
   const formattedData = Object.entries(averagePerformanceByField).map(
     ([key, value]) => ({
       name: key,
-      // @ts-ignore
       value: Number((value as number).toFixed(0)),
     }),
   );

@@ -12,13 +12,15 @@ import { useAppConfigStore } from '@/store/use-app-config-store';
 import { Area, Legend, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, ReferenceLine } from 'recharts';
 import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
 import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
+import SpinLoader from '@/modules/shared/components/spin-loader';
 
 type Props = {
   ratings: Rating[]
+  isLoading?: boolean
 }
 
-export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
-  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
+  const [downloadChart, { ref, isLoading: isLoadingExport }] = useGenerateImage<any>({
     title: "Rendimiento",
   });
 
@@ -81,11 +83,13 @@ export const LevelsSummary: React.FC<Props> = ({ ratings }) => {
     }
   })
 
+  if (isLoading) return <SpinLoader />
+
   return (
 
     <Card className='relative'>
       <CardHeader>
-        <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
+        <ExportChartSelect onExport={handleDownload} isLoading={isLoadingExport} />
 
         <CardTitle>Rendimiento</CardTitle>
 

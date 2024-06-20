@@ -39,9 +39,11 @@ import { COLORS_HEX } from '../../../data/colors';
 import { getDatesConfig } from '../../../lib/get-dates-config';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import SpinLoader from '@/modules/shared/components/spin-loader';
 
 type UserPerformanceProps = {
   ratings: Rating[]
+  isLoading?: boolean
 }
 
 const averageSatisfaction = (data: any[]) => {
@@ -50,7 +52,7 @@ const averageSatisfaction = (data: any[]) => {
   return Number(average.toFixed(0))
 }
 
-const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({ ratings }) => {
+const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({ ratings = [], isLoading }) => {
   const { selectedRangeDates } = usePageStore()
 
   const start = selectedRangeDates.start;
@@ -114,6 +116,9 @@ const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({ ratings }) => 
       ...item
     }
   })
+
+  if (isLoading) return <SpinLoader className="h-[35rem]" />
+
 
   return (
     <Card>

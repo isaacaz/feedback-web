@@ -6,32 +6,41 @@ import type { Rating } from "../../data/schema";
 import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
 import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
 import { useCallback } from 'react';
+import { useAppConfigStore } from "@/store/use-app-config-store";
+import SpinLoader from "@/modules/shared/components/spin-loader";
 
 type RatingDepartmentSummaryProps = {
   ratings: Rating[]
+  isLoading?: boolean
 };
 
 export const RatingRadarDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
   {
-    ratings
+    ratings,
+    isLoading
   },
 ) => {
-  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+  const [downloadChart, { ref, isLoading: isLoadingExport }] = useGenerateImage<any>({
     title: "Rendimiento",
     onlySvg: true
   });
+  const { selectedDepartment } = useAppConfigStore()
+
   const handleDownload = useCallback(async (extension: Extensions) => {
     await downloadChart(extension);
   }, [downloadChart]);
 
   const data2 = useMemo(() => {
-    return calculatePerformanceAvgByField(ratings, 'departmentName').map(data => ({ fullMark: 100, ...data }));
+    return calculatePerformanceAvgByField(ratings, selectedDepartment?.id ? "userName" : 'departmentName').map(data => ({ fullMark: 100, ...data }));
   }, [ratings]);
+
+  if (isLoading) return <SpinLoader className="h-[35rem]" />
+
 
   return (
     <>
       <Card className="relative">
-        <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
+        <ExportChartSelect onExport={handleDownload} isLoading={isLoadingExport} />
         <CardHeader>
           <CardTitle>Índice de Satisfacción</CardTitle>
           <CardDescription>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Alias eos odit rerum accusamus  </CardDescription>

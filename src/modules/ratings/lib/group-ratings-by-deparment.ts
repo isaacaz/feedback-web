@@ -200,12 +200,12 @@ export const groupRatingsByField = (
 
       return obj;
       // console.log(ratingCounts);
-      return {
+      /*  return {
         name: group,
         ...Object.fromEntries(Object.entries(extraData)),
         ...ratingCounts,
         satisfaction: Number(satisfaction.toFixed(2)),
-      };
+      }; */
     },
   );
   return resultArray;

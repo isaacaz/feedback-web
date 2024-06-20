@@ -1,0 +1,86 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+//import { BarChart } from '@tremor/react';
+import { groupRatingsByDepartment, groupRatingsByField } from '../../lib/group-ratings-by-deparment';
+import { Rating } from '../../data/schema';
+import { scaleColors } from '../../data/scales';
+import { useLevels } from '@/modules/levels/hooks/use-levels';
+import { BarChart, Bar, Rectangle, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { chartColors } from '@/lib/chartUtils';
+import { cn } from '@/lib/utils';
+import TWColors from 'tailwindcss/colors'
+import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
+import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
+import { useCallback, useRef } from 'react';
+import { useFullscreen } from '@reactuses/core';
+import { EnterFullScreenIcon, ExitFullScreenIcon } from '@radix-ui/react-icons';
+
+type Props = {
+  ratings: Rating[]
+}
+
+export const RatingsGroupByUsers: React.FC<Props> = ({ ratings }) => {
+  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+    title: "Rendimiento",
+    onlySvg: true
+  });
+  const handleDownload = useCallback(async (extension: Extensions) => {
+    await downloadChart(extension);
+  }, [downloadChart]);
+
+  const levelsQuery = useLevels();
+  const levels = levelsQuery.data ?? [];
+
+  const data = groupRatingsByField(ratings, (x) => x.userName)
+
+  const categories = levels.map((level) => ({ name: level.name, scale: level.scale })).toSorted((a, b) => a.scale - b.scale).map((level) => level.name);
+
+  const departments = data.map((x) => x.name);
+  const maxLengthDepartment = Math.max(...departments.map((x) => x.length));
+
+  const colors = scaleColors[levels.length];
+
+  return (
+    <div className='relative' >
+      <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
+
+      <Card className='h-full' ref={ref}>
+
+        <CardHeader>
+          <CardTitle>
+            Calificaciones por nivel y usuario
+          </CardTitle>
+
+          <CardDescription>Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab unde illum minus fugit dignissimos non exercitatione</CardDescription>
+        </CardHeader>
+
+        <CardContent className=''>
+          <ResponsiveContainer width="100%" height={600} className={""}>
+            <BarChart
+
+              data={data}
+              margin={{
+                top: 5,
+                right: 30,
+                left: 20,
+                bottom: 6 * Math.min(40, maxLengthDepartment),
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="name" angle={departments.length > 8 ? -45 : 0} textAnchor="end" className='z-50' />
+              <YAxis />
+              <Tooltip wrapperClassName='!bg-secondary !border-border' />
+              <Legend verticalAlign="top" />
+              {categories.map((category, index) => (
+                <Bar key={category} dataKey={category}
+                  //@ts-ignore
+                  fill={TWColors[colors[index]][500]}
+                />
+              ))
+              }
+            </BarChart>
+          </ResponsiveContainer>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

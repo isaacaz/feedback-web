@@ -8,13 +8,17 @@ import { scaleColors } from "../../data/scales";
 import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
 import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
 import { useCallback } from "react";
+import BaseCard from "@/modules/shared/components/base-card";
+import { Loader2 } from "lucide-react";
+import SpinLoader from "@/modules/shared/components/spin-loader";
 
 type Props = {
   ratings: Rating[]
+  isLoading?: boolean
 }
 
-const TotalRatings: React.FC<Props> = ({ ratings = [] }) => {
-  const [downloadChart, { ref, isLoading }] = useGenerateImage<any>({
+const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
+  const [downloadChart, { ref, isLoading: isLoadingExport }] = useGenerateImage<any>({
     title: "Total de calififcaciones",
   });
 
@@ -34,9 +38,11 @@ const TotalRatings: React.FC<Props> = ({ ratings = [] }) => {
 
   const colors = scaleColors[scales.length] || scaleColors[5];
 
+  if (isLoading) return <SpinLoader />
+
   return (
     <div className="relative">
-      <ExportChartSelect onExport={handleDownload} isLoading={isLoading} />
+      <ExportChartSelect onExport={handleDownload} isLoading={isLoadingExport} />
       <Card ref={ref} className="h-full">
         <CardHeader className="">
 

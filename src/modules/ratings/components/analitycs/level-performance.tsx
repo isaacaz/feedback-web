@@ -40,10 +40,12 @@ import { COLORS_HEX } from '../../data/colors';
 import { getDatesConfig } from '../../lib/get-dates-config';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import SpinLoader from '@/modules/shared/components/spin-loader';
 
 
 type LevelPerformanceProps = {
   ratings: Rating[]
+  isLoading?: boolean
 }
 
 const averageSatisfaction = (data: any[]) => {
@@ -52,7 +54,7 @@ const averageSatisfaction = (data: any[]) => {
   return Number(average.toFixed(0))
 }
 
-const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
+const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings = [], isLoading }) => {
   const { selectedRangeDates } = usePageStore()
 
   const start = selectedRangeDates.start;
@@ -92,29 +94,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
     }] : []
   })
 
-  const data = Object.entries(groupDataByDates).sort((a, b) => a[0].localeCompare(b[0])).map(([date, ratings = []]) => {
-
-
-    const item: any = {}
-
-    /*  departments.forEach(department => {
-       item[department] = 0;
-     });
-  */
-    const group = groupRatingsByField(ratings, (x) => x.departmentName)
-    group.forEach((x) => {
-      /*  if (departments.includes(x.name)) { */
-      item[x.name] = x.satisfaction
-      /*    } */
-    })
-
-    return {
-      name: date,
-      ...item
-    }
-  })
-
-  const newData = dates.map((date) => {
+  const data = dates.map((date) => {
     let nameDate = date.toLocaleDateString();
     if (view === "year") nameDate = date.getFullYear().toString();
     else if (view === "month") nameDate = date.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
@@ -127,9 +107,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
       const group = groupRatingsByField(ratings, (x) => x.departmentName)
 
       group.forEach((x) => {
-        /*  if (departments.includes(x.name)) { */
         item[x.name] = x.satisfaction
-        /*    } */
       })
     }
 
@@ -138,6 +116,8 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
       ...item
     }
   })
+
+  if (isLoading) return <SpinLoader className="h-[35rem]" />
 
   return (
     <Card>
@@ -154,7 +134,7 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({ ratings }) => {
                 <LineChart
                   syncId="anyId"
 
-                  data={newData}
+                  data={data}
                 >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name"
