@@ -102,7 +102,7 @@ const ProgressCircle = React.forwardRef<SVGSVGElement, ProgressCircleProps>(
     const circumference = normalizedRadius * 2 * Math.PI
     const offset = circumference - (safeValue / max) * circumference
 
-    const { background, circle } = progressCircleVariants({ variant: "default" })
+    const { background, circle } = progressCircleVariants({ variant })
 
     return (
       <>
