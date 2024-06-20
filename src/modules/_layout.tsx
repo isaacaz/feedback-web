@@ -42,11 +42,6 @@ const Layout: React.FC<React.PropsWithChildren> = ({ children }) => {
     if (departments.length === 0) return;
     setDepartments(departments)
 
-    console.log("🚀 ~ useEffect ~ departments:", {
-      departments,
-      cond: selectedDepartment?.id
-    })
-
     if (departments.length > 0 && !selectedDepartment?.id && !canSeeSwitch) {
       setSelectedDepartment(departments[0])
     }

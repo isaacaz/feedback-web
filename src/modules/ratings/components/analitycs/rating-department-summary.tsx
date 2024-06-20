@@ -158,7 +158,7 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
 
 
               >
-                {data.toSorted((a, b) => b.value - a.value).map((entry, index) => (
+                {data.map((entry, index) => (
                   <Cell
 
                     key={`cell-${entry.name}`}
