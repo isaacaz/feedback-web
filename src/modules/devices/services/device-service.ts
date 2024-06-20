@@ -2,9 +2,12 @@ import {
   addDoc,
   collection,
   doc,
+  documentId,
+  getCountFromServer,
   getDoc,
   getDocs,
   onSnapshot,
+  orderBy,
   query,
   updateDoc,
   where,
@@ -15,6 +18,7 @@ import { sanitizeData } from "@/lib/sanitize-data";
 import departmentService from "@/modules/departments/services/department-service";
 import { transformFirebaseData } from "@/lib/transform-firebase-data";
 import userService from "@/modules/users/services/user-service";
+import { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 
 const FIREBASE_KEY = "Devices";
 
@@ -30,7 +34,9 @@ const getAll = async () => {
 
         const department = await departmentService.getById(data.idDepartment);
 
-        const user = data.idUser ? await userService.getById(data.idUser) : undefined;
+        const user = data.idUser
+          ? await userService.getById(data.idUser)
+          : undefined;
 
         return {
           ...data,
@@ -38,10 +44,43 @@ const getAll = async () => {
           user,
           id: doc.id,
         } as Device;
-      })
-    )
+      }),
+    );
 
     return data;
+  } catch (e: any) {
+    console.log("🚀 ~ getAll ~ e:", e);
+    throw e;
+  }
+};
+
+const getCount = async (params?: FirebaseParamsQuery<Device>) => {
+  try {
+    const dataRef = collection(FirebaseDB, FIREBASE_KEY);
+    //    const querySnapshot = query(dataRef, where("status", "!=", "Eliminado"));
+
+    const queryFilters: any[] = [];
+
+    if (params?.where) {
+      params.where.forEach((filter) => {
+        if (filter.field === "id") {
+          queryFilters.push(where(documentId(), filter.operator, filter.value));
+        } else
+          queryFilters.push(where(filter.field, filter.operator, filter.value));
+      });
+    }
+
+    if (params?.orderBy) {
+      params.orderBy.forEach((order) => {
+        queryFilters.push(orderBy(order.field, order.direction));
+      });
+    }
+
+    const finalQuery = query(dataRef, ...queryFilters);
+
+    const snapshot = await getCountFromServer(finalQuery);
+    const total = snapshot.data().count;
+    return total;
   } catch (e: any) {
     console.log("🚀 ~ getAll ~ e:", e);
     throw e;
@@ -66,7 +105,7 @@ const getByIdRealtime = (
   id: string,
   callback: (data: Device | null) => void,
 ) => {
-  if (!id) return null
+  if (!id) return null;
 
   const dataRef = doc(FirebaseDB, FIREBASE_KEY, id);
 
@@ -126,9 +165,10 @@ const remove = async (id: string) => {
 
 export default {
   getAll,
+  getCount,
   getById,
   getByIdRealtime,
   create,
   update,
-  remove
+  remove,
 };

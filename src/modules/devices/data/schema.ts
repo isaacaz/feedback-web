@@ -13,6 +13,8 @@ export const deviceSchema = z.object({
   status: z.enum(["Pendiente", "Activo", "Inactivo", "Eliminado"]),
   department: departmentSchema.optional(),
   user: userSchema.optional(),
+
+  isOnline: z.boolean(),
 });
 
 export type Device = z.infer<typeof deviceSchema>;
