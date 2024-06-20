@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router-dom";
 /* import DeparmentsPage from "./pages";
 import NewDepartmentPage from "./pages/new";
 import EditDepartmentPage from "./pages/edit"; */
+import GeneralError from "../shared/errors/pages/general-error";
 
 const LevelsPage = lazy(() => import("@/modules/levels/pages"));
 /* const NewDepartmentPage = lazy(() => import("@/modules/levels/pages/new")); */
@@ -12,6 +13,7 @@ const LevelsPage = lazy(() => import("@/modules/levels/pages"));
  */
 const router: RouteObject = {
   path: "levels",
+  errorElement: <GeneralError />,
   children: [
     {
       path: "",
