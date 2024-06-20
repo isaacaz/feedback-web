@@ -97,11 +97,11 @@ const ReportsPage = () => {
   const isEmptyData = !ratingsQuery.isLoading && ratingsQuery?.data?.length === 0
 
   const ReportComponent = () => {
+    if (ratingsQuery.isPending) return null
+    if (ratingsQuery.isLoading) return <ContentLayout navbar={false} title="Reportes" filled fullWidth>Loading...</ContentLayout>
+    if (ratingsQuery.isError) return <ContentLayout navbar={false} title="Reportes" filled fullWidth>Error...</ContentLayout>
 
-    if (ratingsQuery.isLoading) return <ContentLayout title="Reportes" filled fullWidth>Loading...</ContentLayout>
-    if (ratingsQuery.isError) return <ContentLayout title="Reportes" filled fullWidth>Error...</ContentLayout>
-
-    if (isEmptyData) return <ReportComponent />
+    if (isEmptyData) return <ContentLayout navbar={false} title="Reportes" filled ><EmptyData /></ContentLayout>
 
     return <>
       {!!report.report && (
