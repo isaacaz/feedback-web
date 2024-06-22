@@ -5,7 +5,7 @@ import departmentService from "@/modules/departments/services/department-service
 import { dummyRatings } from "@/modules/ratings/data/dummy";
 import ratingService from "@/modules/ratings/services/rating-service";
 import userService from "@/modules/users/services/user-service";
-import { addMonths, addYears, subDays, subMonths, subYears } from "date-fns";
+import { addMonths, addYears, startOfMonth, subDays, subMonths, subYears } from "date-fns";
 
 const devices = [
   {
@@ -378,8 +378,8 @@ export default function DashboardPage() {
 
     // Obtener fechas límite para los ratings (entre hace 4 meses y 1 mes en adelante)
     const today = new Date();
-    const fourMonthsAgo = subMonths(today, 10);
-    const oneMonthAhead = subDays(today, 1);
+    const fourMonthsAgo = startOfMonth(today);
+    const oneMonthAhead = today;
 
     for (let i = 0; i < n; i++) {
       // Escoger aleatoriamente un nivel y usuario para la calificación
@@ -469,7 +469,7 @@ export default function DashboardPage() {
       <Button disabled onClick={fillDepartments}>FILL DEPARTMENTS</Button>
       <Button disabled onClick={fillUsers}>FILL USERS</Button>
       <Button disabled onClick={deleteFilledUsers}>DELETE FILLED USERS</Button>
-      <Button disabled onClick={() => fillRatings(1500)}>FILL RATINGS</Button>
+      <Button disabled onClick={() => fillRatings(3000)}>FILL RATINGS</Button>
       <Button disabled onClick={getRatings}>GET RATINGS</Button>
       <Button disabled onClick={fixRatings}>FIX RATINGS</Button>
       {/*  <Button

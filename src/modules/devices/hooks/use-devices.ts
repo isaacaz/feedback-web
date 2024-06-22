@@ -25,7 +25,7 @@ export const useCountDevices = (
   config?: ConfigQuery<number>,
 ) =>
   useQuery({
-    queryKey: ["devices"],
+    queryKey: ["devices-count"],
     queryFn: () => deviceService.getCount(params),
     staleTime: 1000 * 60 * 60,
     ...config,
