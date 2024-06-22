@@ -16,7 +16,7 @@ export const createUser = onDocumentCreated(
     const user = event.data.data() as User;
     const uid = event.data.id;
 
-    const { email, createAccount = false } = user;
+    const { email, createAccount = false, sendEmail = false } = user;
 
     if (!email) {
       console.log("User doesn't have an email");
@@ -28,12 +28,23 @@ export const createUser = onDocumentCreated(
       return;
     }
 
-    const existUser = await admin.auth().getUserByEmail(email);
+    try {
+      const existUser = await admin.auth().getUserByEmail(email);
 
-    if (existUser) {
-      console.log("User already exists");
-      await db.collection("Users").doc(uid).delete();
-      return;
+      if (existUser) {
+        console.log("User already exists");
+        await db.collection("Users").doc(uid).delete();
+        return;
+      }
+    } catch (error: any) {
+      if (error.code === "auth/user-not-found") {
+        console.log(
+          "User not found, Continue with the process of creating the user",
+        );
+      } else {
+        console.error("Error fetching user:", error);
+        throw error;
+      }
     }
 
     const password = generatePassword();
@@ -51,6 +62,8 @@ export const createUser = onDocumentCreated(
       createAccount: admin.firestore.FieldValue.delete(),
     });
 
+    if (!sendEmail) return;
+
     const link = await admin.auth().generateSignInWithEmailLink(email, {
       url: `${CONSTANTS.BASE_URL}/sign-in-link/${email}`,
     });
@@ -63,13 +76,10 @@ export const createUser = onDocumentCreated(
       html: new TemplateEmail(generateNewUserEmail(user.name, link)).toString(),
     });
 
-    /*     await sendMail({
-      from: "Dante",
-      to: email,
-      html: new TemplateEmail(
-        generateNewUserEmailCredentials(user.name, email, password)
-      ).toString(),
-    }); */
+    // remove sendEmail field
+    await db.collection("Users").doc(uid).update({
+      sendEmail: admin.firestore.FieldValue.delete(),
+    });
   },
 );
 
