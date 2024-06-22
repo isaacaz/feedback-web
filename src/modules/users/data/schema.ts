@@ -12,7 +12,9 @@ export const userSchema = z.object({
   provider: z.enum(["google.com", "microsoft.com"]).optional(),
   idDepartment: z.string(),
   department: departmentSchema.optional().nullable(),
-  /* permissions: z.array(permissionSchema).default([]), */
+  hasAccount: z.boolean().optional(),
+  createAccount: z.boolean().optional(),
+  sendEmail: z.boolean().optional(),
 });
 
 export type User = z.infer<typeof userSchema>;

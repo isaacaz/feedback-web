@@ -10,6 +10,7 @@ import {
   updateDoc,
   where,
   deleteDoc,
+  limit,
 } from "firebase/firestore";
 import { User, UserWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
@@ -143,6 +144,16 @@ const update = async (data: Partial<User>) => {
   }
 };
 
+const remove = async (id: string) => {
+  try {
+    await deleteDoc(doc(FirebaseDB, FIREBASE_KEY, id));
+    return id;
+  } catch (e: any) {
+    console.log("🚀 ~ remove ~ e:", e);
+    throw e;
+  }
+};
+
 //! Only for testing purposes
 const setData = async (values: User) => {
   const { id, ...data } = values;
@@ -160,17 +171,6 @@ const setData = async (values: User) => {
     return id;
   } catch (e: any) {
     console.log("🚀 ~ create ~ e:", e);
-    throw e;
-  }
-};
-
-//! Only for testing purposes
-const remove = async (id: string) => {
-  try {
-    await deleteDoc(doc(FirebaseDB, FIREBASE_KEY, id));
-    return id;
-  } catch (e: any) {
-    console.log("🚀 ~ remove ~ e:", e);
     throw e;
   }
 };
