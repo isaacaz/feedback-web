@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -14,7 +14,11 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { type User, type UserWithoutId, userSchema } from "../data/schema";
-
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
 import { useNavigate } from "react-router-dom";
 import {
   Popover,
@@ -31,10 +35,10 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { useUserCreate } from "../hooks/use-user-create";
+import { useUserCreate, useUserUpdate } from "../hooks/use-user-mutations";
 import { Input } from "@/components/ui/input";
 import { useRoles } from "@/modules/roles/hooks/use-roles";
-import { useUserUpdate } from "../hooks/use-user-update";
+
 import {
   Select,
   SelectContent,
@@ -44,6 +48,9 @@ import {
 } from "@/components/ui/select";
 import { Google, Microsoft } from "@/components/custom/icons";
 import { useDepartments } from "@/modules/departments/hooks/use-departments";
+import { QuestionMarkIcon } from "@radix-ui/react-icons";
+import { Checkbox } from "@/components/ui/checkbox"
+import { useEffect } from "react";
 
 interface UserFormProps {
   initialData?: User | UserWithoutId | null;
@@ -52,14 +59,14 @@ interface UserFormProps {
 export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   const navigate = useNavigate();
 
-  const { userCreateMutation } = useUserCreate();
-  const { userUpdateMutation } = useUserUpdate();
+  const userCreateMutation = useUserCreate();
+  const userUpdateMutation = useUserUpdate();
 
   const rolesQuery = useRoles();
-  const roles = rolesQuery.data ?? [];
+  const roles = rolesQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
 
   const departmentsQuery = useDepartments();
-  const departments = departmentsQuery.data ?? [];
+  const departments = departmentsQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
 
   const title = initialData ? "Editar usuario" : "Crear usuario";
   const description = initialData
@@ -70,7 +77,11 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   const initialDataId =
     initialData && "id" in initialData ? initialData.id : null;
 
-  const defaultValues = initialData ? initialData : {};
+  const defaultValues = initialData ? initialData : {
+    provider: "microsoft.com",
+    createAccount: true,
+    sendEmail: true
+  } as Partial<User>;
 
   const form = useForm<User>({
     resolver: zodResolver(userSchema.omit(initialDataId ? {} : { id: true })),
@@ -78,9 +89,9 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   });
 
   const isEdit = Boolean(initialDataId) || Boolean(form.getValues("id"));
+  const hasAccount = initialData?.hasAccount
 
   const onSubmit = async (data: User) => {
-    console.log("🚀 ~ onSubmit ~ data:", data);
     if (initialData) {
       await userUpdateMutation.mutateAsync(data);
     } else {
@@ -90,6 +101,26 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
     navigate("/users");
   };
 
+  useEffect(() => {
+    const name = form.getValues("name")?.trim();
+    if (!name) return
+
+    const nameSplit = name.split(" ")
+
+    if (nameSplit.length === 1) {
+      form.setValue("email", `${nameSplit[0].toLowerCase()}@upds.edu.bo`)
+      return
+    }
+    if (nameSplit.length === 2) {
+      form.setValue("email", `${nameSplit[0].toLowerCase()}.${nameSplit[1].toLowerCase()}@upds.edu.bo`)
+      return
+    }
+    if (nameSplit.length >= 3) {
+      form.setValue("email", `${nameSplit[0].toLowerCase()}.${nameSplit[2].toLowerCase()}@upds.edu.bo`)
+      return
+    }
+  }, [form.watch("name")])
+
   return (
     <>
       <div className="flex items-center justify-between">
@@ -97,10 +128,18 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
       </div>
       <Separator />
 
+      {isEdit && !hasAccount && <Alert variant={"warning"}>
+        <Info className="h-4 w-4" />
+        <AlertTitle>Usuario sin cuenta!</AlertTitle>
+        <AlertDescription>
+          El usuario no tiene una cuenta de acceso, puedes modificar los datos para crear una cuenta si haci se requiere.
+        </AlertDescription>
+      </Alert>}
+
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="w-full space-y-2"
+          className="w-full space-y-4"
         >
           <FormField
             control={form.control}
@@ -129,16 +168,20 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                 <FormControl>
                   <Input
                     {...field}
-                    disabled={isEdit}
+                    disabled={isEdit && hasAccount}
                     type="emai"
                     placeholder="Correo del usuario"
                     value={field.value || ""}
                   />
                 </FormControl>
+                <FormDescription>
+                  Asegurate de que el correo sea correcto, ya que se creara una cuenta con este correo y se enviara un email de confirmacion y con las credenciales de acceso.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
+
 
           <FormField
             control={form.control}
@@ -147,9 +190,16 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
               <FormItem>
                 <FormLabel>Proveedor de Autenticacion</FormLabel>
                 <Select
-                  onValueChange={field.onChange}
+                  onValueChange={(value) => {
+                    if (value === "none") {
+                      form.setValue("provider", undefined)
+                      return
+                    }
+
+                    field.onChange(value)
+                  }}
                   defaultValue={field.value}
-                  disabled={isEdit}
+                  disabled={isEdit && hasAccount}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -157,9 +207,16 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="google.com">
+                    {/* <SelectItem value="google.com">
                       <div className="flex flex-row items-center gap-2">
                         <Google /> Google
+                      </div>
+                    </SelectItem> */}
+                    <SelectItem
+                      value={"none"}
+                    >
+                      <div className="flex flex-row items-center gap-2">
+                        <QuestionMarkIcon /> Ninguno
                       </div>
                     </SelectItem>
                     <SelectItem value="microsoft.com">
@@ -170,30 +227,13 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                   </SelectContent>
                 </Select>
                 <FormDescription>
-                  Permite a los usuarios autenticarse con Google o Microsoft
+                  Permite a los usuarios autenticarse con Microsoft
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="position"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Cargo</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    placeholder="Cargo del usuario"
-                    value={field.value || ""}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
           <FormField
             control={form.control}
             name="idRol"
@@ -249,6 +289,25 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                   </PopoverContent>
                 </Popover>
 
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+
+          <FormField
+            control={form.control}
+            name="position"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Cargo</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    placeholder="Cargo del usuario"
+                    value={field.value || ""}
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
@@ -315,6 +374,52 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                 </Popover>
 
                 <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="createAccount"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel>
+                    Crear cuenta
+                    <FormDescription className="mt-1">
+                      Marque esta opción si desea crear una cuenta para el usuario y permitirle iniciar sesión.
+                    </FormDescription>
+                  </FormLabel>
+                </div>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="sendEmail"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel>
+                    Notificar al usuario por email
+                    <FormDescription className="mt-1">
+                      Marque esta opción para enviar un email al usuario notificándole que su cuenta ha sido creada. El email también incluirá sus credenciales de acceso.
+                    </FormDescription>
+                  </FormLabel>
+                </div>
               </FormItem>
             )}
           />
