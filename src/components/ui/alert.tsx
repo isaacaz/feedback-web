@@ -12,7 +12,7 @@ const alertVariants = cva(
         destructive:
           "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
         informative:
-          "border-informative/50 text-informative dark:border-informative [&>svg]:text-informative",
+          "border-blue-500/50 text-blue-500 dark:border-blue-500 [&>svg]:text-blue-500",
         success:
           "border-success/50 text-success dark:border-success [&>svg]:text-success",
         warning:
