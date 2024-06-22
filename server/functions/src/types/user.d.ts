@@ -3,4 +3,6 @@ export type User = {
   email: string;
   rol: string;
   createAccount: boolean;
+  sendEmail: boolean;
+  hasAccount: boolean;
 };
