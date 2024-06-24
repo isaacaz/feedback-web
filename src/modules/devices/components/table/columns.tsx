@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
+import CopyId from "@/modules/shared/components/copy-id";
 
 export const columns: ColumnDef<Device>[] = [
   {
@@ -37,6 +38,13 @@ export const columns: ColumnDef<Device>[] = [
     ),
     enableSorting: false,
     enableHiding: false,
+  },
+  {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="#" />
+    ),
+    cell: ({ row }) => <CopyId row={row} />
   },
   {
     accessorKey: "name",

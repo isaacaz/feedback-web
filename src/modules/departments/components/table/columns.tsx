@@ -4,6 +4,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DataTableColumnHeader } from "./data-table-column-header";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { Department } from "../../data/schema";
+import CopyId from "@/modules/shared/components/copy-id";
 
 export const columns: ColumnDef<Department>[] = [
   {
@@ -29,6 +30,13 @@ export const columns: ColumnDef<Department>[] = [
     ),
     enableSorting: false,
     enableHiding: false,
+  },
+  {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="#" />
+    ),
+    cell: ({ row }) => <CopyId row={row} />
   },
   {
     accessorKey: "name",

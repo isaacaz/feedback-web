@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import userService from "../services/user-service";
 import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 import type { User } from "../data/schema";
+import { ConfigQuery } from "@/modules/shared/types/config-query";
 
 export const useUsers = (params?: FirebaseParamsQuery<User>) => {
   const client = useQueryClient();
@@ -26,6 +27,17 @@ export const useUser = (id: string) =>
     queryKey: ["users", id],
     queryFn: () => userService.getById(id),
     staleTime: 1000 * 60 * 60,
+  });
+
+export const useCountUsers = (
+  params?: FirebaseParamsQuery<User>,
+  config?: ConfigQuery<number>,
+) =>
+  useQuery({
+    queryKey: ["users-count", params],
+    queryFn: () => userService.getCount(params),
+    staleTime: 1000 * 60 * 60,
+    ...config,
   });
 
 export const useUsersByRole = (idRol: string) =>

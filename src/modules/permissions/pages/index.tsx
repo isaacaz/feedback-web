@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { usePermissions } from "../hooks/use-permissions";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
+import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
 
 const breadcrumbItems = [
   {
@@ -15,8 +16,8 @@ const breadcrumbItems = [
 export default function PermissionsPage() {
   const permissionsQuery = usePermissions();
 
-  if (permissionsQuery.isLoading) return <div>Loading...</div>;
-  if (permissionsQuery.isPending) return <div>isPending...</div>;
+  const isLoading = permissionsQuery.isLoading;
+
   if (permissionsQuery.isError) return <div>Error...</div>;
 
   const permissions = permissionsQuery.data ?? [];
@@ -38,7 +39,7 @@ export default function PermissionsPage() {
         </div>
         <Separator />
 
-        <DataTable data={sortedData} columns={columns} />
+        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={sortedData} columns={columns} />}
       </div>
     </ContentLayout>
 

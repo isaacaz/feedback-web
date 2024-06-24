@@ -11,6 +11,8 @@ import {
   where,
   deleteDoc,
   limit,
+  documentId,
+  getCountFromServer,
 } from "firebase/firestore";
 import { User, UserWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
@@ -60,6 +62,39 @@ const getAll = async (params?: FirebaseParamsQuery<User>) => {
     );
 
     return data;
+  } catch (e: any) {
+    console.log("🚀 ~ getAll ~ e:", e);
+    throw e;
+  }
+};
+
+const getCount = async (params?: FirebaseParamsQuery<User>) => {
+  try {
+    const dataRef = collection(FirebaseDB, FIREBASE_KEY);
+    //    const querySnapshot = query(dataRef, where("status", "!=", "Eliminado"));
+
+    const queryFilters: any[] = [];
+
+    if (params?.where) {
+      params.where.forEach((filter) => {
+        if (filter.field === "id") {
+          queryFilters.push(where(documentId(), filter.operator, filter.value));
+        } else
+          queryFilters.push(where(filter.field, filter.operator, filter.value));
+      });
+    }
+
+    if (params?.orderBy) {
+      params.orderBy.forEach((order) => {
+        queryFilters.push(orderBy(order.field, order.direction));
+      });
+    }
+
+    const finalQuery = query(dataRef, ...queryFilters);
+
+    const snapshot = await getCountFromServer(finalQuery);
+    const total = snapshot.data().count;
+    return total;
   } catch (e: any) {
     console.log("🚀 ~ getAll ~ e:", e);
     throw e;
@@ -179,6 +214,7 @@ const setData = async (values: User) => {
 
 export default {
   getAll,
+  getCount,
   getById,
   create,
   update,

@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import { useDepartments } from "../hooks/use-departments";
+import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
 
 const breadcrumbItems = [
   {
@@ -15,8 +16,8 @@ const breadcrumbItems = [
 export default function DeparmentsPage() {
   const departmentsQuery = useDepartments();
 
-  if (departmentsQuery.isLoading) return <div>Loading...</div>;
-  if (departmentsQuery.isPending) return <div>isPending...</div>;
+  const isLoading = departmentsQuery.isLoading;
+
   if (departmentsQuery.isError) return <div>Error...</div>;
 
   const departments = departmentsQuery.data ?? [];
@@ -32,7 +33,7 @@ export default function DeparmentsPage() {
         </div>
         <Separator />
 
-        <DataTable data={departments} columns={columns} />
+        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={departments} columns={columns} />}
       </div>
     </ContentLayout>
   );

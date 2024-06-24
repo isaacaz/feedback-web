@@ -32,36 +32,40 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useUsersByRole } from "@/modules/users/hooks/use-users";
+import { useCountUsers, useUsersByRole } from "@/modules/users/hooks/use-users";
 import { BASE_URL } from "@/lib/constants";
 
 const RoleUserDescription = ({ idRol }: { idRol: string }) => {
-  const userRolesQuery = useUsersByRole(idRol);
+  const userRolesQuery = useCountUsers({
+    where: [
+      {
+        field: "idRol",
+        operator: "==",
+        value: idRol
+      }
+    ],
+  })
 
-  const userRoles = userRolesQuery.data ?? [];
-  const slicedRoles = userRoles.slice(0, 3);
+  const countUsers = userRolesQuery.data ?? 0;
 
   return (
     <>
-      <CardDescription>{userRolesQuery.data?.length} usuarios</CardDescription>
+      <CardDescription>{countUsers} usuarios</CardDescription>
 
       <div className="flex gap-1">
-        {slicedRoles.map((user) => (
-          <Tooltip key={user.id}>
-            <TooltipTrigger>
-              <Avatar className="w-8 h-8 border-background  border-2 ">
-                <AvatarFallback className="text-xs">
-                  <User2Icon size={20} />
-                </AvatarFallback>
-              </Avatar>
-            </TooltipTrigger>
-            <TooltipContent className="text-xs">{user.name}</TooltipContent>
-          </Tooltip>
-        ))}
+        {
+          Array.from({ length: 3 }, (_, i) => i).map((i) => (
+            <Avatar key={i} className="w-8 h-8 border-background  border-2 -ml-3 ">
+              <AvatarFallback className="text-xs">
+                <User2Icon size={20} />
+              </AvatarFallback>
+            </Avatar>
+          ))
+        }
 
-        {userRoles.length > 3 && (
-          <Avatar className="w-8 h-8 -ml-4 border-background border-2">
-            <AvatarFallback className="text-xs">+3</AvatarFallback>
+        {countUsers > 3 && (
+          <Avatar className="w-8 h-8 -ml-3 border-background border-2">
+            <AvatarFallback className="text-xs">+{countUsers - 3}</AvatarFallback>
           </Avatar>
         )}
       </div>

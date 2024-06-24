@@ -5,6 +5,7 @@ import { Heading } from "@/components/ui/heading";
 import { useUsers } from "../hooks/use-users";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import BreadCrumb from "@/components/custom/breadcrumb";
+import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
 
 const breadcrumbItems = [
   {
@@ -22,8 +23,8 @@ export default function UsersPage() {
     ]
   });
 
-  if (usersQuery.isLoading) return <div>Loading...</div>;
-  if (usersQuery.isPending) return <div>isPending...</div>;
+  const isLoading = usersQuery.isLoading;
+
   if (usersQuery.isError) return <div>Error...</div>;
 
   const users = usersQuery.data ?? [];
@@ -39,7 +40,7 @@ export default function UsersPage() {
         </div>
         <Separator />
 
-        <DataTable data={users} columns={columns} />
+        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={users} columns={columns} />}
       </div>
     </ContentLayout>
   );

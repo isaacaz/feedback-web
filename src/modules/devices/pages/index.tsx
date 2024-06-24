@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import { useDevices } from "../hooks/use-devices";
+import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
 
 const breadcrumbItems = [
   {
@@ -15,8 +16,8 @@ const breadcrumbItems = [
 export default function DeparmentsPage() {
   const devicesQuery = useDevices();
 
-  if (devicesQuery.isLoading) return <div>Loading...</div>;
-  if (devicesQuery.isPending) return <div>isPending...</div>;
+  const isLoading = devicesQuery.isLoading;
+
   if (devicesQuery.isError) return <div>Error...</div>;
 
   const devices = devicesQuery.data ?? [];
@@ -32,7 +33,7 @@ export default function DeparmentsPage() {
         </div>
         <Separator />
 
-        <DataTable data={devices} columns={columns} />
+        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={devices} columns={columns} />}
       </div>
     </ContentLayout>
   );
