@@ -11,6 +11,8 @@ import {
   Smile,
   Star,
   FileSpreadsheet,
+  Phone,
+  TabletSmartphone,
 } from "lucide-react";
 
 type Submenu = {
@@ -105,7 +107,7 @@ export function getMenuList(pathname: string): Group[] {
           href: "/devices",
           label: "Dispositivos",
           active: pathname.includes("/devices"),
-          icon: Building2,
+          icon: TabletSmartphone,
           submenus: [],
         },
         {
