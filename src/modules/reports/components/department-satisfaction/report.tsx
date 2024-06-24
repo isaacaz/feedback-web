@@ -3,6 +3,7 @@ import { buildColumns } from "./columns";
 import type { Rating } from '@/modules/ratings/data/schema';
 import { groupRatingsByField, groupRatingsByFieldOld } from '@/modules/ratings/lib/group-ratings-by-deparment';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
+import DatatableSkeleton from '@/modules/shared/components/datatable-skeleton';
 
 type ReportDepartmentPerformanceProps = {
   ratings: Rating[]
@@ -16,12 +17,11 @@ const ReportDepartmentPerformance: React.FC<ReportDepartmentPerformanceProps> = 
   const data = groupRatingsByField(ratings, (x) => x.departmentName, {
     fillEmptyValues: true
   })
+  console.log("🚀 ~ data ~ data:", data)
 
   const columns = buildColumns(categories)
 
-  console.log("🚀 ~ data:", data)
-
-  if (levelsQuery.isLoading) return <div>Loading...</div>
+  if (levelsQuery.isLoading) return <DatatableSkeleton columns={columns} rows={8} />
   if (levelsQuery.isError) return <div>Error...</div>
 
   return (

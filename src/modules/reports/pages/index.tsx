@@ -98,7 +98,7 @@ const ReportsPage = () => {
 
   const ReportComponent = () => {
     if (ratingsQuery.isPending) return null
-    if (ratingsQuery.isLoading) return <ContentLayout navbar={false} title="Reportes" filled fullWidth>Loading...</ContentLayout>
+    if (ratingsQuery.isLoading) return null
     if (ratingsQuery.isError) return <ContentLayout navbar={false} title="Reportes" filled fullWidth>Error...</ContentLayout>
 
     if (isEmptyData) return <ContentLayout navbar={false} title="Reportes" filled ><EmptyData /></ContentLayout>
