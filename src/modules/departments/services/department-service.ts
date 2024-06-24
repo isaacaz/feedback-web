@@ -15,6 +15,7 @@ import type { Department, DepartmentWithoutId } from "../data/schema";
 import { FirebaseDB } from "@/firebase";
 import { sanitizeData } from "@/lib/sanitize-data";
 import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
+import userService from "@/modules/users/services/user-service";
 
 const FIREBASE_KEY = "Departments";
 
@@ -42,14 +43,21 @@ const getAll = async (params?: FirebaseParamsQuery<Department>) => {
 
     const snapshot = await getDocs(finalQuery);
 
-    const data = snapshot.docs.map((doc) => {
-      const data = doc.data() as Department;
+    const data = Promise.all(
+      snapshot.docs.map(async (doc) => {
+        const data = doc.data() as Department;
 
-      return {
-        ...data,
-        id: doc.id,
-      } as Department;
-    });
+        const userHead = data.idUserHead
+          ? await userService.getById(data.idUserHead || "")
+          : undefined;
+
+        return {
+          ...data,
+          id: doc.id,
+          userHead,
+        } as Department;
+      }),
+    );
 
     return data;
   } catch (e: any) {
@@ -109,7 +117,7 @@ const update = async (data: Partial<Department>) => {
   if (!data.id) return;
 
   try {
-    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, data.id), data);
+    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, data.id), sanitizeData(data));
     return data.id;
   } catch (e: any) {
     console.log("🚀 ~ create ~ e:", e);
@@ -120,7 +128,7 @@ const update = async (data: Partial<Department>) => {
 const setData = async (values: Department) => {
   const { id, ...data } = values;
   try {
-    await setDoc(doc(FirebaseDB, FIREBASE_KEY, id), data);
+    await setDoc(doc(FirebaseDB, FIREBASE_KEY, id), sanitizeData(data));
     return values.id;
   } catch (e: any) {
     console.log("🚀 ~ create ~ e:", e);

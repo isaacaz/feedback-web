@@ -1,6 +1,7 @@
 import {
   type UndefinedInitialDataOptions,
   useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 import departmentService from "../services/department-service";
 import type { Department } from "../data/schema";
@@ -14,13 +15,24 @@ type Config = Omit<
 export const useDepartments = (
   params?: FirebaseParamsQuery<Department>,
   config?: Config,
-) =>
-  useQuery({
+) => {
+  const queryClient = useQueryClient();
+
+  return useQuery({
     queryKey: ["departments", params],
-    queryFn: () => departmentService.getAll(params),
+    queryFn: async () => {
+      const data = await departmentService.getAll(params);
+
+      data.forEach((departement) => {
+        queryClient.setQueryData(["departments", departement.id], departement);
+      });
+
+      return data;
+    },
     staleTime: 1000 * 60 * 60,
     ...config,
   });
+};
 
 export const useDepartment = (id: string) =>
   useQuery({

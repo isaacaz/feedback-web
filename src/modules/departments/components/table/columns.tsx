@@ -56,15 +56,15 @@ export const columns: ColumnDef<Department>[] = [
   },
   {
     accessorKey: "head",
-    /*   accessorFn: (row) =>
-      row?.ofertaMateria?.materia ? row.ofertaMateria.materia.nombre : 'S/N', */
+    accessorFn: (row) =>
+      row?.userHead ? row.userHead.name : 'Sin Jefe',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Jefe Area" />
     ),
     cell: ({ row }) => (
       <div className="flex space-x-2">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("head") || "N/A"}
+          {row.getValue("head") || "Sin Jefe"}
         </span>
       </div>
     ),

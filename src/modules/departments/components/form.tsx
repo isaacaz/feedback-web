@@ -49,6 +49,7 @@ import {
   useDepartmentUpdate,
 } from "../hooks/use-department-mutations";
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
+import { useUsers } from "@/modules/users/hooks/use-users";
 
 interface DepartmentFormProps {
   initialData?: Department | DepartmentWithoutId | null;
@@ -61,6 +62,17 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
 
   const { departmentCreateMutation } = useDepartmentCreate();
   const { departmentUpdateMutation } = useDepartmentUpdate();
+
+  const usersQuery = useUsers({
+    where: [
+      {
+        field: "idRol",
+        operator: "!=",
+        value: "t6Ic5KQyjQD8l7jnZ6Wy"
+      }
+    ]
+  });
+  const users = usersQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
 
   const title = initialData ? "Editar departamento" : "Crear departamento";
   const description = initialData
@@ -120,7 +132,68 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
             )}
           />
 
+
           <FormField
+            control={form.control}
+            name="idUserHead"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Jefe Departamento</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        className={cn(
+                          " justify-between",
+                          !field.value && "text-muted-foreground",
+                        )}
+                      >
+                        {field.value
+                          ? users?.find((user) => user.id === field.value)?.name
+                          : "Selecciona un jefe de departamento"}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder="Buscar..." />
+                      <CommandEmpty>No hay resultados</CommandEmpty>
+                      <CommandList>
+                        <CommandGroup>
+                          {users.map((user) => (
+                            <CommandItem
+                              value={user.name}
+                              key={user.id}
+                              onSelect={() => {
+                                form.setValue("idUserHead", user.id || "");
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  user.id === field.value
+                                    ? "opacity-100"
+                                    : "opacity-0",
+                                )}
+                              />
+                              {user.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/*  <FormField
             control={form.control}
             name="head"
             render={({ field }) => (
@@ -136,7 +209,7 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
                 <FormMessage />
               </FormItem>
             )}
-          />
+          /> */}
 
           <FormField
             control={form.control}
@@ -178,8 +251,8 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
           <Button
             //disabled={mutation.isPending}
             className="ml-auto"
-            //  type="button"
-            //onClick={() => form.handleSubmit(onSubmit)()}
+          //  type="button"
+          //onClick={() => form.handleSubmit(onSubmit)()}
           >
             {action}
           </Button>
