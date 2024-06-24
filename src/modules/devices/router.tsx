@@ -13,7 +13,7 @@ const EditDevicePage = lazy(
 
 const router: RouteObject = {
   path: "devices",
-  errorElement: <GeneralError />,
+  errorElement: import.meta.env.PROD && <GeneralError />,
   children: [
     {
       path: "",

@@ -14,7 +14,7 @@ export const deviceSchema = z.object({
   department: departmentSchema.optional(),
   user: userSchema.optional(),
 
-  isOnline: z.boolean(),
+  isOnline: z.boolean().default(false),
 });
 
 export type Device = z.infer<typeof deviceSchema>;
