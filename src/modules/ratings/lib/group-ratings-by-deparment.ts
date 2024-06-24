@@ -136,6 +136,10 @@ export const groupRatingsByField = (
   if (Object.keys(levelWeights).length === 0)
     throw new Error("No levels found");
 
+  // TODO: FILTER ACTIVE LEVEL NAMES
+  //const data = dataxd.filter((rating) => rating.levelName in levelWeights);
+  // const data = dataxd.filter((rating) => rating.levelName !== "Neutral");
+
   const { includeName = true, includeSatisfaction = true } = config;
 
   const { extraFields = [], fillEmptyValues = false } = config;
