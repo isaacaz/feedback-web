@@ -36,6 +36,11 @@ export function DataTablePagination<TData>({
           <Select
             value={`${table.getState().pagination.pageSize}`}
             onValueChange={(value) => {
+              if (value === "All") {
+                table.setPageSize(table.getRowCount());
+                return;
+              }
+
               table.setPageSize(Number(value));
             }}
           >
@@ -48,6 +53,9 @@ export function DataTablePagination<TData>({
                   {pageSize}
                 </SelectItem>
               ))}
+              <SelectItem value={'All'}>
+                Todos
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

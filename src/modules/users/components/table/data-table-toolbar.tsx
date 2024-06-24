@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DataTableViewOptions } from "./data-table-view-options";
 import { DataTableToolbarOptions } from "./data-table-toolbar-options";
+import { DataTableFacetedFilter } from "./data-table-faceted-filter";
+import { useMemo } from "react";
+import { User } from "../../data/schema";
+import { DataTableToolbarActions } from "./data-table-toolbar-actions";
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -14,6 +18,36 @@ export function DataTableToolbar<TData>({
   table,
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0;
+
+  const data = table.options.data as User[]
+
+  const positionsFilter = useMemo(() => {
+    const positionsSet = new Set<string>()
+    data.forEach((user) => {
+      if (user.position) positionsSet.add(user.position)
+    })
+
+    const positions = Array.from(positionsSet)
+
+    return positions.map((position) => ({
+      label: position,
+      value: position
+    }))
+  }, [data])
+
+  const rolesFilter = useMemo(() => {
+    const rolesSet = new Set<string>()
+    data.forEach((user) => {
+      if (user.rol?.name) rolesSet.add(user.rol.name)
+    })
+
+    const roles = Array.from(rolesSet)
+
+    return roles.map((position) => ({
+      label: position,
+      value: position
+    }))
+  }, [data])
 
   return (
     <div className="flex  flex-col  gap-4">
@@ -28,20 +62,21 @@ export function DataTableToolbar<TData>({
       </div>
 
       <div className="flex justify-between items-center">
-        {/* {table.getColumn("entity") && (
+        {table.getColumn("position") && (
           <DataTableFacetedFilter
-            column={table.getColumn("entity")}
-            title="Modulo"
-            options={entities}
+            column={table.getColumn("position")}
+            title="Cargo"
+            options={positionsFilter}
           />
-        )} */}
-        {/*   {table.getColumn("priority") && (
+        )}
+
+        {table.getColumn("rol") && (
           <DataTableFacetedFilter
-            column={table.getColumn("priority")}
-            title="Priority"
-            options={priorities}
+            column={table.getColumn("rol")}
+            title="Rol"
+            options={rolesFilter}
           />
-        )} */}
+        )}
 
         {isFiltered && (
           <Button
@@ -55,6 +90,7 @@ export function DataTableToolbar<TData>({
         )}
 
         <div className="ml-auto flex items-center gap-2">
+          <DataTableToolbarActions table={table} />
           <DataTableViewOptions table={table} />
           <DataTableToolbarOptions table={table} />
         </div>

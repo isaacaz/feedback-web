@@ -132,12 +132,14 @@ const create = async (data: UserWithoutId) => {
   }
 };
 
-const update = async (data: Partial<User>) => {
-  if (!data.id) return;
+const update = async (values: Partial<User>) => {
+  if (!values.id) return;
+
+  const { rol = undefined, id, ...data } = values;
 
   try {
-    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, data.id), sanitizeData(data));
-    return data.id;
+    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, id), sanitizeData(data));
+    return values.id;
   } catch (e: any) {
     console.log("🚀 ~ create ~ e:", e);
     throw e;

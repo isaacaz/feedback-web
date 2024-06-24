@@ -102,6 +102,8 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   };
 
   useEffect(() => {
+    if (hasAccount) return
+    if (isEdit && !form.formState.dirtyFields.name) return
     const name = form.getValues("name")?.trim();
     if (!name) return
 
@@ -387,9 +389,13 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                   <Checkbox
                     checked={field.value}
                     onCheckedChange={field.onChange}
+                    disabled={hasAccount}
                   />
                 </FormControl>
-                <div className="space-y-1 leading-none">
+                <div className={cn([
+                  "space-y-1 leading-none",
+                  hasAccount && "opacity-60"
+                ])}>
                   <FormLabel>
                     Crear cuenta
                     <FormDescription className="mt-1">

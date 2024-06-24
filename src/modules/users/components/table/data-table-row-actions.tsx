@@ -18,9 +18,10 @@ import {
 import { userSchema } from "../../data/schema";
 import { Can } from "@/modules/ability/can";
 import { Link } from "react-router-dom";
-import { Pencil, Trash, UserPlus, UserRound } from "lucide-react";
+import { Mail, Pencil, Trash, UserPlus, UserRound } from "lucide-react";
 import { useUserDelete, useUserUpdate } from "../../hooks/use-user-mutations";
 import { confirm } from "@/modules/shared/components/confirm";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -38,11 +39,28 @@ export function DataTableRowActions<TData>({
 
   const handleCreateAccount = async () => {
     if (hasAccount) return
+    if (!(await confirm({
+      description: '¿Estás seguro de realizar esta acción?',
+    }))) return
 
     await userUpdateMutation.mutateAsync({
       id,
       email,
+      hasAccount: true,
       createAccount: true,
+      sendEmail: true
+    })
+  }
+
+  const handleResendMail = async () => {
+    if (!hasAccount) return
+    if (!(await confirm({
+      description: '¿Estás seguro de realizar esta acción?',
+    }))) return
+
+    await userUpdateMutation.mutateAsync({
+      id,
+      email,
       sendEmail: true
     })
   }
@@ -75,9 +93,30 @@ export function DataTableRowActions<TData>({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent>
-              <DropdownMenuItem disabled={hasAccount} onClick={handleCreateAccount}>
-                <UserPlus className="mr-2 h-4 w-4" />
-                <span>Crear cuenta</span>
+              <DropdownMenuItem disabled={hasAccount} onClick={handleCreateAccount} >
+                <Tooltip delayDuration={1000} >
+                  <TooltipTrigger >
+                    <UserPlus className="mr-2 h-4 w-4 inline" />
+                    <span>Crear cuenta</span>
+                  </TooltipTrigger>
+                  <TooltipContent >
+                    Crearas una cuenta para el usuario y se le enviara un correo con las credenciales de acceso
+                  </TooltipContent>
+
+                </Tooltip>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem disabled={!hasAccount} onClick={handleResendMail} >
+                <Tooltip delayDuration={1000} >
+                  <TooltipTrigger >
+                    <Mail className="mr-2 h-4 w-4 inline" />
+                    <span>Reenviar e-mail</span>
+                  </TooltipTrigger>
+                  <TooltipContent >
+                    Reenviaras un correo con las credenciales de acceso al usuario
+                  </TooltipContent>
+
+                </Tooltip>
               </DropdownMenuItem>
 
               {/*    <DropdownMenuItem>

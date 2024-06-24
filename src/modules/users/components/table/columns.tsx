@@ -4,6 +4,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DataTableColumnHeader } from "./data-table-column-header";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { User } from "../../data/schema";
+import CopyId from "@/modules/shared/components/copy-id";
+
 
 export const columns: ColumnDef<User>[] = [
   {
@@ -29,6 +31,13 @@ export const columns: ColumnDef<User>[] = [
     ),
     enableSorting: false,
     enableHiding: false,
+  },
+  {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="#" />
+    ),
+    cell: ({ row }) => <CopyId row={row} />
   },
   {
     accessorKey: "name",
@@ -74,6 +83,9 @@ export const columns: ColumnDef<User>[] = [
         </span>
       </div>
     ),
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    },
   },
   {
     accessorKey: "rol",
@@ -88,6 +100,9 @@ export const columns: ColumnDef<User>[] = [
         </span>
       </div>
     ),
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    },
   },
   {
     id: "actions",
