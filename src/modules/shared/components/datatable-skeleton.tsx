@@ -22,9 +22,9 @@ const DatatableSkeleton: React.FC<DatatableSkeletonProps<any, any>> = ({ rows = 
       <Table>
         <TableHeader>
           <TableRow >
-            {columns.map((column) => {
+            {columns.map((column, i) => {
               return (
-                <TableHead key={column.id}>
+                <TableHead key={`${column.id}${i}`}>
                   <Skeleton className="w-full h-5" />
                 </TableHead>
               )
@@ -32,11 +32,11 @@ const DatatableSkeleton: React.FC<DatatableSkeletonProps<any, any>> = ({ rows = 
           </TableRow>
         </TableHeader>
         <TableBody>
-          {Array.from({ length: rows }, (_, i) => i).map((i) => (
-            <TableRow key={i}>
-              {columns.map((column) => {
+          {Array.from({ length: rows }).map((r, i) => (
+            <TableRow key={`row-${i}`}>
+              {columns.map((column, j) => {
                 return (
-                  <TableCell key={column.id}>
+                  <TableCell key={`${column.id}-${i}-${j + 1}`}>
                     <Skeleton className="w-full h-5" />
                   </TableCell>
                 )
