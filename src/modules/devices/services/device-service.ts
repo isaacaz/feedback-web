@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   documentId,
   getCountFromServer,
@@ -93,7 +94,7 @@ const getById = async (id: string) => {
 
   if (!snapshot.exists()) throw new Error("User not found");
 
-  const data = snapshot.data() as Device;
+  const data = transformFirebaseData(snapshot.data() as Device);
 
   return {
     ...data,
@@ -153,10 +154,10 @@ const update = async (data: Partial<Device>) => {
 const remove = async (id: string) => {
   try {
     const docRef = doc(FirebaseDB, FIREBASE_KEY, id);
-    //await deleteDoc(docRef);
-    await updateDoc(docRef, {
+    await deleteDoc(docRef);
+    /*   await updateDoc(docRef, {
       status: "Eliminado",
-    });
+    }); */
   } catch (error: any) {
     console.error("Error al eliminar:", error);
     throw new Error("No se pudo eliminar");

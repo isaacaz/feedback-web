@@ -4,6 +4,7 @@ import type { RouteObject } from "react-router-dom";
 import NewDevicePage from "./pages/new";
 import EditDevicePage from "./pages/edit"; */
 import GeneralError from "../shared/errors/pages/general-error";
+import EditDevicePage from "./pages/edit";
 
 const DevicesPage = lazy(() => import("@/modules/devices/pages"));
 /* const NewDevicePage = lazy(() => import("@/modules/devices/pages/new"));
@@ -19,14 +20,10 @@ const router: RouteObject = {
       path: "",
       element: <DevicesPage />,
     },
-    /*  {
-      path: "new",
-      element: <NewDevicePage />,
-    },
     {
       path: "edit/:id",
       element: <EditDevicePage />,
-    }, */
+    },
   ],
 };
 

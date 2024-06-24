@@ -1,4 +1,6 @@
-/* import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,9 +16,9 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import {
-  type Department,
-  type DepartmentWithoutId,
-  departmentSchema,
+  type Device,
+  type DeviceWithoutId,
+  deviceSchema,
 } from "../data/schema";
 
 import { useNavigate } from "react-router-dom";
@@ -44,50 +46,45 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Google, Microsoft } from "@/components/custom/icons";
-import {
-  useDepartmentCreate,
-  useDepartmentUpdate,
-} from "../hooks/use-department-mutations";
+import { useDeviceUpdate, } from '../hooks/use-device-mutations';
 import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
 
-interface DepartmentFormProps {
-  initialData?: Department | DepartmentWithoutId | null;
+interface DeviceFormProps {
+  initialData?: Device | DeviceWithoutId | null;
 }
 
-export const DepartmentForm: React.FC<DepartmentFormProps> = ({
+export const DeviceForm: React.FC<DeviceFormProps> = ({
   initialData,
 }) => {
   const navigate = useNavigate();
+  const deviceUpdateMutation = useDeviceUpdate();
 
-  const { departmentCreateMutation } = useDepartmentCreate();
-  const { departmentUpdateMutation } = useDepartmentUpdate();
-
-  const title = initialData ? "Editar departamento" : "Crear departamento";
+  const title = initialData ? "Editar dispositivo" : "Crear dispositivo";
   const description = initialData
-    ? "Editar una departamento."
-    : "Agregar nueva departamento";
+    ? "Editar un dispositivo."
+    : "Agregar nuevo dispositivo";
   const action = initialData ? "Guardar Cambios" : "Crear";
 
   const defaultValues = initialData ? initialData : {};
 
-  const form = useForm<Department>({
+  const form = useForm<Device>({
     resolver: zodResolver(
-      departmentSchema.omit(
+      deviceSchema.omit(
         initialData && "id" in initialData ? {} : { id: true },
       ),
     ),
     defaultValues,
   });
 
-  const onSubmit = async (data: Department) => {
+  const onSubmit = async (data: Device) => {
     console.log("🚀 ~ onSubmit ~ data:", data);
     if (initialData) {
-      await departmentUpdateMutation.mutateAsync(data);
+      await deviceUpdateMutation.mutateAsync(data);
     } else {
-      const id = await departmentCreateMutation.mutateAsync(data);
+      // const id = await deviceCreateMutation.mutateAsync(data);
     }
 
-    navigate("/departments");
+    navigate("/devices");
   };
 
   return (
@@ -100,18 +97,36 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="w-full space-y-8"
+          className="w-full space-y-4"
         >
+          {/* <FormField
+            control={form.control}
+            name="idUser"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ID del Usuario</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    placeholder="ID del usuario"
+                    value={field.value || ""}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          /> */}
+
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Nombre</FormLabel>
+                <FormLabel>Nombre del Punto</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="Nombre del departamento"
+                    placeholder="Nombre del punto del dispositivo"
                     value={field.value || ""}
                   />
                 </FormControl>
@@ -120,16 +135,35 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
             )}
           />
 
-          <FormField
+          {/* <FormField
             control={form.control}
-            name="head"
+            name="deviceId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Jefe Area</FormLabel>
+                <FormLabel>ID Único del Dispositivo</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="Nombre del jefe del area"
+                    placeholder="ID único del dispositivo"
+                    value={field.value || ""}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          /> */}
+
+          <FormField
+            control={form.control}
+            name="deviceName"
+
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Dispositivo</FormLabel>
+                <FormControl>
+                  <Input
+                    disabled
+                    placeholder="Nombre del dispositivo"
                     value={field.value || ""}
                   />
                 </FormControl>
@@ -138,48 +172,75 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
             )}
           />
 
-          <FormField
+          {/*    <FormField
             control={form.control}
-            name="location"
+            name="date"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Ubicacion</FormLabel>
+                <FormLabel>Fecha de Solicitud</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
-                    placeholder="Ubicacion del departamento"
-                    value={field.value || ""}
+                    type="date"
+                    placeholder="Fecha de solicitud"
+                    value={field.value ? field.value.toISOString().substring(0, 10) : ""}
                   />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          /> */}
+
+          <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Estado</FormLabel>
+                <FormControl>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seleccione el estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Pendiente">Pendiente</SelectItem>
+                      <SelectItem value="Activo">Activo</SelectItem>
+                      <SelectItem value="Inactivo">Inactivo</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          <FormField
+          {/*   <FormField
             control={form.control}
-            name="description"
+            name="isOnline"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Descripcion</FormLabel>
+                <FormLabel>¿Está en línea?</FormLabel>
                 <FormControl>
-                  <AutosizeTextarea
+                  <Input
                     {...field}
-                    placeholder="Descripcion del departamento"
-                    value={field.value || ""}
-                    maxHeight={150}
+                    type="checkbox"
+                    checked={field.value}
+                    onChange={field.onChange}
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
-          />
+          /> */}
 
           <Button
             //disabled={mutation.isPending}
             className="ml-auto"
-            //  type="button"
-            //onClick={() => form.handleSubmit(onSubmit)()}
+          //  type="button"
+          //onClick={() => form.handleSubmit(onSubmit)()}
           >
             {action}
           </Button>
@@ -188,4 +249,3 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
     </>
   );
 };
- */

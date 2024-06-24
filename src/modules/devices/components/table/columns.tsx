@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
 import CopyId from "@/modules/shared/components/copy-id";
+import { Badge } from "@/components/ui/badge";
 
 export const columns: ColumnDef<Device>[] = [
   {
@@ -115,7 +116,7 @@ export const columns: ColumnDef<Device>[] = [
     /*   accessorFn: (row) =>
       row?.ofertaMateria?.materia ? row.ofertaMateria.materia.nombre : 'S/N', */
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Descripcion" />
+      <DataTableColumnHeader column={column} title="Estado" />
     ),
     cell: ({ row }) => <StatusRow row={row} />,
     /* cell: ({ row }) => (
@@ -126,20 +127,17 @@ export const columns: ColumnDef<Device>[] = [
       </div>
     ), */
   },
-  /*   {
-    accessorKey: "rol",
-    accessorFn: (row) => (row.rol ? row.rol.name : "S/N"),
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Rol" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("rol")}
-        </span>
-      </div>
-    ),
-  }, */
+  {
+    accessorKey: "isOnline",
+    header: () => null,
+    cell: ({ row }) => (<div className="grid place-items-center">
+      {row.getValue("isOnline") ?
+        <Badge variant={"success"}>En Línea</Badge>
+        :
+        <Badge variant={"danger"}>Fuera de Línea</Badge>
+      }
+    </div>),
+  },
   {
     id: "actions",
     cell: ({ row }) => <DataTableRowActions row={row} />,

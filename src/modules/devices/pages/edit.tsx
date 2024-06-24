@@ -1,38 +1,37 @@
-/* import BreadCrumb from "@/components/custom/breadcrumb";
-import { DepartmentForm } from "../components/form";
+import BreadCrumb from "@/components/custom/breadcrumb";
+import { DeviceForm } from "../components/form";
 import { useParams } from "react-router-dom";
-import { useDepartment } from "../hooks/use-departments";
+import { useDevice } from "../hooks/use-devices";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 
 const breadcrumbItems = [
   {
-    title: "Departamentos",
-    link: "/departments",
+    title: "Dispositivos",
+    link: "/devices",
   },
   {
     title: "Nuevo",
-    link: "/departments/new",
+    link: "/devices/new",
   },
 ];
 
-export default function EditDepartmentPage() {
+export default function EditDevicePage() {
   const { id = "" } = useParams<{ id: string }>();
 
-  const departmentQuery = useDepartment(id);
+  const deviceQuery = useDevice(id);
 
-  if (departmentQuery.isLoading) return <div>Loading...</div>;
-  if (departmentQuery.isPending) return <div>Loading...</div>;
-  if (departmentQuery.isError)
-    return <div>Error: {departmentQuery.error.message}</div>;
+  if (deviceQuery.isLoading) return <div>Loading...</div>;
+  if (deviceQuery.isPending) return <div>Loading...</div>;
+  if (deviceQuery.isError)
+    return <div>Error: {deviceQuery.error.message}</div>;
 
-  const department = departmentQuery.data;
+  const device = deviceQuery.data;
 
   return (
-    <ContentLayout title={department.name} breadcrumbItems={breadcrumbItems}>
-      <div className="flex-1 space-y-4  ">
-        <DepartmentForm initialData={department} />
+    <ContentLayout title={device.name} breadcrumbItems={breadcrumbItems}>
+      <div className="flex-1 space-y-4">
+        <DeviceForm initialData={device} />
       </div>
     </ContentLayout>
   );
 }
- */
