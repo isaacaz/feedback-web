@@ -38,7 +38,7 @@ export default function SignInPage() {
           </div>
 
           <div className="md:p-8 grid place-content-center">
-            <div className="mx-auto flex w-full flex-col justify-center space-y-2 sm:w-[350px]">
+            <div className="mx-auto flex w-full flex-col justify-center space-y-2 ">
               {/*     <img
                 src={`${BASE_URL}/img/logo-dark.png`}
                 className="lg:hidden relative m-auto size-20 mb-5"

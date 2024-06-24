@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import { useEffect, type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -41,6 +41,12 @@ export function FormSignInLink({
   };
 
   const isLoading = signInLinkMutation.isPending;
+
+  useEffect(() => {
+    if (email && email.length > 4) {
+      form.handleSubmit(onSubmit)();
+    }
+  }, [])
 
   if (signInLinkMutation.isSuccess) {
     return (

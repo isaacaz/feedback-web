@@ -21,7 +21,7 @@ import authService from "../services/auth-service";
 import { Microsoft, Google } from "@/components/custom/icons";
 import { TriangleAlert } from "lucide-react";
 
-interface FormLoginAuth extends HTMLAttributes<HTMLDivElement> {}
+interface FormLoginAuth extends HTMLAttributes<HTMLDivElement> { }
 
 export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
   const { signInMutation, signInMicrosoftMutation, signInGoogleMutation } =
@@ -71,15 +71,6 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
         >
           <Microsoft className="mr-2" /> Continuar con Microsoft
         </Button>
-        <Button
-          className="w-full "
-          variant={"outline"}
-          tabIndex={1}
-          disabled={isLoading}
-          onClick={() => signInGoogleMutation.mutate()}
-        >
-          <Google className="mr-2" /> Continuar con Google
-        </Button>
       </div>
 
       <div className="relative my-2">
@@ -104,7 +95,7 @@ export function FormLoginAuth({ className, ...props }: FormLoginAuth) {
                   <FormLabel>Correo</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="example@example.com"
+                      placeholder="example@upds.edu.bo"
                       className="w-full"
                       tabIndex={3}
                       {...field}

@@ -7,8 +7,8 @@ export default function SignInLinkPage() {
   const { email } = useParams<{ email: string }>();
   return (
     <>
-      <div className="container grid h-svh flex-col items-center justify-center bg-background lg:max-w-none lg:px-0">
-        <div className="mx-auto flex w-full flex-col justify-center space-y-2 sm:w-[580px] lg:p-8">
+      <div className=" grid h-svh bg-primary lg:max-w-none lg:px-0">
+        <div className="mx-auto flex w-full flex-col justify-center space-y-2 max-w-2xl lg:p-8">
           <div className="mb-4 flex items-center justify-center gap-4">
             <img
               src={`${BASE_URL}/img/logo-dark.png`}
@@ -18,11 +18,11 @@ export default function SignInLinkPage() {
 
             <img
               src={`${BASE_URL}/img/logo-light.png`}
-              className="relative size-7 dark:hidden"
+              className="relative size-8 dark:hidden"
               alt="Logo Upds"
             />
 
-            <h1 className="text-xl font-medium">SECAC</h1>
+            <h1 className="text-3xl font-medium text-primary-foreground">SECAC</h1>
           </div>
 
           <Card className="p-6">
