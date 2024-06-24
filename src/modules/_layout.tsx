@@ -5,6 +5,7 @@ import { usePageStore } from "@/store/use-page-store";
 import { useDepartments } from "./departments/hooks/use-departments";
 import { useAbility } from "./ability/use-ability";
 import { useAuth } from "./auth/hooks/use-auth";
+import { Loader } from "./shared/components/loader";
 
 const Layout: React.FC<React.PropsWithChildren> = ({ children }) => {
   const { setLevels, setDepartments, setSelectedDepartment, selectedDepartment } = useAppConfigStore()
@@ -49,7 +50,7 @@ const Layout: React.FC<React.PropsWithChildren> = ({ children }) => {
 
   }, [departments])
 
-  if (levelsQuery.isLoading || departmentsQuery.isLoading) return <div>Loading...</div>
+  if (levelsQuery.isLoading || departmentsQuery.isLoading) return <Loader />
   if (levelsQuery.isError || departmentsQuery.isError) return <div>Error</div>
 
   return children
