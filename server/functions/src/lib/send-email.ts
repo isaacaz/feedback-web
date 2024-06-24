@@ -36,7 +36,7 @@ export const sendMail = async (config: EmailConfig): Promise<void> => {
 
   try {
     await transporter.sendMail(mailOptions);
-    console.log("SEND");
+    console.log(`Send to ${to} successful`);
   } catch (error) {
     console.error("Error al enviar el correo electrónico:", error);
   }

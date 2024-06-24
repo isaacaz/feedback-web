@@ -49,20 +49,35 @@ export const createUser = onDocumentCreated(
 
     const password = generatePassword();
 
-    await admin.auth().createUser({
-      uid,
-      email,
-      emailVerified: true,
-      password,
-    });
+    try {
+      await admin.auth().createUser({
+        uid,
+        email,
+        emailVerified: true,
+        password,
+      });
+    } catch (error) {
+      await db
+        .collection("Users")
+        .doc(uid)
+        .update({
+          hasAccount: false,
+          createAccount: admin.firestore.FieldValue.delete(),
+          ...(sendEmail
+            ? { sendEmail: admin.firestore.FieldValue.delete() }
+            : {}),
+        });
 
-    // update hasAccount field and remove createAccount field
-    await db.collection("Users").doc(uid).update({
-      hasAccount: true,
-      createAccount: admin.firestore.FieldValue.delete(),
-    });
+      throw error;
+    }
 
-    if (!sendEmail) return;
+    if (!sendEmail) {
+      await db.collection("Users").doc(uid).update({
+        createAccount: admin.firestore.FieldValue.delete(),
+      });
+
+      return;
+    }
 
     const link = await admin.auth().generateSignInWithEmailLink(email, {
       url: `${CONSTANTS.BASE_URL}/sign-in-link/${email}`,
@@ -76,8 +91,8 @@ export const createUser = onDocumentCreated(
       html: new TemplateEmail(generateNewUserEmail(user.name, link)).toString(),
     });
 
-    // remove sendEmail field
     await db.collection("Users").doc(uid).update({
+      createAccount: admin.firestore.FieldValue.delete(),
       sendEmail: admin.firestore.FieldValue.delete(),
     });
   },

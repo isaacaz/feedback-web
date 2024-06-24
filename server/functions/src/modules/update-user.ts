@@ -21,25 +21,38 @@ export const updateUser = onDocumentUpdated(
     const user = event.data.after.data() as User;
     const uid = event.data.after.id;
 
-    const {
-      email,
-      hasAccount,
-      createAccount = false,
-      sendEmail = false,
-    } = user;
+    console.log("🚀 ~ user:", user);
+
+    const { email, createAccount = false, sendEmail = false } = user;
 
     if (!email) {
       console.log("User doesn't have an email");
       return;
     }
 
-    if (!createAccount) {
+    if (!createAccount && !sendEmail) {
       console.log("User doesn't want to create an account");
       return;
     }
 
-    if (hasAccount) {
-      console.log("User already has an account");
+    // Si el usuario ya tiene una cuenta pero quiere enviar el correo de nuevo se lo envia y se termina el proceso
+    if (!createAccount && sendEmail) {
+      const link = await admin.auth().generateSignInWithEmailLink(email, {
+        url: `${CONSTANTS.BASE_URL}/sign-in-link/${email}`,
+      });
+
+      await sendMail({
+        from: "Dante",
+        to: email,
+        html: new TemplateEmail(
+          generateNewUserEmail(user.name, link),
+        ).toString(),
+      });
+
+      await db.collection("Users").doc(uid).update({
+        sendEmail: admin.firestore.FieldValue.delete(),
+      });
+
       return;
     }
 
@@ -47,6 +60,7 @@ export const updateUser = onDocumentUpdated(
       const existUser = await admin.auth().getUserByEmail(email);
 
       if (existUser) {
+        console.log("🚀 ~ existUser:", existUser);
         console.log("User already exists not create account for this user");
         //await db.collection("Users").doc(uid).delete();
         return;
