@@ -6,6 +6,11 @@ import { onDocumentUpdated } from "firebase-functions/v2/firestore";
 import CONSTANTS from "../constants/CONSTANTS";
 import type { User } from "../types/user";
 
+/**
+ * Function to update a user document in Firestore when it is updated.
+ * This function will create a new user account in Firebase Auth if the user has an email and wants to create an account.
+ */
+
 export const updateUser = onDocumentUpdated(
   "/Users/{documentId}",
   async (event) => {
@@ -59,26 +64,39 @@ export const updateUser = onDocumentUpdated(
 
     const password = generatePassword();
 
-    await admin.auth().createUser({
-      uid,
-      email,
-      emailVerified: true,
-      password,
-    });
+    try {
+      await admin.auth().createUser({
+        uid,
+        email,
+        emailVerified: true,
+        password,
+      });
+    } catch (error) {
+      await db
+        .collection("Users")
+        .doc(uid)
+        .update({
+          hasAccount: false,
+          createAccount: admin.firestore.FieldValue.delete(),
+          ...(sendEmail
+            ? { sendEmail: admin.firestore.FieldValue.delete() }
+            : {}),
+        });
 
-    // update hasAccount field and remove createAccount field
-    await db.collection("Users").doc(uid).update({
-      hasAccount: true,
-      createAccount: admin.firestore.FieldValue.delete(),
-    });
+      throw error;
+    }
 
-    if (!sendEmail) return;
+    if (!sendEmail) {
+      await db.collection("Users").doc(uid).update({
+        createAccount: admin.firestore.FieldValue.delete(),
+      });
+
+      return;
+    }
 
     const link = await admin.auth().generateSignInWithEmailLink(email, {
       url: `${CONSTANTS.BASE_URL}/sign-in-link/${email}`,
     });
-
-    console.log(link);
 
     await sendMail({
       from: "Dante",
@@ -86,8 +104,8 @@ export const updateUser = onDocumentUpdated(
       html: new TemplateEmail(generateNewUserEmail(user.name, link)).toString(),
     });
 
-    // remove sendEmail field
     await db.collection("Users").doc(uid).update({
+      createAccount: admin.firestore.FieldValue.delete(),
       sendEmail: admin.firestore.FieldValue.delete(),
     });
   },
