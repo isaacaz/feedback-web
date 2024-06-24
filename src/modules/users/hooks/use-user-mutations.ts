@@ -75,3 +75,58 @@ export const useUserDelete = () => {
 
   return userDeleteMutation;
 };
+
+export const useUserUpdateMultiple = () => {
+  const client = useQueryClient();
+
+  const userUpdateMutation = useMutation({
+    mutationFn: (data: Partial<User>[]) => {
+      const promisesUpdate = data.map((user) => userService.update(user));
+
+      return toast.promise(Promise.all(promisesUpdate), {
+        loading: "Actualizando usuarios...",
+        error: (e) => getError(e).msg,
+        success: "Usuarios actualizado exitosamente",
+      });
+    },
+    onSuccess: () => {
+      client.invalidateQueries({
+        queryKey: ["users"],
+      });
+    },
+    onError: (error: any) => {
+      console.log(error);
+      return error;
+    },
+  });
+
+  return userUpdateMutation;
+};
+
+export const useUserDeleteMultiple = () => {
+  const client = useQueryClient();
+
+  const userDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) => {
+      console.log("🚀 ~ useUserDeleteMultiple ~ ids:", ids);
+      const promisesDelete = ids.map((id) => userService.remove(id));
+
+      return toast.promise(Promise.all(promisesDelete), {
+        loading: "Eliminando usuarios...",
+        error: (e) => getError(e).msg,
+        success: "Usuarios eliminado exitosamente",
+      });
+    },
+    onSuccess: () => {
+      client.invalidateQueries({
+        queryKey: ["users"],
+      });
+    },
+    onError: (error: any) => {
+      console.log(error);
+      return error;
+    },
+  });
+
+  return userDeleteMutation;
+};

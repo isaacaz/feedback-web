@@ -1,6 +1,14 @@
-import { departmentSchema } from "@/modules/departments/data/schema";
 import { roleSchema } from "@/modules/roles/data/schema";
 import { z } from "zod";
+
+const departmentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().optional(),
+  location: z.string().optional(),
+  head: z.string().optional(),
+  idUserHead: z.string().optional(),
+});
 
 export const userSchema = z.object({
   id: z.string().optional(),
