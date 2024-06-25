@@ -1,14 +1,12 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Building2Icon, CheckCircle, CheckCircle2 } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Building2Icon, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge"
 import type { Rating } from "@/modules/ratings/data/schema";
 import { Tracker } from "@/components/ui/tracker";
 import { usePageStore } from "@/store/use-page-store";
 import { differenceInMonths, differenceInYears, eachDayOfInterval, eachMonthOfInterval, eachYearOfInterval } from "date-fns";
 import { groupRatingsByField } from "@/modules/ratings/lib/group-ratings-by-deparment";
-import { forwardRef, useMemo, useState } from "react";
-import { Virtuoso } from 'react-virtuoso'
-import { cn } from "@/lib/utils";
+import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -27,6 +25,8 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, PlusCircledIcon } from "@radix-ui/react-icons";
+import { getDatesConfig } from "@/modules/ratings/lib/get-dates-config";
+import { cn } from "@/lib/utils";
 
 type Props = {
   ratings: Rating[]
@@ -66,39 +66,7 @@ export const UsersActivity: React.FC<Props> = ({ ratings }) => {
   const start = selectedRangeDates.start;
   const end = selectedRangeDates.end || selectedRangeDates.start;
 
-  const monthsDifference = differenceInMonths(end, start);
-  const yearsDifference = differenceInYears(end, start);
-
-  const datesConfig = useMemo((): DatesConfig => {
-
-    if (yearsDifference > 1) {
-      return {
-        view: "year",
-        dates: eachYearOfInterval({
-          start,
-          end
-        })
-      }
-    }
-
-    if (monthsDifference > 2) {
-      return {
-        view: "month",
-        dates: eachMonthOfInterval({
-          start,
-          end
-        })
-      }
-    }
-
-    return {
-      view: "day",
-      dates: eachDayOfInterval({
-        start,
-        end
-      })
-    }
-  }, [selectedRangeDates])
+  const datesConfig = useMemo(() => getDatesConfig(start, end, { includeIntervals: true }), [start, end])
 
   const { view } = datesConfig
 
@@ -133,9 +101,6 @@ export const UsersActivity: React.FC<Props> = ({ ratings }) => {
         return false;
       })
     }
-
-
-
 
     return filtered
 
