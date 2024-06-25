@@ -1,11 +1,8 @@
 import { useMemo, useState } from "react";
 import { PieChart, Pie, Sector, Cell, ResponsiveContainer } from "recharts";
-import { dummyRatings } from "../../data/dummy";
-import { endOfMonth, startOfMonth } from "date-fns";
-import type { RangeDate } from "../../types";
-import { Rating } from '../../data/schema';
+import type { Rating } from '../../data/schema';
 import { calculatePerformanceAvgByField } from "../../lib/calc-performance-avg-by-field";
-import { DonutChart, List, ListItem } from '@tremor/react';
+import { List, ListItem } from '@tremor/react';
 import { cn } from "@/lib/utils";
 import { COLORS_HEX } from "../../data/colors";
 import { ScrollArea } from "@/components/ui/scroll-area";
