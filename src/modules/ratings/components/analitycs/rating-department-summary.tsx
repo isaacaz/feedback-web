@@ -43,7 +43,6 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
   const data = useMemo(() => {
     return calculatePerformanceAvgByField(ratings, selectedDepartment?.id ? 'userName' : "departmentName").map((x, index) => ({ ...x, color: COLORS_HEX[index] }));
   }, [ratings]);
-  console.log("🚀 ~ data ~ data:", data)
 
   const percentajeFormatter = (number: number) => {
     return `${number.toFixed(0)}%`

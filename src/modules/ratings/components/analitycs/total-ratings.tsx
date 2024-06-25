@@ -11,6 +11,8 @@ import { useCallback } from "react";
 import BaseCard from "@/modules/shared/components/base-card";
 import { Loader2 } from "lucide-react";
 import SpinLoader from "@/modules/shared/components/spin-loader";
+import { useAppConfigStore } from "@/store/use-app-config-store";
+import { sortLevelsByScale } from "../../lib/sort-levels-by-scale";
 
 type Props = {
   ratings: Rating[]
@@ -26,15 +28,17 @@ const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
     await downloadChart(extension);
   }, [downloadChart]);
 
-  const sortedRatingsByScale = ratings.toSorted((a, b) => a.scale - b.scale);
-  const scales = sortedRatingsByScale.map((rating) => rating.scale);
+  const { levels } = useAppConfigStore()
+  const sortedLevels = sortLevelsByScale(levels)
+  const levelNames = sortedLevels.map((level) => level.name)
+
+  const sortedRatingsByScale = ratings.toSorted((a, b) => a.scale - b.scale).filter((rating) => levelNames.includes(rating.levelName));
+  const scales = sortedRatingsByScale.map((rating) => rating.levelName);
 
   const scalesCount = scales.length > 0 ? scales.reduce((acc, scale) => {
     acc[scale] = acc[scale] ? acc[scale] + 1 : 1;
     return acc;
-  }, {} as { [key: number]: number }) : {}
-
-  const scalesKeys = Object.keys(scalesCount).map((key) => Number.parseInt(key));
+  }, {} as { [key: string]: number }) : {}
 
   const colors = scaleColors[scales.length] || scaleColors[5];
 
@@ -48,7 +52,7 @@ const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
 
           <span className="text-muted-foreground text-lg">Total Calificaciones</span>
 
-          <span className="font-bold text-3xl">{ratings.length}</span>
+          <span className="font-bold text-3xl">{sortedRatingsByScale.length}</span>
 
           <span className="text-muted-foreground pt-5">Distribucion</span>
 
@@ -63,12 +67,12 @@ const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
         <CardContent>
 
           <div className="grid grid-cols-2 gap-4 ">
-            {scalesKeys.map((scale, index) =>
+            {sortedLevels.map((level, index) =>
               <div
-                key={`${scale}-${index}`}
+                key={`${level}-${index}`}
                 className={cn([
                   "w-full border  rounded-md bg-background p-2 text-tremor-default shadow-tremor-dropdown",
-                  (index === scalesKeys.length - 1 && scalesKeys.length % 2 !== 0) && "col-span-2"
+                  (index === sortedLevels.length - 1 && sortedLevels.length % 2 !== 0) && "col-span-2"
                 ])}>
                 <div className="flex flex-1 space-x-2.5">
                   <div
@@ -77,10 +81,10 @@ const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
                   <div className="w-full">
                     <div className="flex items-center justify-between space-x-8">
                       <p className="whitespace-nowrap text-right text-muted-foreground">
-                        {ratings.find((rating) => rating.scale === scale)?.levelName}
+                        {level.name}
                       </p>
                       <p className="whitespace-nowrap text-right font-medium">
-                        {Object.values(scalesCount)[index] as any}
+                        {scalesCount[level.name as any]}
                       </p>
                     </div>
                   </div>
