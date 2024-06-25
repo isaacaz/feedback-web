@@ -1,18 +1,13 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-//import { BarChart } from '@tremor/react';
-import { groupRatingsByDepartment, groupRatingsByField } from '../../lib/group-ratings-by-deparment';
-import { Rating } from '../../data/schema';
+import { groupRatingsByField } from '../../lib/group-ratings-by-deparment';
+import type { Rating } from '../../data/schema';
 import { scaleColors } from '../../data/scales';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
 import { BarChart, Bar, Rectangle, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { chartColors } from '@/lib/chartUtils';
-import { cn } from '@/lib/utils';
 import TWColors from 'tailwindcss/colors'
 import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
 import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
-import { useCallback, useRef } from 'react';
-import { useFullscreen } from '@reactuses/core';
-import { EnterFullScreenIcon, ExitFullScreenIcon } from '@radix-ui/react-icons';
+import { useCallback } from 'react';
 
 type Props = {
   ratings: Rating[]

@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 //import { BarChart } from '@tremor/react';
-import { groupRatingsByDepartment, groupRatingsByField } from '../../lib/group-ratings-by-deparment';
-import { Rating } from '../../data/schema';
+import { groupRatingsByField } from '../../lib/group-ratings-by-deparment';
+import type { Rating } from '../../data/schema';
 import { scaleColors } from '../../data/scales';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
 import { BarChart, Bar, Rectangle, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
