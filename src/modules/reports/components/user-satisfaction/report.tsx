@@ -1,7 +1,7 @@
 import { DataTable } from './data-table';
 import { buildColumns } from "./columns";
 import type { Rating } from '@/modules/ratings/data/schema';
-import { groupRatingsByField, groupRatingsByFieldOld } from '@/modules/ratings/lib/group-ratings-by-deparment';
+import { groupRatingsByField } from '@/modules/ratings/lib/group-ratings-by-deparment';
 import { useLevels } from '@/modules/levels/hooks/use-levels';
 import DatatableSkeleton from '@/modules/shared/components/datatable-skeleton';
 
