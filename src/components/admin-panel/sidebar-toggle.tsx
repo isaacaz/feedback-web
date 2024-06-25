@@ -10,7 +10,7 @@ interface SidebarToggleProps {
 
 export function SidebarToggle({ isOpen, setIsOpen }: SidebarToggleProps) {
   return (
-    <div className="invisible lg:visible absolute top-[calc(var(--header-height)/4)] -right-[16px] z-20 bg-white dark:bg-primary-foreground">
+    <div className="invisible lg:visible absolute top-[calc(var(--header-height)/4)] -right-[16px] z-20 ">
       <Button
         onClick={() => setIsOpen?.()}
         className="rounded-md w-8 h-8"

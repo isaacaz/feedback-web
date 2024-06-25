@@ -1,15 +1,15 @@
 {
-  "name": "secac",
+  "name": "feedback",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev:sandbox": "vite --base=/SANDBOX/secac --mode sandbox",
-    "dev:prerelease": "vite --base=/PRERELEASE/secac --mode preview",
-    "dev:production": "vite --base=/secac --mode production",
-    "build:production": "tsc && vite build --base=/secac --mode production",
-    "build:prerelease": "tsc && vite build --base=/PRERELEASE/secac --mode preview",
-    "build:sandbox": "tsc && vite build --base=/SANDBOX/secac --mode sandbox",
+    "dev:sandbox": "vite --base=/SANDBOX/feedback --mode sandbox",
+    "dev:prerelease": "vite --base=/PRERELEASE/feedback --mode preview",
+    "dev:production": "vite --base=/feedback --mode production",
+    "build:production": "tsc && vite build --base=/feedback --mode production",
+    "build:prerelease": "tsc && vite build --base=/PRERELEASE/feedback --mode preview",
+    "build:sandbox": "tsc && vite build --base=/SANDBOX/feedback --mode sandbox",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

@@ -26,7 +26,7 @@ export function SheetMenu() {
         >
           <Link to="/dashboard" className="flex items-center gap-2">
             <PanelsTopLeft className="w-6 h-6 mr-1" />
-            <h1 className="font-bold text-lg">SECAC</h1>
+            <h1 className="font-bold text-lg">FeedBack</h1>
           </Link>
         </Button>
         <Menu isOpen />

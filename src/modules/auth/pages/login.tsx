@@ -25,7 +25,7 @@ export default function SignInPage() {
           >
             <div className="bg-primary dark:bg-primary-950 absolute inset-0" />
             <div className="relative z-20 flex items-center text-lg font-medium">
-              Universidad Privada Domingo Savio
+              FeedBack
             </div>
 
             <img

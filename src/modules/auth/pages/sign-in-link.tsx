@@ -22,7 +22,7 @@ export default function SignInLinkPage() {
               alt="Logo Upds"
             />
 
-            <h1 className="text-3xl font-medium text-primary-foreground">SECAC</h1>
+            <h1 className="text-3xl font-medium text-primary-foreground">FeedBack</h1>
           </div>
 
           <Card className="p-6">
