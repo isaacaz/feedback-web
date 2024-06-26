@@ -35,14 +35,17 @@ type PopoverTriggerProps = React.ComponentPropsWithoutRef<
   typeof PopoverTrigger
 >;
 
-interface DepartmentSwitcherProps extends PopoverTriggerProps { }
+interface DepartmentSwitcherProps extends PopoverTriggerProps {
+  isOpen?: boolean;
+}
 
-//TODO: FIX LOGIC
 export default function DepartmentSwitcher({
   className,
+  isOpen,
 }: DepartmentSwitcherProps) {
   const [open, setOpen] = React.useState(false);
   const { selectedDepartment, setSelectedDepartment, departments } = useAppConfigStore();
+
   const ability = useAbility();
 
   const canSeeAllDeparments = ability.can("CAMBIAR", "DEPARTAMENTO");
@@ -67,7 +70,7 @@ export default function DepartmentSwitcher({
             <AvatarFallback>{initials || "?"}</AvatarFallback>
           </Avatar>
           <p className="truncate">{selectedDepartment?.name ?? "Ninguno"}</p>
-          <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
+          {isOpen && <CaretSortIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-full max-w-xs p-0" align="start">

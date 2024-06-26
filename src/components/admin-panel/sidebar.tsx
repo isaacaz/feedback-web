@@ -1,4 +1,4 @@
-import { PanelsTopLeft } from "lucide-react";
+import { MessageCircleMore, PanelsTopLeft } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -32,8 +32,8 @@ export function Sidebar() {
           variant="link"
           asChild
         >
-          <Link to="/dashboard" className="flex items-center gap-2 !text-foreground">
-            {/*     <PanelsTopLeft className="w-6 h-6 mr-1" /> */}
+          <Link to="/" className="flex items-center gap-2 !text-foreground">
+            <MessageCircleMore className="w-6 h-6 mr-1" />
             <h1
               className={cn(
                 "font-bold text-lg whitespace-nowrap transition-[transform,opacity,display] ease-in-out duration-300",
@@ -48,7 +48,7 @@ export function Sidebar() {
         </Button>
 
         <div className=" px-4">
-          <DepartmentSwitcher className="w-full" />
+          <DepartmentSwitcher className="w-full" isOpen={sidebar?.isOpen} />
         </div>
 
         <Menu isOpen={sidebar?.isOpen} />

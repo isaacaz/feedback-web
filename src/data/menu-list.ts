@@ -13,6 +13,7 @@ import {
   FileSpreadsheet,
   Phone,
   TabletSmartphone,
+  LineChart,
 } from "lucide-react";
 
 type Submenu = {
@@ -43,7 +44,7 @@ export function getMenuList(pathname: string): Group[] {
           href: "/",
           label: "Dashboard",
           active: pathname.includes("/dashboard"),
-          icon: LayoutGrid,
+          icon: LineChart,
           submenus: [],
         },
       ],
