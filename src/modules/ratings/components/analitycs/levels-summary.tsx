@@ -125,8 +125,8 @@ export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
 
                 <ResponsiveContainer width={"100%"} height={80} >
                   <LineChart data={newData} >
-                    {/*  <Tooltip />
-                    <XAxis dataKey={"name"} /> */}
+                    <Tooltip />
+                    <XAxis dataKey={"name"} hide />
                     {/*  */}<YAxis domain={[0, 5]} hide />
                     {/*  <Area type="monotone" dataKey={item.name} stroke="#82ca9d" fill="#82ca9d" /> */}
 
