@@ -21,7 +21,11 @@ import { Link } from "react-router-dom";
 import { Mail, Pencil, Trash, UserPlus, UserRound } from "lucide-react";
 import { useUserDelete, useUserUpdate } from "../../hooks/use-user-mutations";
 import { confirm } from "@/modules/shared/components/confirm";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -32,47 +36,72 @@ export function DataTableRowActions<TData>({
 }: DataTableRowActionsProps<TData>) {
   const user = userSchema.parse(row.original);
 
-  const userUpdateMutation = useUserUpdate()
-  const userDeleteMutation = useUserDelete()
+  const userUpdateMutation = useUserUpdate();
+  const userDeleteMutation = useUserDelete();
 
-  const { email, id, hasAccount = false } = user
+  const { email, id, hasAccount = false } = user;
 
   const handleCreateAccount = async () => {
-    if (hasAccount) return
-    if (!(await confirm({
-      description: '¿Estás seguro de realizar esta acción?',
-    }))) return
+    if (hasAccount) return;
+    if (
+      !(await confirm({
+        description: "¿Estás seguro de realizar esta acción?",
+      }))
+    )
+      return;
 
     await userUpdateMutation.mutateAsync({
       id,
       email,
       hasAccount: true,
       createAccount: true,
-      sendEmail: true
-    })
-  }
+      sendEmail: true,
+    });
+  };
 
-  const handleResendMail = async () => {
-    if (!hasAccount) return
-    if (!(await confirm({
-      description: '¿Estás seguro de realizar esta acción?',
-    }))) return
+  const handleCreateAccountWithOutEmail = async () => {
+    if (hasAccount) return;
+    if (
+      !(await confirm({
+        description: "¿Estás seguro de realizar esta acción?",
+      }))
+    )
+      return;
 
     await userUpdateMutation.mutateAsync({
       id,
       email,
-      sendEmail: true
-    })
-  }
+      hasAccount: true,
+      createAccount: true,
+    });
+  };
+
+  const handleResendMail = async () => {
+    if (!hasAccount) return;
+    if (
+      !(await confirm({
+        description: "¿Estás seguro de realizar esta acción?",
+      }))
+    )
+      return;
+
+    await userUpdateMutation.mutateAsync({
+      id,
+      email,
+      sendEmail: true,
+    });
+  };
 
   const handleDeleteUser = async () => {
     if (!id) return;
-    if ((await confirm({
-      description: '¿Estás seguro de que deseas eliminar este usuario?',
-    }))) {
-      await userDeleteMutation.mutateAsync(id)
+    if (
+      await confirm({
+        description: "¿Estás seguro de que deseas eliminar este usuario?",
+      })
+    ) {
+      await userDeleteMutation.mutateAsync(id);
     }
-  }
+  };
 
   return (
     <DropdownMenu>
@@ -93,29 +122,51 @@ export function DataTableRowActions<TData>({
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent>
-              <DropdownMenuItem disabled={hasAccount} onClick={handleCreateAccount} >
-                <Tooltip delayDuration={1000} >
-                  <TooltipTrigger >
+              <DropdownMenuItem
+                disabled={hasAccount}
+                onClick={handleCreateAccount}
+              >
+                <Tooltip delayDuration={1000}>
+                  <TooltipTrigger>
                     <UserPlus className="mr-2 h-4 w-4 inline" />
                     <span>Crear cuenta</span>
                   </TooltipTrigger>
-                  <TooltipContent >
-                    Crearas una cuenta para el usuario y se le enviara un correo con las credenciales de acceso
+                  <TooltipContent>
+                    Crearas una cuenta para el usuario y se le enviara un correo
+                    con las credenciales de acceso
                   </TooltipContent>
-
                 </Tooltip>
               </DropdownMenuItem>
 
-              <DropdownMenuItem disabled={!hasAccount} onClick={handleResendMail} >
-                <Tooltip delayDuration={1000} >
-                  <TooltipTrigger >
+              <DropdownMenuItem
+                disabled={hasAccount}
+                onClick={handleCreateAccountWithOutEmail}
+              >
+                <Tooltip delayDuration={1000}>
+                  <TooltipTrigger>
+                    <UserPlus className="mr-2 h-4 w-4 inline" />
+                    <span>Crear cuenta sin notificar</span>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    Crearas una cuenta para el usuario y no se le enviara un
+                    correo.
+                  </TooltipContent>
+                </Tooltip>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                disabled={!hasAccount}
+                onClick={handleResendMail}
+              >
+                <Tooltip delayDuration={1000}>
+                  <TooltipTrigger>
                     <Mail className="mr-2 h-4 w-4 inline" />
                     <span>Reenviar e-mail</span>
                   </TooltipTrigger>
-                  <TooltipContent >
-                    Reenviaras un correo con las credenciales de acceso al usuario
+                  <TooltipContent>
+                    Reenviaras un correo con las credenciales de acceso al
+                    usuario
                   </TooltipContent>
-
                 </Tooltip>
               </DropdownMenuItem>
 
@@ -137,8 +188,6 @@ export function DataTableRowActions<TData>({
             </Link>
           </DropdownMenuItem>
         </Can>
-
-
 
         <Can I="ELIMINAR" a="USUARIO">
           <DropdownMenuItem onClick={handleDeleteUser}>

@@ -56,6 +56,14 @@ export const createUser = onDocumentCreated(
         emailVerified: true,
         password,
       });
+
+      console.log(
+        `------------------------------- Accouunt created successfully for ${email} -------------------------------`,
+      );
+      console.log("password: ", password);
+      console.log(
+        "-----------------------------------------------------------------------------------------------------------------------",
+      );
     } catch (error) {
       await db
         .collection("Users")

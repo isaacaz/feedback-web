@@ -1,0 +1,7 @@
+en la creacion de cuenta en multiple seleccion,
+
+Actual
+si ya tiene una cuenta creada se detiene el proceso
+
+Esperado
+si ya tiene una cuenta creada se le reenviara el correo

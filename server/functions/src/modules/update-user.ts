@@ -21,8 +21,6 @@ export const updateUser = onDocumentUpdated(
     const user = event.data.after.data() as User;
     const uid = event.data.after.id;
 
-    console.log("🚀 ~ user:", user);
-
     const { email, createAccount = false, sendEmail = false } = user;
 
     if (!email) {
@@ -60,7 +58,6 @@ export const updateUser = onDocumentUpdated(
       const existUser = await admin.auth().getUserByEmail(email);
 
       if (existUser) {
-        console.log("🚀 ~ existUser:", existUser);
         console.log("User already exists not create account for this user");
         //await db.collection("Users").doc(uid).delete();
         return;
@@ -85,6 +82,14 @@ export const updateUser = onDocumentUpdated(
         emailVerified: true,
         password,
       });
+
+      console.log(
+        `------------------------------- Accouunt created successfully for ${email} -------------------------------`,
+      );
+      console.log("password: ", password);
+      console.log(
+        "-----------------------------------------------------------------------------------------------------------------------",
+      );
     } catch (error) {
       await db
         .collection("Users")
