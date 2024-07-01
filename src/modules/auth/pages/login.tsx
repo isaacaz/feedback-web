@@ -20,24 +20,27 @@ export default function SignInPage() {
         >
           <div
             className={
-              "relative hidden h-full flex-col bg-muted p-10 text-white dark:border-r lg:flex"
+              "relative hidden h-full flex-col bg-muted p-10  dark:border-r lg:flex"
             }
           >
-            <div className="bg-primary dark:bg-primary-950 absolute inset-0" />
-            <div className="relative z-20 flex items-center text-lg font-medium">
+            <div className="absolute inset-0 bg-slate-50 dark:bg-gradient-to-bl dark:from-slate-900 dark:via-primary-900 dark:to-slate-900" />
+            <h1 className="relative z-20 flex items-center text-2xl font-bold">
               FeedBack
-            </div>
+            </h1>
 
             <img
-              src={`${BASE_URL}/img/logo-dark.png`}
-              className="relative m-auto"
-              width={301}
-              height={60}
-              alt="Logo Upds"
+              src={`${BASE_URL}/icon/feedback-icon-white.png`}
+              className="relative m-auto size-64 hidden dark:block"
+              alt="FeedBack Logo"
+            />
+            <img
+              src={`${BASE_URL}/icon/feedback-icon.png`}
+              className="relative m-auto size-64 dark:hidden"
+              alt="FeedBack Logo"
             />
           </div>
 
-          <div className="md:p-8 grid place-content-center">
+          <div className="md:p-8 grid place-content-center border-l dark:border-none">
             <div className="mx-auto flex w-full flex-col justify-center space-y-2 ">
               {/*     <img
                 src={`${BASE_URL}/img/logo-dark.png`}

@@ -10,6 +10,7 @@ import { useStore } from "@/modules/shared/hooks/use-store";
 import { useSidebarToggle } from "@/modules/shared/hooks/use-sidebar-toggle";
 import { Link } from "react-router-dom";
 import DepartmentSwitcher from "./department-switcher";
+import { BASE_URL } from "@/lib/constants";
 
 export function Sidebar() {
   const sidebar = useStore(useSidebarToggle, (state) => state);
@@ -33,8 +34,34 @@ export function Sidebar() {
           asChild
         >
           <Link to="/" className="flex items-center gap-2 !text-foreground">
-            <MessageCircleMore className="w-6 h-6 mr-1" />
-            <h1
+            {sidebar?.isOpen ? (
+              <>
+                <img
+                  src={`${BASE_URL}/icon/feedback-full-icon-white.png`}
+                  className=" h-5 mr-1 hidden dark:block"
+                  alt="FeedBack Logo"
+                />
+                <img
+                  src={`${BASE_URL}/icon/feedback-full-icon.png`}
+                  className=" h-5 mr-1  dark:hidden"
+                  alt="FeedBack Logo"
+                />
+              </>
+            ) : (
+              <>
+                <img
+                  src={`${BASE_URL}/icon/feedback-icon-white.png`}
+                  className=" h-5 mr-1 hidden dark:block"
+                  alt="FeedBack Logo"
+                />
+                <img
+                  src={`${BASE_URL}/icon/feedback-icon.png`}
+                  className=" h-5 mr-1  dark:hidden"
+                  alt="FeedBack Logo"
+                />
+              </>
+            )}
+            {/*   <h1
               className={cn(
                 "font-bold text-lg whitespace-nowrap transition-[transform,opacity,display] ease-in-out duration-300",
                 sidebar?.isOpen === false
@@ -43,7 +70,7 @@ export function Sidebar() {
               )}
             >
               FeedBack
-            </h1>
+            </h1> */}
           </Link>
         </Button>
 
