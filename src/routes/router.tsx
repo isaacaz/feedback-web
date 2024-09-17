@@ -37,10 +37,10 @@ const DashboardPage = lazy(() => import("@/modules/dashboard/pages"));
 //const AcademicCalendarPage = lazy(() => import("../pages/academic-calendar"));
 const RolesPage = lazy(() => import("@/modules/roles/pages"));
 const PermissionModulesPage = lazy(
-  () => import("@/modules/permission-modules/pages"),
+  () => import("@/modules/permission-modules/pages")
 );
 const NewPermissionModulePage = lazy(
-  () => import("@/modules/permission-modules/pages/new"),
+  () => import("@/modules/permission-modules/pages/new")
 );
 const PermissionsPage = lazy(() => import("@/modules/permissions/pages"));
 const NewPermissionPage = lazy(() => import("@/modules/permissions/pages/new"));
@@ -51,11 +51,11 @@ const NewUserPage = lazy(() => import("@/modules/users/pages/new"));
 //const NotificationsPage = lazy(() => import("../pages/notifications"));
 const LoginPage = lazy(() => import("@/modules/auth/pages/login"));
 const ForgotPasswordPage = lazy(
-  () => import("@/modules/auth/pages/forgot-password"),
+  () => import("@/modules/auth/pages/forgot-password")
 );
 const SignInLinkPage = lazy(() => import("@/modules/auth/pages/sign-in-link"));
 const ResetPasswordPage = lazy(
-  () => import("@/modules/auth/pages/reset-password"),
+  () => import("@/modules/auth/pages/reset-password")
 );
 const TestingPage = lazy(() => import("@/modules/testing/pages"));
 
@@ -69,50 +69,22 @@ import schedulePlanningRouter from "@/modules/schedule-planning/router";
 import reportsRouter from "@/modules/reports/router";
 import Layout from "@/modules/_layout";
 
-import GeneralError from '@/modules/shared/errors/pages/general-error'
-import NotFoundError from '@/modules/shared/errors/pages/not-found-error'
-import MaintenanceError from '@/modules/shared/errors/pages/maintenance-error'
+import GeneralError from "@/modules/shared/errors/pages/general-error";
+import NotFoundError from "@/modules/shared/errors/pages/not-found-error";
+import MaintenanceError from "@/modules/shared/errors/pages/maintenance-error";
 
 const rutasProtegidas: RouteObject[] = [
   {
     path: "/",
-    // ---------------- REMPLAZAR ESTO
-    // lazy: async() => ({
-    //   Component: (await import("@/modules/shared/layout/admin")).default,
-    // }),
-    // ---------------------
-
-    // POR ESTE NUEVO USANDO LAZY
-    element: <Layout>
-      <AdminV2 />
-    </Layout>,
-
+    element: (
+      <Layout>
+        <AdminV2 />
+      </Layout>
+    ),
     children: [
-      /*    {
-           path: "",
-           element: <DashboardPage />,
-         }, */
       {
         path: "testing",
         element: <TestingPage />,
-      },
-      {
-        path: "comunicados",
-        //element: <AnnouncementsPage />,
-      },
-      {
-        path: "chat",
-        // element: <ChatPage />,
-        children: [
-          {
-            path: ":id",
-            //    element: <ChatIdPage />,
-          },
-        ],
-      },
-      {
-        path: "calendario-academico",
-        // element: <AcademicCalendarPage />,
       },
       {
         path: "roles",
@@ -165,14 +137,13 @@ const rutasProtegidas: RouteObject[] = [
       levelRouter,
       deviceRouter,
       ratingRouter,
-      ///schedulePlanningRouter,
-      reportsRouter
+      reportsRouter,
     ],
   },
   satisfactionSurveyRouter,
-  { path: '/500', Component: GeneralError },
-  { path: '/404', Component: NotFoundError },
-  { path: '/503', Component: MaintenanceError },
+  { path: "/500", Component: GeneralError },
+  { path: "/404", Component: NotFoundError },
+  { path: "/503", Component: MaintenanceError },
   {
     path: "/*",
     element: <Navigate to="" />,
