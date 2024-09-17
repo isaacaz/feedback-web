@@ -14,6 +14,7 @@ const NavLink: React.FC<NavLinkProps> = (props) => {
 
   if (development && JSON.parse(import.meta.env.VITE_PROD)) return null;
 
+  console.log("🚀 ~ can:", can);
   if (can)
     return (
       <Can I={can.action} a={can.module}>

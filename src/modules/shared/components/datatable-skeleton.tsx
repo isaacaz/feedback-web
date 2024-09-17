@@ -10,24 +10,25 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 type DatatableSkeletonProps<TData, TValue> = {
-  rows?: number
+  rows?: number;
   columns: ColumnDef<TData, TValue>[];
-}
+};
 
-const DatatableSkeleton: React.FC<DatatableSkeletonProps<any, any>> = ({ rows = 10, columns }) => {
-
-  console.log("🚀 ~ columns:", columns)
+const DatatableSkeleton: React.FC<DatatableSkeletonProps<any, any>> = ({
+  rows = 10,
+  columns,
+}) => {
   return (
     <div className="rounded-md border">
       <Table>
         <TableHeader>
-          <TableRow >
+          <TableRow>
             {columns.map((column, i) => {
               return (
                 <TableHead key={`${column.id}${i}`}>
                   <Skeleton className="w-full h-5" />
                 </TableHead>
-              )
+              );
             })}
           </TableRow>
         </TableHeader>
@@ -39,13 +40,13 @@ const DatatableSkeleton: React.FC<DatatableSkeletonProps<any, any>> = ({ rows = 
                   <TableCell key={`${column.id}-${i}-${j + 1}`}>
                     <Skeleton className="w-full h-5" />
                   </TableCell>
-                )
+                );
               })}
             </TableRow>
           ))}
         </TableBody>
       </Table>
     </div>
-  )
-}
-export default DatatableSkeleton
+  );
+};
+export default DatatableSkeleton;
