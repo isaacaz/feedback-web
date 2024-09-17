@@ -60,19 +60,20 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const { departmentCreateMutation } = useDepartmentCreate();
-  const { departmentUpdateMutation } = useDepartmentUpdate();
+  const departmentCreateMutation = useDepartmentCreate();
+  const departmentUpdateMutation = useDepartmentUpdate();
 
   const usersQuery = useUsers({
     where: [
       {
         field: "idRol",
         operator: "!=",
-        value: "t6Ic5KQyjQD8l7jnZ6Wy"
-      }
-    ]
+        value: "t6Ic5KQyjQD8l7jnZ6Wy",
+      },
+    ],
   });
-  const users = usersQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
+  const users =
+    usersQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
 
   const title = initialData ? "Editar departamento" : "Crear departamento";
   const description = initialData
@@ -132,10 +133,9 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
             )}
           />
 
-
           <FormField
             control={form.control}
-            name="idUserHead"
+            name="idHead"
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>Jefe Departamento</FormLabel>
@@ -168,7 +168,8 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
                               value={user.name}
                               key={user.id}
                               onSelect={() => {
-                                form.setValue("idUserHead", user.id || "");
+                                form.setValue("head", user.name || "");
+                                form.setValue("idHead", user.id || "");
                               }}
                             >
                               <Check
@@ -251,8 +252,8 @@ export const DepartmentForm: React.FC<DepartmentFormProps> = ({
           <Button
             //disabled={mutation.isPending}
             className="ml-auto"
-          //  type="button"
-          //onClick={() => form.handleSubmit(onSubmit)()}
+            //  type="button"
+            //onClick={() => form.handleSubmit(onSubmit)()}
           >
             {action}
           </Button>

@@ -26,7 +26,7 @@ export const Loader: React.FC<LoaderProps> = (props) => {
           />
           <img
             src={`${BASE_URL}/icon/feedback-icon-white.png`}
-            className="size-20 animate-pulse hide dark:block"
+            className="size-20 animate-pulse hidden dark:block"
             alt="Logo Upds"
           />
         </div>

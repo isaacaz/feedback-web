@@ -15,6 +15,8 @@ import { departmentSchema } from "../../data/schema";
 import { Can } from "@/modules/ability/can";
 import { Link } from "react-router-dom";
 import { links } from "../../data/data";
+import { useDepartmentDelete } from "../../hooks/use-department-mutations";
+import { confirm } from "@/modules/shared/components/confirm";
 
 interface DataTableRowActionsProps<TData> {
   row: Row<TData>;
@@ -24,6 +26,18 @@ export function DataTableRowActions<TData>({
   row,
 }: DataTableRowActionsProps<TData>) {
   const department = departmentSchema.parse(row.original);
+
+  const departmentDeleteMutation = useDepartmentDelete();
+
+  const onDelete = async () => {
+    if (
+      await confirm({
+        description: `¿Estás seguro de eliminar el dispositivo ${department.name}?`,
+      })
+    ) {
+      await departmentDeleteMutation.mutateAsync(department.id);
+    }
+  };
 
   return (
     <DropdownMenu>
@@ -46,7 +60,7 @@ export function DataTableRowActions<TData>({
         <DropdownMenuSeparator />
 
         <Can I="ELIMINAR" a="USUARIO">
-          <DropdownMenuItem>
+          <DropdownMenuItem onClick={onDelete}>
             Eliminar
             <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
           </DropdownMenuItem>

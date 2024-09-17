@@ -14,7 +14,15 @@ const breadcrumbItems = [
 ];
 
 export default function DeparmentsPage() {
-  const departmentsQuery = useDepartments();
+  const departmentsQuery = useDepartments({
+    where: [
+      {
+        field: "status",
+        operator: "!=",
+        value: "Eliminado",
+      },
+    ],
+  });
 
   const isLoading = departmentsQuery.isLoading;
 
@@ -33,7 +41,11 @@ export default function DeparmentsPage() {
         </div>
         <Separator />
 
-        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={departments} columns={columns} />}
+        {isLoading ? (
+          <DatatableSkeleton columns={columns} />
+        ) : (
+          <DataTable data={departments} columns={columns} />
+        )}
       </div>
     </ContentLayout>
   );

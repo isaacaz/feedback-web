@@ -5,6 +5,7 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { Department } from "../../data/schema";
 import CopyId from "@/modules/shared/components/copy-id";
+import { CellStatus } from "./cell-status";
 
 export const columns: ColumnDef<Department>[] = [
   {
@@ -33,10 +34,8 @@ export const columns: ColumnDef<Department>[] = [
   },
   {
     accessorKey: "id",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="#" />
-    ),
-    cell: ({ row }) => <CopyId row={row} />
+    header: ({ column }) => <DataTableColumnHeader column={column} title="#" />,
+    cell: ({ row }) => <CopyId row={row} />,
   },
   {
     accessorKey: "name",
@@ -44,7 +43,7 @@ export const columns: ColumnDef<Department>[] = [
       <DataTableColumnHeader column={column} title="Nombre" />
     ),
     cell: ({ row }) => (
-      <div className="flex space-x-2">
+      <div className="flex space-x-2 max-w-xs">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
           {row.getValue("name") || "N/A"}
         </span>
@@ -56,8 +55,7 @@ export const columns: ColumnDef<Department>[] = [
   },
   {
     accessorKey: "head",
-    accessorFn: (row) =>
-      row?.userHead ? row.userHead.name : 'Sin Jefe',
+    // accessorFn: (row) => (row?.userHead ? row.userHead.name : "Sin Jefe"),
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Jefe Area" />
     ),
@@ -70,48 +68,16 @@ export const columns: ColumnDef<Department>[] = [
     ),
   },
   {
-    accessorKey: "location",
+    accessorKey: "status",
 
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Ubicacion" />
+      <DataTableColumnHeader column={column} title="Estado" />
     ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("location") ?? "N/A"}
-        </span>
-      </div>
-    ),
+    cell: ({ row }) => <CellStatus row={row} />,
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    },
   },
-  {
-    accessorKey: "description",
-    /*   accessorFn: (row) =>
-      row?.ofertaMateria?.materia ? row.ofertaMateria.materia.nombre : 'S/N', */
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Descripcion" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("description") || "N/A"}
-        </span>
-      </div>
-    ),
-  },
-  /*   {
-    accessorKey: "rol",
-    accessorFn: (row) => (row.rol ? row.rol.name : "S/N"),
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Rol" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex space-x-2">
-        <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
-          {row.getValue("rol")}
-        </span>
-      </div>
-    ),
-  }, */
   {
     id: "actions",
     cell: ({ row }) => <DataTableRowActions row={row} />,

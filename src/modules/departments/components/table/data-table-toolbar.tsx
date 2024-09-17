@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DataTableViewOptions } from "./data-table-view-options";
 import { DataTableToolbarOptions } from "./data-table-toolbar-options";
+import { DataTableFacetedFilter } from "./data-table-faceted-filter";
+import { useMemo } from "react";
+import { Department } from "../../data/schema";
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -14,6 +17,22 @@ export function DataTableToolbar<TData>({
   table,
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0;
+
+  const data = table.options.data as Department[];
+
+  const statuses = useMemo(() => {
+    const statusesSet = new Set<string>();
+    data.forEach((department) => {
+      if (department.status) statusesSet.add(department.status);
+    });
+
+    const statuses = Array.from(statusesSet);
+
+    return statuses.map((position) => ({
+      label: position,
+      value: position,
+    }));
+  }, [data]);
 
   return (
     <div className="flex  flex-col  gap-4">
@@ -28,13 +47,13 @@ export function DataTableToolbar<TData>({
       </div>
 
       <div className="flex justify-between items-center">
-        {/* {table.getColumn("entity") && (
+        {table.getColumn("status") && (
           <DataTableFacetedFilter
-            column={table.getColumn("entity")}
-            title="Modulo"
-            options={entities}
+            column={table.getColumn("status")}
+            title="Estado"
+            options={statuses}
           />
-        )} */}
+        )}
         {/*   {table.getColumn("priority") && (
           <DataTableFacetedFilter
             column={table.getColumn("priority")}

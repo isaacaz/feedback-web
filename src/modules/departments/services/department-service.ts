@@ -47,14 +47,13 @@ const getAll = async (params?: FirebaseParamsQuery<Department>) => {
       snapshot.docs.map(async (doc) => {
         const data = doc.data() as Department;
 
-        const userHead = data.idUserHead
+       /*  const userHead = data.idUserHead
           ? await userService.getById(data.idUserHead || "")
-          : undefined;
+          : undefined; */
 
         return {
           ...data,
           id: doc.id,
-          userHead,
         } as Department;
       }),
     );
@@ -113,12 +112,13 @@ const create = async (data: DepartmentWithoutId) => {
   }
 };
 
-const update = async (data: Partial<Department>) => {
-  if (!data.id) return;
+const update = async (values: Partial<Department>) => {
+  if (!values.id) return;
 
+  const {id, ...data} = values
   try {
-    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, data.id), sanitizeData(data));
-    return data.id;
+    await updateDoc(doc(FirebaseDB, FIREBASE_KEY, id), sanitizeData(data));
+    return id;
   } catch (e: any) {
     console.log("🚀 ~ create ~ e:", e);
     throw e;
@@ -136,10 +136,25 @@ const setData = async (values: Department) => {
   }
 };
 
+const remove = async (id: string) => {
+  try {
+    const docRef = doc(FirebaseDB, FIREBASE_KEY, id);
+  //  await deleteDoc(docRef);
+      await updateDoc(docRef, {
+      status: "Eliminado",
+    });
+  } catch (error: any) {
+    console.error("Error al eliminar:", error);
+    throw new Error("No se pudo eliminar");
+  }
+};
+
+
 export default {
   getAll,
   getById,
   create,
   update,
   setData,
+  remove
 };

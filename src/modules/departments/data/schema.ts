@@ -7,8 +7,9 @@ export const departmentSchema = z.object({
   description: z.string().optional(),
   location: z.string().optional(),
   head: z.string().optional(),
-  idUserHead: z.string().optional(),
-  userHead: userSchema.optional(),
+  idHead: z.string().optional(),
+  //userHead: userSchema.optional(),
+  status: z.enum(["Activo", "Inactivo", "Eliminado"]).optional(), //!REMOVE optional
 });
 
 export type Department = z.infer<typeof departmentSchema>;
