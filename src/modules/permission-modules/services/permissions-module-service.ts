@@ -58,7 +58,7 @@ const getAllWithPermissions = async () => {
         ...data,
         permissions,
       } as PermissionModule;
-    }),
+    })
   );
   return data;
 };
