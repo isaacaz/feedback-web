@@ -14,6 +14,7 @@ import {
 import { Info } from "lucide-react";
 import CopyId from "@/modules/shared/components/copy-id";
 import { Badge } from "@/components/ui/badge";
+import { Can } from "@/modules/ability/can";
 
 export const columns: ColumnDef<Device>[] = [
   {
@@ -42,10 +43,8 @@ export const columns: ColumnDef<Device>[] = [
   },
   {
     accessorKey: "id",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="#" />
-    ),
-    cell: ({ row }) => <CopyId row={row} />
+    header: ({ column }) => <DataTableColumnHeader column={column} title="#" />,
+    cell: ({ row }) => <CopyId row={row} />,
   },
   {
     accessorKey: "name",
@@ -109,7 +108,21 @@ export const columns: ColumnDef<Device>[] = [
         </Tooltip>
       </div>
     ),
-    cell: ({ row }) => <UserRow row={row} />,
+    cell: ({ row }) => (
+      <>
+        <Can I={"ACTUALIZAR"} a={"DEPARTAMENTO"}>
+          <UserRow row={row} />
+        </Can>
+
+        <Can I={"ACTUALIZAR"} a={"DEPARTAMENTO"} not>
+          <div className="flex space-x-2">
+            <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+              {row.getValue("user") ?? "N/A"}
+            </span>
+          </div>
+        </Can>
+      </>
+    ),
   },
   {
     accessorKey: "status",
@@ -118,7 +131,21 @@ export const columns: ColumnDef<Device>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Estado" />
     ),
-    cell: ({ row }) => <StatusRow row={row} />,
+    cell: ({ row }) => (
+      <>
+        <Can I={"ACTUALIZAR"} a={"DEPARTAMENTO"}>
+          <StatusRow row={row} />
+        </Can>
+
+        <Can I={"ACTUALIZAR"} a={"DEPARTAMENTO"} not>
+          <div className="flex space-x-2">
+            <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
+              {row.getValue("status") ?? "N/A"}
+            </span>
+          </div>
+        </Can>
+      </>
+    ),
     /* cell: ({ row }) => (
       <div className="flex space-x-2">
         <span className="max-w-32 truncate font-medium sm:max-w-72 md:max-w-[31rem]">
@@ -130,13 +157,15 @@ export const columns: ColumnDef<Device>[] = [
   {
     accessorKey: "isOnline",
     header: () => null,
-    cell: ({ row }) => (<div className="grid place-items-center">
-      {row.getValue("isOnline") ?
-        <Badge variant={"success"}>En Línea</Badge>
-        :
-        <Badge variant={"danger"}>Fuera de Línea</Badge>
-      }
-    </div>),
+    cell: ({ row }) => (
+      <div className="grid place-items-center">
+        {row.getValue("isOnline") ? (
+          <Badge variant={"success"}>En Línea</Badge>
+        ) : (
+          <Badge variant={"danger"}>Fuera de Línea</Badge>
+        )}
+      </div>
+    ),
   },
   {
     id: "actions",

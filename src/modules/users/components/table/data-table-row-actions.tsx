@@ -115,68 +115,70 @@ export function DataTableRowActions<TData>({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <UserRound className="mr-2 h-4 w-4" />
-            <span>Cuenta</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem
-                disabled={hasAccount}
-                onClick={handleCreateAccount}
-              >
-                <Tooltip delayDuration={1000}>
-                  <TooltipTrigger>
-                    <UserPlus className="mr-2 h-4 w-4 inline" />
-                    <span>Crear cuenta</span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Crearas una cuenta para el usuario y se le enviara un correo
-                    con las credenciales de acceso
-                  </TooltipContent>
-                </Tooltip>
-              </DropdownMenuItem>
+        <Can I="ACTUALIZAR" a="USUARIO">
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <UserRound className="mr-2 h-4 w-4" />
+              <span>Cuenta</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem
+                  disabled={hasAccount}
+                  onClick={handleCreateAccount}
+                >
+                  <Tooltip delayDuration={1000}>
+                    <TooltipTrigger>
+                      <UserPlus className="mr-2 h-4 w-4 inline" />
+                      <span>Crear cuenta</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Crearas una cuenta para el usuario y se le enviara un
+                      correo con las credenciales de acceso
+                    </TooltipContent>
+                  </Tooltip>
+                </DropdownMenuItem>
 
-              <DropdownMenuItem
-                disabled={hasAccount}
-                onClick={handleCreateAccountWithOutEmail}
-              >
-                <Tooltip delayDuration={1000}>
-                  <TooltipTrigger>
-                    <UserPlus className="mr-2 h-4 w-4 inline" />
-                    <span>Crear cuenta sin notificar</span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Crearas una cuenta para el usuario y no se le enviara un
-                    correo.
-                  </TooltipContent>
-                </Tooltip>
-              </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={hasAccount}
+                  onClick={handleCreateAccountWithOutEmail}
+                >
+                  <Tooltip delayDuration={1000}>
+                    <TooltipTrigger>
+                      <UserPlus className="mr-2 h-4 w-4 inline" />
+                      <span>Crear cuenta sin notificar</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Crearas una cuenta para el usuario y no se le enviara un
+                      correo.
+                    </TooltipContent>
+                  </Tooltip>
+                </DropdownMenuItem>
 
-              <DropdownMenuItem
-                disabled={!hasAccount}
-                onClick={handleResendMail}
-              >
-                <Tooltip delayDuration={1000}>
-                  <TooltipTrigger>
-                    <Mail className="mr-2 h-4 w-4 inline" />
-                    <span>Reenviar e-mail</span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Reenviaras un correo con las credenciales de acceso al
-                    usuario
-                  </TooltipContent>
-                </Tooltip>
-              </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={!hasAccount}
+                  onClick={handleResendMail}
+                >
+                  <Tooltip delayDuration={1000}>
+                    <TooltipTrigger>
+                      <Mail className="mr-2 h-4 w-4 inline" />
+                      <span>Reenviar e-mail</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Reenviaras un correo con las credenciales de acceso al
+                      usuario
+                    </TooltipContent>
+                  </Tooltip>
+                </DropdownMenuItem>
 
-              {/*    <DropdownMenuItem>
+                {/*    <DropdownMenuItem>
                 <MessageSquare className="mr-2 h-4 w-4" />
                 <span>Message</span>
               </DropdownMenuItem> */}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub>
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+        </Can>
 
         <DropdownMenuSeparator />
 

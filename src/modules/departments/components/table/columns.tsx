@@ -6,6 +6,7 @@ import { DataTableRowActions } from "./data-table-row-actions";
 import { Department } from "../../data/schema";
 import CopyId from "@/modules/shared/components/copy-id";
 import { CellStatus } from "./cell-status";
+import { Can } from "@/modules/ability/can";
 
 export const columns: ColumnDef<Department>[] = [
   {
@@ -71,9 +72,15 @@ export const columns: ColumnDef<Department>[] = [
     accessorKey: "status",
 
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Estado" />
+      <Can I={"ACTUALIZAR"} a={"DEPARTAMENTO"}>
+        <DataTableColumnHeader column={column} title="Estado" />
+      </Can>
     ),
-    cell: ({ row }) => <CellStatus row={row} />,
+    cell: ({ row }) => (
+      <Can I={"ACTUALIZAR"} a={"DEPARTAMENTO"}>
+        <CellStatus row={row} />
+      </Can>
+    ),
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
