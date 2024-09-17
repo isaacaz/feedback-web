@@ -60,16 +60,14 @@ export const FormPermissionRol: React.FC<SubjectFormProps> = ({
   const permissionsModuleQuery = usePermissionsModuleWithPermissions();
 
   const permissionModule = permissionsModuleQuery.data ?? [];
+  console.log("🚀 ~ permissionModule:", permissionModule);
 
   const [open, setOpen] = useState(false);
 
   // Alert dialog for select all permissions to prevent accidental permissions
   const [alertDialogAllPermissionsSelect, setAlertDialogAllPermissionsSelect] =
     useState(false);
-  console.log(
-    "🚀 ~ alertDialogAllPermissionsSelect:",
-    alertDialogAllPermissionsSelect
-  );
+  console.log(alertDialogAllPermissionsSelect);
 
   const title = initialData ? "Editar rol" : "Agregar nuevo rol";
   const description = initialData ? "Editar una rol." : "Agregar nueva rol";
@@ -100,9 +98,9 @@ export const FormPermissionRol: React.FC<SubjectFormProps> = ({
   const onSubmit = async (data: PermissionRoleFormValues) => {
     try {
       if (initialData) {
-        onSuccess && onSuccess(await roleUpdateMutation.mutateAsync(data));
+        onSuccess?.(await roleUpdateMutation.mutateAsync(data));
       } else {
-        onSuccess && onSuccess(await roleCreateMutation.mutateAsync(data));
+        onSuccess?.(await roleCreateMutation.mutateAsync(data));
       }
       if (navigateToListOnSubmit) navigate("/roles");
     } catch (error: any) {
@@ -238,7 +236,7 @@ export const FormPermissionRol: React.FC<SubjectFormProps> = ({
                             id={`permission-${permission.id}`}
                             checked={
                               !!checkedPermissions.find(
-                                (p) => p == permission.id
+                                (p) => p === permission.id
                               )
                             }
                             onCheckedChange={(checked) => {
@@ -258,7 +256,7 @@ export const FormPermissionRol: React.FC<SubjectFormProps> = ({
                                 form.setValue(
                                   "idPermissions",
                                   checkedPermissions.filter(
-                                    (p) => p != permission.id
+                                    (p) => p !== permission.id
                                   )
                                 );
                               }

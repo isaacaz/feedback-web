@@ -41,31 +41,40 @@ const RoleUserDescription = ({ idRol }: { idRol: string }) => {
       {
         field: "idRol",
         operator: "==",
-        value: idRol
-      }
+        value: idRol,
+      },
     ],
-  })
+  });
 
   const countUsers = userRolesQuery.data ?? 0;
+
+  const minUsers = Math.min(countUsers, 3);
 
   return (
     <>
       <CardDescription>{countUsers} usuarios</CardDescription>
 
       <div className="flex gap-1">
-        {
-          Array.from({ length: 3 }, (_, i) => i).map((i) => (
-            <Avatar key={i} className="w-8 h-8 border-background  border-2 -ml-3 ">
-              <AvatarFallback className="text-xs">
-                <User2Icon size={20} />
-              </AvatarFallback>
-            </Avatar>
-          ))
-        }
+        {countUsers > 0 && (
+          <>
+            {Array.from({ length: minUsers }, (_, i) => i).map((i) => (
+              <Avatar
+                key={i}
+                className="w-8 h-8 border-background  border-2 -ml-3 "
+              >
+                <AvatarFallback className="text-xs">
+                  <User2Icon size={20} />
+                </AvatarFallback>
+              </Avatar>
+            ))}
+          </>
+        )}
 
         {countUsers > 3 && (
           <Avatar className="w-8 h-8 -ml-3 border-background border-2">
-            <AvatarFallback className="text-xs">+{countUsers - 3}</AvatarFallback>
+            <AvatarFallback className="text-xs">
+              +{countUsers - 3}
+            </AvatarFallback>
           </Avatar>
         )}
       </div>
