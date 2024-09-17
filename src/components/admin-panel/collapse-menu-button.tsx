@@ -26,12 +26,8 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
-
-type Submenu = {
-  href: string;
-  label: string;
-  active: boolean;
-};
+import { Can } from "@/modules/ability/can";
+import { Submenu } from "@/data/menu-list";
 
 interface CollapseMenuButtonProps {
   icon: LucideIcon;
@@ -75,7 +71,7 @@ export function CollapseMenuButton({
                   "max-w-[150px] truncate",
                   isOpen
                     ? "translate-x-0 opacity-100"
-                    : "-translate-x-96 opacity-0",
+                    : "-translate-x-96 opacity-0"
                 )}
               >
                 {label}
@@ -86,7 +82,7 @@ export function CollapseMenuButton({
                 "whitespace-nowrap",
                 isOpen
                   ? "translate-x-0 opacity-100"
-                  : "-translate-x-96 opacity-0",
+                  : "-translate-x-96 opacity-0"
               )}
             >
               <ChevronDown
@@ -97,30 +93,33 @@ export function CollapseMenuButton({
           </div>
         </Button>
       </CollapsibleTrigger>
+
       <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-        {submenus.map(({ href, label, active }, index) => (
-          <Button
-            key={href}
-            variant={active ? "secondary" : "ghost"}
-            className="w-full justify-start h-10 mb-1"
-            asChild
-          >
-            <Link to={href}>
-              <span className="mr-4 ml-2">
-                <Dot size={18} />
-              </span>
-              <p
-                className={cn(
-                  "max-w-[170px] truncate",
-                  isOpen
-                    ? "translate-x-0 opacity-100"
-                    : "-translate-x-96 opacity-0",
-                )}
-              >
-                {label}
-              </p>
-            </Link>
-          </Button>
+        {submenus.map(({ href, label, active, can }, index) => (
+          <Can key={href} I={can?.action} a={can?.module}>
+            <Button
+              key={href}
+              variant={active ? "secondary" : "ghost"}
+              className="w-full justify-start h-10 mb-1"
+              asChild
+            >
+              <Link to={href}>
+                <span className="mr-4 ml-2">
+                  <Dot size={18} />
+                </span>
+                <p
+                  className={cn(
+                    "max-w-[170px] truncate",
+                    isOpen
+                      ? "translate-x-0 opacity-100"
+                      : "-translate-x-96 opacity-0"
+                  )}
+                >
+                  {label}
+                </p>
+              </Link>
+            </Button>
+          </Can>
         ))}
       </CollapsibleContent>
     </Collapsible>
@@ -142,7 +141,7 @@ export function CollapseMenuButton({
                     <p
                       className={cn(
                         "max-w-[200px] truncate",
-                        isOpen === false ? "opacity-0" : "opacity-100",
+                        isOpen === false ? "opacity-0" : "opacity-100"
                       )}
                     >
                       {label}
@@ -162,12 +161,14 @@ export function CollapseMenuButton({
           {label}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {submenus.map(({ href, label }, index) => (
-          <DropdownMenuItem key={href} asChild>
-            <Link className="cursor-pointer" to={href}>
-              <p className="max-w-[180px] truncate">{label}</p>
-            </Link>
-          </DropdownMenuItem>
+        {submenus.map(({ href, label, can }, index) => (
+          <Can key={href} I={can?.action} a={can?.module}>
+            <DropdownMenuItem asChild>
+              <Link className="cursor-pointer" to={href}>
+                <p className="max-w-[180px] truncate">{label}</p>
+              </Link>
+            </DropdownMenuItem>
+          </Can>
         ))}
         <DropdownMenuArrow className="fill-border" />
       </DropdownMenuContent>
