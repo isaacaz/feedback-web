@@ -4,14 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev:sandbox": "vite --base=/SANDBOX/feedback --mode sandbox",
-    "dev:prerelease": "vite --base=/PRERELEASE/feedback --mode preview",
-    "dev:production": "vite --base=/feedback --mode production",
-    "build:production": "tsc && vite build --base=/feedback --mode production",
-    "build:prerelease": "tsc && vite build --base=/PRERELEASE/feedback --mode preview",
-    "build:sandbox": "tsc && vite build --base=/SANDBOX/feedback --mode sandbox",
+    "dev": "rsbuild dev ",
+    "dev:sandbox": "rsbuild dev --env-mode sandbox",
+    "dev:prerelease": "rsbuild --base=/PRERELEASE/feedback --env-mode preview",
+    "dev:production": "rsbuild --base=/feedback --env-mode production",
+    "build:production": "tsc && rsbuild build --base=/feedback --env-mode production",
+    "build:prerelease": "tsc && rsbuild build --base=/PRERELEASE/feedback --env-mode preview",
+    "build:sandbox": "tsc && rsbuild build --base=/SANDBOX/feedback --env-mode sandbox",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "rsbuild preview"
   },
   "dependencies": {
     "@casl/ability": "^6.7.1",
@@ -86,6 +87,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "1.7.3",
+    "@rsbuild/core": "^1.0.4",
+    "@rsbuild/plugin-react": "^1.0.2",
     "@types/file-saver": "^2.0.7",
     "@types/node": "^20.12.11",
     "@types/react": "^18.2.66",
@@ -100,8 +103,7 @@
     "eslint-plugin-react-refresh": "^0.4.6",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
-    "typescript": "^5.2.2",
-    "vite": "^5.2.0"
+    "typescript": "^5.2.2"
   },
   "trustedDependencies": [
     "@biomejs/biome",

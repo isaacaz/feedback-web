@@ -22,7 +22,7 @@ const App = () => {
 
   const ability = useMemo(
     () => (status === "authenticated" ? getAbility(user?.can) : null),
-    [user?.can, status],
+    [user?.can, status]
   );
 
   useEffect(() => {
@@ -66,7 +66,7 @@ const App = () => {
         <Suspense fallback={<Loader />}>
           <RouterProvider
             router={createBrowserRouter(router(status === "authenticated"), {
-              basename: import.meta.env.BASE_URL,
+              basename: import.meta.env.PUBLIC_BASE_URL,
             })}
           />
 
