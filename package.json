@@ -1,5 +1,5 @@
 {
-  "name": "feedback",
+  "name": "web",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -104,6 +104,9 @@
     "vite": "^5.2.0"
   },
   "trustedDependencies": [
-    "@biomejs/biome"
+    "@biomejs/biome",
+    "@swc/core",
+    "esbuild",
+    "protobufjs"
   ]
 }
