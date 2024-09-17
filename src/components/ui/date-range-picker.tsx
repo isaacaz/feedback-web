@@ -91,8 +91,6 @@ export const RANGE_DATE_PRESETS: Preset[] = [
   { name: "lastWeek", label: "Semana pasada" },
   { name: "thisMonth", label: "Este mes" },
   { name: "lastMonth", label: "Mes pasado" },
-  { name: "thisYear", label: "Este año" },
-  { name: "lastYear", label: "Año pasado" }
 ];
 
 /** The DateRangePicker component allows a user to select a range of dates */
@@ -209,25 +207,6 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
           from.setDate(1)
           from.setHours(0, 0, 0, 0)
           to.setDate(0)
-          to.setHours(23, 59, 59, 999)
-          break
-        case "thisYear":
-          from.setFullYear(from.getFullYear())
-          from.setMonth(0)
-          from.setDate(1)
-          from.setHours(0, 0, 0, 0)
-          to.setMonth(11)
-          to.setDate(31)
-          to.setHours(23, 59, 59, 999)
-          break
-        case "lastYear":
-          from.setFullYear(from.getFullYear() - 1)
-          from.setMonth(0)
-          from.setDate(1)
-          from.setHours(0, 0, 0, 0)
-          to.setFullYear(to.getFullYear() - 1)
-          to.setMonth(11)
-          to.setDate(31)
           to.setHours(23, 59, 59, 999)
           break
       }
