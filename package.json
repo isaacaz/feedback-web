@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "rsbuild dev ",
     "dev:sandbox": "rsbuild dev --env-mode sandbox",
-    "dev:prerelease": "rsbuild --base=/PRERELEASE/feedback --env-mode preview",
-    "dev:production": "rsbuild --base=/feedback --env-mode production",
-    "build:production": "tsc && rsbuild build --base=/feedback --env-mode production",
-    "build:prerelease": "tsc && rsbuild build --base=/PRERELEASE/feedback --env-mode preview",
-    "build:sandbox": "tsc && rsbuild build --base=/SANDBOX/feedback --env-mode sandbox",
+    "dev:prerelease": "rsbuild  --env-mode preview",
+    "dev:production": "rsbuild  --env-mode production",
+    "build:sandbox": "rsbuild build  --env-mode sandbox",
+    "build:prerelease": "tsc && rsbuild build  --env-mode preview",
+    "build:production": "tsc && rsbuild build  --env-mode production",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "rsbuild preview"
   },
