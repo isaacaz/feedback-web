@@ -26,3 +26,4 @@ dist-ssr
 .env.preview
 .env.sandbox
 .env.production
+.env
