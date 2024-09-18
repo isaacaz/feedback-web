@@ -1,11 +1,7 @@
 "use client";
-
-import { Ellipsis } from "lucide-react";
-
 import { cn } from "@/lib/utils";
-import { Menu, getMenuList } from "@/data/menu-list";
+import { Menu } from "@/data/menu-list";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { CollapseMenuButton } from "@/components/admin-panel/collapse-menu-button";
 import {
   Tooltip,
@@ -25,7 +21,6 @@ const NavLink: React.FC<NavLinkProps> = (props) => {
   const { menu } = props;
   const { development, can } = menu;
 
-  console.log(import.meta.env.VITE_PROD);
   if (development && import.meta.env.PROD) return null;
 
   if (!can) return <NavLinkItem {...props} />; //     <NavLinkItem {...props} />
