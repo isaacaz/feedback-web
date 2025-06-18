@@ -108,6 +108,7 @@
   "trustedDependencies": [
     "@biomejs/biome",
     "@swc/core",
+    "core-js",
     "esbuild",
     "protobufjs"
   ]
