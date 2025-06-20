@@ -50,7 +50,7 @@ export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
   const end = selectedRangeDates.end || selectedRangeDates.start;
   const datesConfig = useMemo(
     () => getDatesConfig(start, end, { includeIntervals: true }),
-    [start, end],
+    [start, end]
   );
   const { view, dates } = datesConfig;
 
@@ -58,7 +58,7 @@ export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
     async (extension: Extensions) => {
       await downloadChart(extension);
     },
-    [downloadChart],
+    [downloadChart]
   );
 
   const groupDataByDates = Object.groupBy(ratings, (x) => {
@@ -128,8 +128,8 @@ export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
         <CardTitle>Rendimiento</CardTitle>
 
         <CardDescription>
-          Lorem, ipsum dolor sit amet consectetur adipisicing elit. Aperiam hic
-          quos vero saepe maiores? Maxime deleniti si.
+          Representación del cambio en la satisfacción de los clientes respecto
+          a la atención recibida a través del tiempo.
         </CardDescription>
       </CardHeader>
 

@@ -10,7 +10,7 @@ import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
 
 const breadcrumbItems = [
   {
-    title: "Modulos Permisos",
+    title: "Módulos Permisos",
     link: "/permission-modules",
   },
 ];
@@ -25,17 +25,21 @@ export default function PermissionModulesPage() {
   const permissionModules = permissionModulesQuery.data ?? [];
 
   return (
-    <ContentLayout title="Modulos Permisos" breadcrumbItems={breadcrumbItems}>
+    <ContentLayout title="Módulos Permisos" breadcrumbItems={breadcrumbItems}>
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={"Modulos Permisos"}
-            description="Listado de modulos para los permisos"
+            title={"Módulo de Permisos"}
+            description="Listado de módulos para los permisos"
           />
         </div>
         <Separator />
 
-        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={permissionModules} columns={columns} />}
+        {isLoading ? (
+          <DatatableSkeleton columns={columns} />
+        ) : (
+          <DataTable data={permissionModules} columns={columns} />
+        )}
       </div>
     </ContentLayout>
   );

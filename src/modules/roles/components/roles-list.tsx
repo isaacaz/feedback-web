@@ -191,7 +191,7 @@ const RolesList = () => {
                   <img
                     src={`${BASE_URL}/img/user-guard.png`}
                     alt=""
-                    className="absolute bottom-0 left-9 h-40"
+                    className="left-9 h-40 -mt-5"
                   />
                 </div>
 

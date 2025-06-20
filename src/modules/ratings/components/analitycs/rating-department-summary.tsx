@@ -1,48 +1,59 @@
 import { useMemo, useState } from "react";
 import { PieChart, Pie, Sector, Cell, ResponsiveContainer } from "recharts";
-import type { Rating } from '../../data/schema';
+import type { Rating } from "../../data/schema";
 import { calculatePerformanceAvgByField } from "../../lib/calc-performance-avg-by-field";
-import { List, ListItem } from '@tremor/react';
+import { List, ListItem } from "@tremor/react";
 import { cn } from "@/lib/utils";
 import { COLORS_HEX } from "../../data/colors";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
-import { type Extensions, useGenerateImage } from '@/hooks/use-generate-image';
-import { ExportChartSelect } from '@/modules/shared/components/export-chart-select';
-import { useCallback } from 'react';
+import { type Extensions, useGenerateImage } from "@/hooks/use-generate-image";
+import { ExportChartSelect } from "@/modules/shared/components/export-chart-select";
+import { useCallback } from "react";
 import { useAppConfigStore } from "@/store/use-app-config-store";
 import SpinLoader from "@/modules/shared/components/spin-loader";
 
 type RatingDepartmentSummaryProps = {
-  ratings: Rating[]
-  isLoading?: boolean
+  ratings: Rating[];
+  isLoading?: boolean;
 };
 
-const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
-  {
-    ratings = [],
-    isLoading
-  },
-) => {
-  const [downloadChart, { ref, isLoading: isLoadingExport }] = useGenerateImage<any>({
-    title: "Rendimiento",
-  });
+const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = ({
+  ratings = [],
+  isLoading,
+}) => {
+  const [downloadChart, { ref, isLoading: isLoadingExport }] =
+    useGenerateImage<any>({
+      title: "Rendimiento",
+    });
 
-  const { selectedDepartment } = useAppConfigStore()
+  const { selectedDepartment } = useAppConfigStore();
 
-  const handleDownload = useCallback(async (extension: Extensions) => {
-    await downloadChart(extension);
-  }, [downloadChart]);
+  const handleDownload = useCallback(
+    async (extension: Extensions) => {
+      await downloadChart(extension);
+    },
+    [downloadChart]
+  );
 
   const [activeIndex, setActiveIndex] = useState(0);
 
   const data = useMemo(() => {
-    return calculatePerformanceAvgByField(ratings, selectedDepartment?.id ? 'userName' : "departmentName").map((x, index) => ({ ...x, color: COLORS_HEX[index] }));
+    return calculatePerformanceAvgByField(
+      ratings,
+      selectedDepartment?.id ? "userName" : "departmentName"
+    ).map((x, index) => ({ ...x, color: COLORS_HEX[index] }));
   }, [ratings]);
 
   const percentajeFormatter = (number: number) => {
-    return `${number.toFixed(0)}%`
+    return `${number.toFixed(0)}%`;
   };
 
   const renderActiveShape = (props: any) => {
@@ -72,7 +83,15 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
 
     return (
       <g className="z-[999999] pointer-events-none">
-        <text x={cx} y={cy} dy={8} width={10} textAnchor="middle" fill={fill} className="max-w-4 t overflow-ellipsis">
+        <text
+          x={cx}
+          y={cy}
+          dy={8}
+          width={10}
+          textAnchor="middle"
+          fill={fill}
+          className="max-w-4 t overflow-ellipsis"
+        >
           {payload.name}
         </text>
         <Sector
@@ -103,7 +122,6 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
           x={ex + (cos >= 0 ? 1 : -1) * 12}
           y={ey}
           textAnchor={textAnchor}
-
           className="fill-muted-foreground"
         >{`Índ. de Satisf. ${percentajeFormatter(value)}`}</text>
         <text
@@ -123,42 +141,44 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
     setActiveIndex(index);
   };
 
-  if (isLoading) return <SpinLoader className="h-[35rem]" />
+  if (isLoading) return <SpinLoader className="h-[35rem]" />;
 
   return (
     <>
       <Card className="relative">
-        <ExportChartSelect onExport={handleDownload} isLoading={isLoadingExport} />
+        <ExportChartSelect
+          onExport={handleDownload}
+          isLoading={isLoadingExport}
+        />
 
-        <CardHeader >
+        <CardHeader>
           <CardTitle>Índice de Satisfacción</CardTitle>
-          <CardDescription>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Vero optio nobis, vitae minus labore omnis voluptate! Autem ea facere ipsa</CardDescription>
+          <CardDescription>
+            Distribución de votos totales e indice de satisfacción según los
+            departamentos calificados.
+          </CardDescription>
         </CardHeader>
 
         <CardContent ref={ref}>
           <ResponsiveContainer height={300} width={"100%"} className="">
-            <PieChart
-            >
+            <PieChart>
               <Pie
                 activeIndex={activeIndex}
                 activeShape={renderActiveShape}
                 onMouseEnter={onPieEnter}
                 data={data}
-                /*          cx={120}
-                cy={200} */
                 innerRadius={60}
                 outerRadius={80}
-                //fill="#8884d8"
                 paddingAngle={5}
                 dataKey="value"
-
-
               >
                 {data.map((entry, index) => (
                   <Cell
-
+                    className="text-ou"
                     key={`cell-${entry.name}`}
                     fill={entry.color}
+                    stroke="#ffffff"
+                    strokeWidth={2}
                   />
                 ))}
               </Pie>
@@ -172,30 +192,29 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = (
 
           <ScrollArea>
             <List className="mt-2 h-52 pr-4">
-              {data.toSorted((a, b) => b.value - a.value).map((item, index) => (
-                <ListItem key={item.name} className="space-x-6">
-                  <div className="flex items-center space-x-2.5 truncate">
-                    <span
-                      className={cn(
-
-                        'h-2.5 w-2.5 shrink-0 rounded-sm',
-                      )}
-                      style={{
-                        backgroundColor: item.color
-                      }}
-                      aria-hidden={true}
-                    />
-                    <span className="truncate dark:text-dark-tremor-content-emphasis">
-                      {item.name}
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <span className="font-medium tabular-nums text-tremor-content-strong dark:text-dark-tremor-content-strong">
-                      {percentajeFormatter(item.value)}
-                    </span>
-                  </div>
-                </ListItem>
-              ))}
+              {data
+                .toSorted((a, b) => b.value - a.value)
+                .map((item, index) => (
+                  <ListItem key={item.name} className="space-x-6">
+                    <div className="flex items-center space-x-2.5 truncate">
+                      <span
+                        className={cn("h-2.5 w-2.5 shrink-0 rounded-sm")}
+                        style={{
+                          backgroundColor: item.color,
+                        }}
+                        aria-hidden={true}
+                      />
+                      <span className="truncate dark:text-dark-tremor-content-emphasis">
+                        {item.name}
+                      </span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <span className="font-medium tabular-nums text-tremor-content-strong dark:text-dark-tremor-content-strong">
+                        {percentajeFormatter(item.value)}
+                      </span>
+                    </div>
+                  </ListItem>
+                ))}
             </List>
           </ScrollArea>
         </CardContent>

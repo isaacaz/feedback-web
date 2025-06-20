@@ -18,6 +18,5 @@ export default function NewPermissionModulePage() {
     <ContentLayout title="Modulos Permisos" breadcrumbItems={breadcrumbItems}>
       <PermissionForm initialData={null} />
     </ContentLayout>
-
   );
 }
