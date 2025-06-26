@@ -64,7 +64,9 @@ export const RatingRadarDepartmentSummary: React.FC<
         <CardHeader>
           <CardTitle>Índice de Satisfacción</CardTitle>
           <CardDescription>
-            Gráfico sujeto a evaluación más precisa.
+            Gráfico radar indcando la distribución de satisfacción en distintos
+            departamentos, destacandose las áreas con puntuaciones más fuertes y
+            más débiles.
           </CardDescription>
         </CardHeader>
 
