@@ -34,22 +34,32 @@ const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
   const sortedLevels = sortLevelsByScale(levels);
   const levelNames = sortedLevels.map((level) => level.name);
 
-  const sortedRatingsByScale = ratings
-    .toSorted((a, b) => a.scale - b.scale)
-    .filter((rating) => levelNames.includes(rating.levelName));
-  const scales = sortedRatingsByScale.map((rating) => rating.levelName);
+  // Initialize scalesCount with all level names set to 0
+  const scalesCount = levelNames.reduce((acc, levelName) => {
+    acc[levelName] = 0;
+    return acc;
+  }, {} as { [key: string]: number });
 
-  const scalesCount =
-    scales.length > 0
-      ? scales.reduce((acc, scale) => {
-          acc[scale] = acc[scale] ? acc[scale] + 1 : 1;
-          return acc;
-        }, {} as { [key: string]: number })
-      : {};
+  // Filter and count actual votes
+  const validRatings = ratings.filter((rating) =>
+    levelNames.includes(rating.levelName)
+  );
 
-  const colors = scaleColors[scales.length] || scaleColors[5];
+  // Count the votes for each level
+  validRatings.forEach((rating) => {
+    scalesCount[rating.levelName]++;
+  });
+
+  const colors = scaleColors[levels.length] || scaleColors[5];
 
   if (isLoading) return <SpinLoader />;
+
+  console.log("levels", levels);
+  console.log(
+    "Valid ratings:",
+    validRatings.map((r) => r.levelName)
+  );
+  console.log("Recounting of votes in x category:", scalesCount);
 
   return (
     <div className="relative">
@@ -63,9 +73,7 @@ const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
             Calificaciones Totales
           </span>
 
-          <span className="font-bold text-3xl">
-            {sortedRatingsByScale.length}
-          </span>
+          <span className="font-bold text-3xl">{levels.length}</span>
 
           <span className="text-muted-foreground pt-5">Distribución</span>
 
