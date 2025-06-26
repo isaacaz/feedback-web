@@ -1,24 +1,30 @@
 import { useAppConfigStore } from "@/store/use-app-config-store";
 import { sortLevelsByScale } from "./sort-levels-by-scale";
 
-// Damos por hecho que el número de levels en firebase será 3
+// Niveles obtenidos de la base de datos
 const levels = sortLevelsByScale(useAppConfigStore.getState().levels);
-// Dado que usaremos una escala de votación del 1 al 5, agregremos 2 a levels.length
-const numLevels = levels.length + 2;
-// Asignamos el valor de cada paso como 20% (100/5)
-const step = 100 / numLevels;
-// Declaramos una constante "Pesos de nivel"
+// Número de niveles a tomar en cuenta
+const numLevels = levels.length;
+
+// Calcular paso basado en número real de niveles
+const step = 100 / (numLevels - 1);
+
+// Generar pesos proporcionales para cada nivel
 const levelWeights: Record<string, number> = {};
- 
-// Por cada nivel (3)
+
 levels.forEach((level, index) => {
-  // Determinamos que el valor de level será
-  // [(Indice * 2 ) + 1] * 20
-  levelWeights[level.name] =(((index * 2) + 1) * (step));
-  // Siendo los valores esperados:
-  // [(0 * 2 ) + 1] * 20 = 20
-  // [(1 * 2 ) + 1] * 20 = 60
-  // [(2 * 2 ) + 1] * 20 = 100
+  levelWeights[level.name] = Number.parseFloat((index * step).toFixed(2));
 });
+// Dados 3 niveles (step 50%):
+// 0 * 50 = 0%
+// 1 * 50 = 50%
+// 2* 50 = 100%
+
+// Dados 5 niveles (step 25%):
+// 0 * 25 = 0%
+// 1 * 25 = 25%
+// 2 * 25 = 50%
+// 3 * 25 = 75%
+// 4 * 25 = 100%
 
 export default levelWeights;
