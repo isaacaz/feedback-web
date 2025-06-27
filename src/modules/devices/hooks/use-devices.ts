@@ -11,7 +11,7 @@ import { ConfigQuery } from "@/modules/shared/types/config-query";
 
 export const useDevices = (
   params?: FirebaseParamsQuery<Device>,
-  config?: ConfigQuery<Device[]>,
+  config?: ConfigQuery<Device[]>
 ) =>
   useQuery({
     queryKey: ["devices"],
@@ -20,9 +20,20 @@ export const useDevices = (
     ...config,
   });
 
+export const useDepartmentDevices = (
+  id: string,
+  config?: ConfigQuery<Device[]>
+) =>
+  useQuery({
+    queryKey: ["department-devices", id],
+    queryFn: () => deviceService.getByDepartment(id),
+    //   staleTime: 1000 * 60 * 60,
+    ...config,
+  });
+
 export const useCountDevices = (
   params?: FirebaseParamsQuery<Device>,
-  config?: ConfigQuery<number>,
+  config?: ConfigQuery<number>
 ) =>
   useQuery({
     queryKey: ["devices-count"],

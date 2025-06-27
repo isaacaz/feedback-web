@@ -73,7 +73,9 @@ const TotalRatings: React.FC<Props> = ({ ratings = [], isLoading }) => {
             Calificaciones Totales
           </span>
 
-          <span className="font-bold text-3xl">{levels.length}</span>
+          <span className="font-bold text-3xl">
+            {Object.values(validRatings).length}
+          </span>
 
           <span className="text-muted-foreground pt-5">Distribución</span>
 

@@ -3,8 +3,10 @@ import { columns } from "../components/table/columns";
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
-import { useDevices } from "../hooks/use-devices";
+import { useDepartmentDevices, useDevices } from "../hooks/use-devices";
 import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
+import { useAppConfigStore } from "@/store/use-app-config-store";
+import { useDepartment } from "@/modules/departments/hooks/use-departments";
 
 const breadcrumbItems = [
   {
@@ -14,7 +16,15 @@ const breadcrumbItems = [
 ];
 
 export default function DeparmentsPage() {
-  const devicesQuery = useDevices();
+  const { selectedDepartment } = useAppConfigStore();
+
+  const isDepartmentSelected = Boolean(selectedDepartment?.id);
+
+  console.log(selectedDepartment);
+
+  const devicesQuery = isDepartmentSelected
+    ? useDepartmentDevices(selectedDepartment.id)
+    : useDevices();
 
   const isLoading = devicesQuery.isLoading;
 
@@ -27,13 +37,17 @@ export default function DeparmentsPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Dispositivos (${devices.length})`}
-            description="Listado de dispositivos de la institución registrados en el sistema. Puedes crear, editar y eliminar dispositivos."
+            title={`Dispositivos - ${selectedDepartment.name} (${devices.length})`}
+            description="Listado de dispositivos registrados."
           />
         </div>
         <Separator />
 
-        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={devices} columns={columns} />}
+        {isLoading ? (
+          <DatatableSkeleton columns={columns} />
+        ) : (
+          <DataTable data={devices} columns={columns} />
+        )}
       </div>
     </ContentLayout>
   );

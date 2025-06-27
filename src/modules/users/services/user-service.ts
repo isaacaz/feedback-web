@@ -58,7 +58,7 @@ const getAll = async (params?: FirebaseParamsQuery<User>) => {
           id: doc.id,
           rol,
         } as User;
-      }),
+      })
     );
 
     return data;
@@ -145,6 +145,27 @@ const getUsersByRole = async (idRol: string) => {
   return data;
 };
 
+const getUsersByDepartment = async (idDepartment: string) => {
+  const dataRef = collection(FirebaseDB, FIREBASE_KEY);
+  const querySnapshot = query(
+    dataRef,
+    where("idDepartment", "==", idDepartment)
+  );
+
+  const snapshot = await getDocs(querySnapshot);
+
+  const data = snapshot.docs.map((doc) => {
+    const data = doc.data() as User;
+
+    return {
+      ...data,
+      id: doc.id,
+    } as User;
+  });
+
+  return data;
+};
+
 const create = async (data: UserWithoutId) => {
   try {
     const existAccount = await existUser(data.email);
@@ -158,7 +179,7 @@ const create = async (data: UserWithoutId) => {
 
     const document = await addDoc(
       collection(FirebaseDB, FIREBASE_KEY),
-      sanitizeData(data),
+      sanitizeData(data)
     );
     return document.id;
   } catch (e: any) {
@@ -219,6 +240,7 @@ export default {
   create,
   update,
   getUsersByRole,
+  getUsersByDepartment,
   setData,
   remove,
 };

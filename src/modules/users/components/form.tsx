@@ -14,11 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
 import { type User, type UserWithoutId, userSchema } from "../data/schema";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useNavigate } from "react-router-dom";
 import {
   Popover,
@@ -49,7 +45,7 @@ import {
 import { Google, Microsoft } from "@/components/custom/icons";
 import { useDepartments } from "@/modules/departments/hooks/use-departments";
 import { QuestionMarkIcon } from "@radix-ui/react-icons";
-import { Checkbox } from "@/components/ui/checkbox"
+import { Checkbox } from "@/components/ui/checkbox";
 import { useEffect } from "react";
 
 interface UserFormProps {
@@ -63,10 +59,13 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   const userUpdateMutation = useUserUpdate();
 
   const rolesQuery = useRoles();
-  const roles = rolesQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
+  const roles =
+    rolesQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
 
   const departmentsQuery = useDepartments();
-  const departments = departmentsQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ?? [];
+  const departments =
+    departmentsQuery.data?.toSorted((a, b) => a.name.localeCompare(b.name)) ??
+    [];
 
   const title = initialData ? "Editar usuario" : "Crear usuario";
   const description = initialData
@@ -77,11 +76,13 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   const initialDataId =
     initialData && "id" in initialData ? initialData.id : null;
 
-  const defaultValues = initialData ? initialData : {
-    provider: "microsoft.com",
-    createAccount: true,
-    sendEmail: true
-  } as Partial<User>;
+  const defaultValues = initialData
+    ? initialData
+    : ({
+        provider: "microsoft.com",
+        createAccount: true,
+        sendEmail: true,
+      } as Partial<User>);
 
   const form = useForm<User>({
     resolver: zodResolver(userSchema.omit(initialDataId ? {} : { id: true })),
@@ -89,7 +90,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   });
 
   const isEdit = Boolean(initialDataId) || Boolean(form.getValues("id"));
-  const hasAccount = initialData?.hasAccount
+  const hasAccount = initialData?.hasAccount;
 
   const onSubmit = async (data: User) => {
     if (initialData) {
@@ -102,26 +103,32 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
   };
 
   useEffect(() => {
-    if (hasAccount) return
-    if (isEdit && !form.formState.dirtyFields.name) return
+    if (hasAccount) return;
+    if (isEdit && !form.formState.dirtyFields.name) return;
     const name = form.getValues("name")?.trim();
-    if (!name) return
+    if (!name) return;
 
-    const nameSplit = name.split(" ")
+    const nameSplit = name.split(" ");
 
     if (nameSplit.length === 1) {
-      form.setValue("email", `${nameSplit[0].toLowerCase()}@upds.edu.bo`)
-      return
+      form.setValue("email", `${nameSplit[0].toLowerCase()}@upds.edu.bo`);
+      return;
     }
     if (nameSplit.length === 2) {
-      form.setValue("email", `${nameSplit[0].toLowerCase()}.${nameSplit[1].toLowerCase()}@upds.edu.bo`)
-      return
+      form.setValue(
+        "email",
+        `${nameSplit[0].toLowerCase()}.${nameSplit[1].toLowerCase()}@upds.edu.bo`
+      );
+      return;
     }
     if (nameSplit.length >= 3) {
-      form.setValue("email", `${nameSplit[0].toLowerCase()}.${nameSplit[2].toLowerCase()}@upds.edu.bo`)
-      return
+      form.setValue(
+        "email",
+        `${nameSplit[0].toLowerCase()}.${nameSplit[2].toLowerCase()}@upds.edu.bo`
+      );
+      return;
     }
-  }, [form.watch("name")])
+  }, [form.watch("name")]);
 
   return (
     <>
@@ -130,13 +137,16 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
       </div>
       <Separator />
 
-      {isEdit && !hasAccount && <Alert variant={"warning"}>
-        <Info className="h-4 w-4" />
-        <AlertTitle>Usuario sin cuenta!</AlertTitle>
-        <AlertDescription>
-          El usuario no tiene una cuenta de acceso, puedes modificar los datos para crear una cuenta si haci se requiere.
-        </AlertDescription>
-      </Alert>}
+      {isEdit && !hasAccount && (
+        <Alert variant={"warning"}>
+          <Info className="h-4 w-4" />
+          <AlertTitle>Usuario sin cuenta!</AlertTitle>
+          <AlertDescription>
+            El usuario no tiene una cuenta de acceso, puedes modificar los datos
+            para crear una cuenta si así se requiere.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Form {...form}>
         <form
@@ -177,13 +187,14 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                   />
                 </FormControl>
                 <FormDescription>
-                  Asegurate de que el correo sea correcto, ya que se creara una cuenta con este correo y se enviara un email de confirmacion y con las credenciales de acceso.
+                  Asegurate de que el correo sea correcto, ya que se creara una
+                  cuenta con este correo y se enviara un email de confirmacion y
+                  con las credenciales de acceso.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
-
 
           <FormField
             control={form.control}
@@ -194,11 +205,11 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                 <Select
                   onValueChange={(value) => {
                     if (value === "none") {
-                      form.setValue("provider", undefined)
-                      return
+                      form.setValue("provider", undefined);
+                      return;
                     }
 
-                    field.onChange(value)
+                    field.onChange(value);
                   }}
                   defaultValue={field.value}
                   disabled={isEdit && hasAccount}
@@ -214,9 +225,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                         <Google /> Google
                       </div>
                     </SelectItem> */}
-                    <SelectItem
-                      value={"none"}
-                    >
+                    <SelectItem value={"none"}>
                       <div className="flex flex-row items-center gap-2">
                         <QuestionMarkIcon /> Ninguno
                       </div>
@@ -250,7 +259,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                         role="combobox"
                         className={cn(
                           " justify-between",
-                          !field.value && "text-muted-foreground",
+                          !field.value && "text-muted-foreground"
                         )}
                       >
                         {field.value
@@ -279,7 +288,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                                   "mr-2 h-4 w-4",
                                   rol.id === field.value
                                     ? "opacity-100"
-                                    : "opacity-0",
+                                    : "opacity-0"
                                 )}
                               />
                               {rol.name}
@@ -295,7 +304,6 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
               </FormItem>
             )}
           />
-
 
           <FormField
             control={form.control}
@@ -329,13 +337,13 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                         role="combobox"
                         className={cn(
                           " justify-between",
-                          !field.value && "text-muted-foreground",
+                          !field.value && "text-muted-foreground"
                         )}
                       >
                         {field.value
                           ? departments?.find(
-                            (department) => department.id === field.value,
-                          )?.name
+                              (department) => department.id === field.value
+                            )?.name
                           : "Selecciona un departamento "}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
@@ -354,7 +362,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                               onSelect={() => {
                                 form.setValue(
                                   "idDepartment",
-                                  department.id || "",
+                                  department.id || ""
                                 );
                               }}
                             >
@@ -363,7 +371,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                                   "mr-2 h-4 w-4",
                                   department.id === field.value
                                     ? "opacity-100"
-                                    : "opacity-0",
+                                    : "opacity-0"
                                 )}
                               />
                               {department.name}
@@ -392,14 +400,17 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                     disabled={hasAccount}
                   />
                 </FormControl>
-                <div className={cn([
-                  "space-y-1 leading-none",
-                  hasAccount && "opacity-60"
-                ])}>
+                <div
+                  className={cn([
+                    "space-y-1 leading-none",
+                    hasAccount && "opacity-60",
+                  ])}
+                >
                   <FormLabel>
                     Crear cuenta
                     <FormDescription className="mt-1">
-                      Marque esta opción si desea crear una cuenta para el usuario y permitirle iniciar sesión.
+                      Marque esta opción si desea crear una cuenta para el
+                      usuario y permitirle iniciar sesión.
                     </FormDescription>
                   </FormLabel>
                 </div>
@@ -422,7 +433,9 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
                   <FormLabel>
                     Notificar al usuario por email
                     <FormDescription className="mt-1">
-                      Marque esta opción para enviar un email al usuario notificándole que su cuenta ha sido creada. El email también incluirá sus credenciales de acceso.
+                      Marque esta opción para enviar un email al usuario
+                      notificándole que su cuenta ha sido creada. El email
+                      también incluirá sus credenciales de acceso.
                     </FormDescription>
                   </FormLabel>
                 </div>
@@ -433,8 +446,8 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
           <Button
             //disabled={mutation.isPending}
             className="ml-auto"
-          //  type="button"
-          //onClick={() => form.handleSubmit(onSubmit)()}
+            //  type="button"
+            //onClick={() => form.handleSubmit(onSubmit)()}
           >
             {action}
           </Button>

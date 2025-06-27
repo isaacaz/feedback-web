@@ -31,7 +31,7 @@ export const useUser = (id: string) =>
 
 export const useCountUsers = (
   params?: FirebaseParamsQuery<User>,
-  config?: ConfigQuery<number>,
+  config?: ConfigQuery<number>
 ) =>
   useQuery({
     queryKey: ["users-count", params],
@@ -44,5 +44,12 @@ export const useUsersByRole = (idRol: string) =>
   useQuery({
     queryKey: ["users", "roles", idRol],
     queryFn: () => userService.getUsersByRole(idRol),
+    staleTime: 1000 * 60 * 60,
+  });
+
+export const useUsersByDepartment = (idDepartment: string) =>
+  useQuery({
+    queryKey: ["users", "departments", idDepartment],
+    queryFn: () => userService.getUsersByDepartment(idDepartment),
     staleTime: 1000 * 60 * 60,
   });

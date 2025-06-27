@@ -20,6 +20,7 @@ import departmentService from "@/modules/departments/services/department-service
 import { transformFirebaseData } from "@/lib/transform-firebase-data";
 import userService from "@/modules/users/services/user-service";
 import { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
+import departmentRouter from "@/modules/departments/router";
 
 const FIREBASE_KEY = "Devices";
 
@@ -45,7 +46,7 @@ const getAll = async () => {
           user,
           id: doc.id,
         } as Device;
-      }),
+      })
     );
 
     return data;
@@ -104,7 +105,7 @@ const getById = async (id: string) => {
 
 const getByIdRealtime = (
   id: string,
-  callback: (data: Device | null) => void,
+  callback: (data: Device | null) => void
 ) => {
   if (!id) return null;
 
@@ -122,15 +123,51 @@ const getByIdRealtime = (
     },
     (error) => {
       console.error("Error getting real-time document:", error);
-    },
+    }
   );
+};
+
+const getByDepartment = async (departmentId: string) => {
+  try {
+    const dataRef = collection(FirebaseDB, FIREBASE_KEY);
+    const querySnapshot = query(
+      dataRef,
+      where("status", "!=", "Eliminado"),
+      where("idDepartment", "==", departmentId)
+    );
+    const snapshot = await getDocs(querySnapshot);
+
+    const data: Device[] = await Promise.all(
+      snapshot.docs.map(async (doc) => {
+        const data = transformFirebaseData(doc.data() as Device);
+
+        const department = await departmentService.getById(data.idDepartment);
+
+        const user = data.idUser
+          ? await userService.getById(data.idUser)
+          : undefined;
+
+        return {
+          ...data,
+          department,
+          user,
+          id: doc.id,
+        } as Device;
+      })
+    );
+
+    return data;
+  } catch (e: any) {
+    console.log("🚀 ~ getAll ~ e:", e);
+    throw e;
+  }
 };
 
 const create = async (data: DeviceWithoutId) => {
   try {
     const document = await addDoc(
       collection(FirebaseDB, FIREBASE_KEY),
-      sanitizeData(data),
+      sanitizeData(data)
     );
     return document.id;
   } catch (e: any) {
@@ -166,6 +203,7 @@ const remove = async (id: string) => {
 
 export default {
   getAll,
+  getByDepartment,
   getCount,
   getById,
   getByIdRealtime,

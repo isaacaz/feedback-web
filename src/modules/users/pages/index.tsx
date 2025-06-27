@@ -2,10 +2,11 @@ import { DataTable } from "../components/table/data-table";
 import { columns } from "../components/table/columns";
 import { Separator } from "@/components/ui/separator";
 import { Heading } from "@/components/ui/heading";
-import { useUsers } from "../hooks/use-users";
+import { useUsers, useUsersByDepartment } from "../hooks/use-users";
 import { ContentLayout } from "@/components/admin-panel/content-layout";
 import BreadCrumb from "@/components/custom/breadcrumb";
 import DatatableSkeleton from "@/modules/shared/components/datatable-skeleton";
+import { useAppConfigStore } from "@/store/use-app-config-store";
 
 const breadcrumbItems = [
   {
@@ -14,14 +15,19 @@ const breadcrumbItems = [
   },
 ];
 export default function UsersPage() {
-  const usersQuery = useUsers({
-    orderBy: [
-      {
-        field: "name",
-        direction: "asc",
-      }
-    ]
-  });
+  const { selectedDepartment } = useAppConfigStore();
+  const isDepartmentSelected = Boolean(selectedDepartment?.id);
+
+  const usersQuery = isDepartmentSelected
+    ? useUsersByDepartment(selectedDepartment.id)
+    : useUsers({
+        orderBy: [
+          {
+            field: "name",
+            direction: "asc",
+          },
+        ],
+      });
 
   const isLoading = usersQuery.isLoading;
 
@@ -34,13 +40,17 @@ export default function UsersPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Usuarios (${users.length})`}
+            title={`Usuarios - ${selectedDepartment.name} (${users.length})`}
             description="Listado de usuarios en la aplicación."
           />
         </div>
         <Separator />
 
-        {isLoading ? <DatatableSkeleton columns={columns} /> : <DataTable data={users} columns={columns} />}
+        {isLoading ? (
+          <DatatableSkeleton columns={columns} />
+        ) : (
+          <DataTable data={users} columns={columns} />
+        )}
       </div>
     </ContentLayout>
   );
