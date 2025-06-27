@@ -13,35 +13,41 @@ interface DataTableViewOptionsProps<TData> {
 export function DataTableToolbarOptions<TData>({
   table,
 }: DataTableViewOptionsProps<TData>) {
-  const levelsQuery = useLevels()
-  const levels = levelsQuery.data || []
-  const sortedLevels = sortLevelsByScale(levels)
+  const levelsQuery = useLevels();
+  const levels = levelsQuery.data || [];
+  const sortedLevels = sortLevelsByScale(levels);
   const levelsNames = sortedLevels.map((level) => level.name);
 
   const data = table.options.data as any[];
 
-  const parsedData = data.map(({ name, departmentName, satisfaction, ...rest }) => ({
-    name: name.split("|")[0],
-    departmentName,
-    ...levelsNames.reduce((acc, level) => {
-      acc[level] = rest[level] || 0;
-      return acc;
-    }, {} as Record<string, number>),
-    satisfaction: Number(satisfaction.toFixed(2))
-  })).toSorted((a, b) => b.satisfaction - a.satisfaction);
+  const parsedData = data
+    .map(({ name, departmentName, satisfaction, ...rest }) => ({
+      name: name.split("|")[0],
+      departmentName,
+      ...levelsNames.reduce((acc, level) => {
+        acc[level] = rest[level] || 0;
+        return acc;
+      }, {} as Record<string, number>),
+      satisfaction: Number(satisfaction.toFixed(2)),
+    }))
+    .toSorted((a, b) => b.satisfaction - a.satisfaction);
 
   const handleExportData = async () => {
     const XLSX = await import("xlsx");
-    const worksheet = XLSX.utils.aoa_to_sheet([[]])
+    const worksheet = XLSX.utils.aoa_to_sheet([[]]);
 
     //  const headers = Object.keys(data[0]);
 
     const headersKey = Object.keys(parsedData[0]);
     const headers = [...headersKey];
-    headers[headers.indexOf("departmentName")] = "Departamento"
-    headers[headers.indexOf("satisfaction")] = "Índ. de Satisf."
+    headers[headers.indexOf("departmentName")] = "Departamento";
+    headers[headers.indexOf("satisfaction")] = "Índ. de Satisf.";
 
-    XLSX.utils.sheet_add_aoa(worksheet, [["Índice de Satisfacción por Departamento"]], { origin: "A1" });
+    XLSX.utils.sheet_add_aoa(
+      worksheet,
+      [["Índice de Satisfacción por Departamento"]],
+      { origin: "A1" }
+    );
     XLSX.utils.sheet_add_json(worksheet, parsedData, { origin: "A3" });
     XLSX.utils.sheet_add_aoa(worksheet, [headers], { origin: "A3" });
 
@@ -49,7 +55,7 @@ export function DataTableToolbarOptions<TData>({
       const maxWidth = Math.max(
         header.length,
         //@ts-ignore
-        ...parsedData.map(row => (row[header]?.toString().length || 0))
+        ...parsedData.map((row) => row[header]?.toString().length || 0)
       );
       return { wch: maxWidth };
     });
@@ -62,9 +68,8 @@ export function DataTableToolbarOptions<TData>({
     const timestamp = new Date().toISOString().replace(/[-:.]/g, "");
     const filename = `Reporte_${timestamp}.xlsx`;
 
-
     XLSX.writeFile(workbook, filename, { compression: true });
-  }
+  };
 
   return (
     <>
@@ -75,7 +80,12 @@ export function DataTableToolbarOptions<TData>({
         </span>
       </Button> */}
 
-      <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExportData}>
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-8 gap-1"
+        onClick={handleExportData}
+      >
         <File className="h-3.5 w-3.5" />
         <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
           Exportar

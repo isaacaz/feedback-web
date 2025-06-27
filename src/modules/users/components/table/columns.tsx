@@ -5,7 +5,9 @@ import { DataTableColumnHeader } from "./data-table-column-header";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { User } from "../../data/schema";
 import CopyId from "@/modules/shared/components/copy-id";
-
+import { DotsHorizontalIcon } from "@radix-ui/react-icons";
+import { useCanAny } from "@/modules/shared/hooks/use-can";
+import { Button } from "@/components/ui/button";
 
 export const columns: ColumnDef<User>[] = [
   {
@@ -34,10 +36,8 @@ export const columns: ColumnDef<User>[] = [
   },
   {
     accessorKey: "id",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="#" />
-    ),
-    cell: ({ row }) => <CopyId row={row} />
+    header: ({ column }) => <DataTableColumnHeader column={column} title="#" />,
+    cell: ({ row }) => <CopyId row={row} />,
   },
   {
     accessorKey: "name",
@@ -106,6 +106,21 @@ export const columns: ColumnDef<User>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => <DataTableRowActions row={row} />,
+    cell: ({ row }) => {
+      const canEditOrDelete = useCanAny(["ACTUALIZAR", "ELIMINAR"], "USUARIO");
+
+      return canEditOrDelete ? (
+        <DataTableRowActions row={row} />
+      ) : (
+        <Button
+          disabled
+          variant="ghost"
+          className="flex h-8 w-8 p-0 data-[state=open]:bg-muted"
+        >
+          <DotsHorizontalIcon className="h-4 w-4" />
+          <span className="sr-only">Open menu</span>
+        </Button>
+      );
+    },
   },
 ];

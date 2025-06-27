@@ -15,6 +15,9 @@ import { Info } from "lucide-react";
 import CopyId from "@/modules/shared/components/copy-id";
 import { Badge } from "@/components/ui/badge";
 import { Can } from "@/modules/ability/can";
+import { Button } from "@/components/ui/button";
+import { DotsHorizontalIcon } from "@radix-ui/react-icons";
+import { useCanAny } from "@/modules/shared/hooks/use-can";
 
 export const columns: ColumnDef<Device>[] = [
   {
@@ -167,8 +170,50 @@ export const columns: ColumnDef<Device>[] = [
       </div>
     ),
   },
+  // {
+  //   id: "actions",
+  //   cell: ({ row }) => (
+  //     <>
+  //       <Can I={"ACTUALIZAR"} a={"DISPOSITIVO"}>
+  //         {(allowed) =>
+  //           allowed ? (
+  //             <DataTableRowActions row={row} />
+  //           ) : (
+  //             <Button
+  //               disabled={true}
+  //               variant="ghost"
+  //               className="flex h-8 w-8 p-0 data-[state=open]:bg-muted"
+  //             >
+  //               <DotsHorizontalIcon className="h-4 w-4" />
+  //               <span className="sr-only">Open menu</span>
+  //             </Button>
+  //           )
+  //         }
+  //       </Can>
+  //     </>
+  //   ),
+  // },
   {
     id: "actions",
-    cell: ({ row }) => <DataTableRowActions row={row} />,
+    cell: ({ row }) => {
+      // safe to use hooks here
+      const canEditOrDelete = useCanAny(
+        ["ACTUALIZAR", "ELIMINAR"],
+        "DISPOSITIVO"
+      );
+
+      return canEditOrDelete ? (
+        <DataTableRowActions row={row} />
+      ) : (
+        <Button
+          disabled
+          variant="ghost"
+          className="flex h-8 w-8 p-0 data-[state=open]:bg-muted"
+        >
+          <DotsHorizontalIcon className="h-4 w-4" />
+          <span className="sr-only">Open menu</span>
+        </Button>
+      );
+    },
   },
 ];
