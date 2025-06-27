@@ -87,7 +87,8 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = ({
       <g className="z-[999999] pointer-events-none">
         <text
           x={cx}
-          y={cy}
+          // Texto Pastel
+          y={cy + 120}
           dy={8}
           width={10}
           textAnchor="middle"
