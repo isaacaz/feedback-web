@@ -45,6 +45,8 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = ({
 
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const isDataByUser = Boolean(selectedDepartment?.id);
+
   const data = useMemo(() => {
     return calculatePerformanceAvgByField(
       ratings,
@@ -152,10 +154,19 @@ const RatingDepartmentSummary: React.FC<RatingDepartmentSummaryProps> = ({
         />
 
         <CardHeader>
-          <CardTitle>Índice de Satisfacción</CardTitle>
+          <CardTitle>Pastel de Satisfacción</CardTitle>
           <CardDescription>
-            Distribución de votos totales e indice de satisfacción según los
-            departamentos calificados.
+            {isDataByUser ? (
+              <>
+                Distribución de votos totales e indice de satisfacción según los
+                usuarios del departamento [{selectedDepartment.name}].
+              </>
+            ) : (
+              <>
+                Distribución de votos totales e indice de satisfacción según los
+                departamentos calificados.
+              </>
+            )}
           </CardDescription>
         </CardHeader>
 

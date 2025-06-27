@@ -51,6 +51,7 @@ import { getDatesConfig } from "../../lib/get-dates-config";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import SpinLoader from "@/modules/shared/components/spin-loader";
+import { useAppConfigStore } from "@/store/use-app-config-store";
 
 type LevelPerformanceProps = {
   ratings: Rating[];
@@ -145,6 +146,10 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({
     };
   });
 
+  const { selectedDepartment } = useAppConfigStore();
+
+  const isDataByUser = Boolean(selectedDepartment?.id);
+
   if (isLoading) return <SpinLoader className="h-[35rem]" />;
 
   return (
@@ -152,8 +157,17 @@ const LevelPerformance: React.FC<LevelPerformanceProps> = ({
       <CardHeader>
         <CardTitle>Rendimiento Departamentos</CardTitle>
         <CardDescription>
-          Análisis gráfico comparativo de indices de satisfacción por
-          departamentos calificados.
+          {isDataByUser ? (
+            <>
+              Seguimiento al nivel de satisfacción al cliente alcanzado por el
+              departamento [{selectedDepartment.name}] a lo largo del tiempo.
+            </>
+          ) : (
+            <>
+              Seguimiento al nivel de satisfacción al cliente alcanzado por los
+              distintos departamentos a lo largo del tiempo.
+            </>
+          )}
         </CardDescription>
       </CardHeader>
 

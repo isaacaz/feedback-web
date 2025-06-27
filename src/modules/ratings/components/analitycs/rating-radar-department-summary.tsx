@@ -38,6 +38,8 @@ export const RatingRadarDepartmentSummary: React.FC<
     });
   const { selectedDepartment } = useAppConfigStore();
 
+  const isDataByUser = Boolean(selectedDepartment?.id);
+
   const handleDownload = useCallback(
     async (extension: Extensions) => {
       await downloadChart(extension);
@@ -62,11 +64,22 @@ export const RatingRadarDepartmentSummary: React.FC<
           isLoading={isLoadingExport}
         />
         <CardHeader>
-          <CardTitle>Índice de Satisfacción</CardTitle>
+          <CardTitle>Radár de Satisfacción</CardTitle>
           <CardDescription>
-            Gráfico radar indcando la distribución de satisfacción en distintos
-            departamentos, destacandose las áreas con puntuaciones más fuertes y
-            más débiles.
+            {isDataByUser ? (
+              <>
+                Gráfico radar indcando la distribución de satisfacción hacia los
+                usuarios del departamento [{selectedDepartment.name}],
+                destacándose aquellos con puntuaciones más fuertes y más
+                débiles.
+              </>
+            ) : (
+              <>
+                Gráfico radar indcando la distribución de satisfacción por
+                departamentos, destacándose aquellos con puntuaciones más
+                fuertes y más débiles.
+              </>
+            )}
           </CardDescription>
         </CardHeader>
 

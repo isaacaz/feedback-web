@@ -91,8 +91,8 @@ export const RatingsGroupByDeparments: React.FC<Props> = ({
           {isDataByUser ? (
             // Descripcion para usuarios
             <CardDescription>
-              Representación de calificaciones realizadas hacia el personal de
-              manera individual.
+              Representación de calificaciones realizadas hacia el personal del
+              deparamtento [{selectedDepartment.name}].
             </CardDescription>
           ) : (
             // Descripcion para departamentos

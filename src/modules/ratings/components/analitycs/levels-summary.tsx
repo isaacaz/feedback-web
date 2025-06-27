@@ -46,6 +46,8 @@ export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
   const { levels } = useAppConfigStore();
   const levelNames = levels.map((level) => level.name);
 
+  const { selectedDepartment } = useAppConfigStore();
+
   const start = selectedRangeDates.start;
   const end = selectedRangeDates.end || selectedRangeDates.start;
   const datesConfig = useMemo(
@@ -115,6 +117,8 @@ export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
     };
   });
 
+  const isDataByUser = Boolean(selectedDepartment?.id);
+
   if (isLoading) return <SpinLoader />;
 
   return (
@@ -128,8 +132,18 @@ export const LevelsSummary: React.FC<Props> = ({ ratings = [], isLoading }) => {
         <CardTitle>Rendimiento</CardTitle>
 
         <CardDescription>
-          Representación del cambio en la satisfacción de los clientes respecto
-          a la atención recibida a través del tiempo.
+          {isDataByUser ? (
+            <>
+              Seguimiento al número de votos realizado a través del tiempo según
+              los niveles correspondientes hacia el departamento [
+              {selectedDepartment.name}].
+            </>
+          ) : (
+            <>
+              Seguimiento global al número de votos realizado a través del
+              tiempo según los niveles correspondientes.
+            </>
+          )}
         </CardDescription>
       </CardHeader>
 

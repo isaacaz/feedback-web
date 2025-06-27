@@ -50,6 +50,7 @@ import { getDatesConfig } from "../../../lib/get-dates-config";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import SpinLoader from "@/modules/shared/components/spin-loader";
+import { useAppConfigStore } from "@/store/use-app-config-store";
 
 type UserPerformanceProps = {
   ratings: Rating[];
@@ -145,6 +146,10 @@ const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({
     };
   });
 
+  const { selectedDepartment } = useAppConfigStore();
+
+  const isDataByUser = Boolean(selectedDepartment?.id);
+
   if (isLoading) return <SpinLoader className="h-[35rem]" />;
 
   return (
@@ -152,8 +157,17 @@ const UserPerformanceCompare: React.FC<UserPerformanceProps> = ({
       <CardHeader>
         <CardTitle>Rendimiento Usuarios</CardTitle>
         <CardDescription>
-          Análisis gráfico comparativo de indices de satisfacción por usuarios
-          calificados.
+          {isDataByUser ? (
+            <>
+              Seguimiento a la satisfacción al cliente correspondiente a los
+              usuarios miembros del departamento: [{selectedDepartment.name}].
+            </>
+          ) : (
+            <>
+              Seguimiento a la satisfacción al cliente correspondiente a los
+              usuarios de todos los departamentos.
+            </>
+          )}
         </CardDescription>
       </CardHeader>
 
