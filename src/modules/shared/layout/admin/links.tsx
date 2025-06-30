@@ -119,12 +119,12 @@ export const links: LinkItem[] = [
       action: "LISTAR",
     },
   },
-  {
-    title: "Testing",
-    to: "/testing",
-    icon: Wrench,
-    development: true,
-  },
+  // {
+  //   title: "Testing",
+  //   to: "/testing",
+  //   icon: Wrench,
+  //   development: true,
+  // },
 ];
 
 const linksWithSubLinks = [

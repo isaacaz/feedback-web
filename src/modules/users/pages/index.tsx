@@ -36,7 +36,7 @@ export default function UsersPage() {
   const users = usersQuery.data ?? [];
 
   return (
-    <ContentLayout title="Dashboard" breadcrumbItems={breadcrumbItems}>
+    <ContentLayout title="Usuarios" breadcrumbItems={breadcrumbItems}>
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading

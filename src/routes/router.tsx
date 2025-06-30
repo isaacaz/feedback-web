@@ -84,10 +84,10 @@ const rutasProtegidas: RouteObject[] = [
       </Layout>
     ),
     children: [
-      {
-        path: "testing",
-        element: <TestingPage />,
-      },
+      // {
+      //   path: "testing",
+      //   element: <TestingPage />,
+      // },
       {
         path: "roles",
         element: <RolesPage />,

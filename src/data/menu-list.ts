@@ -259,14 +259,14 @@ export function getMenuList(pathname: string): Group[] {
           submenus: [],
           //     development: true,
         },
-        {
-          href: "/testing",
-          label: "Testing",
-          active: pathname.includes("/testing"),
-          icon: Settings,
-          submenus: [],
-          //    development: true,
-        },
+        // {
+        //   href: "/testing",
+        //   label: "Testing",
+        //   active: pathname.includes("/testing"),
+        //   icon: Settings,
+        //   submenus: [],
+        //   //    development: true,
+        // },
       ],
     },
   ];
