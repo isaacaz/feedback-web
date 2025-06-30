@@ -33,7 +33,7 @@ const signIn = async (data: LoginForm): Promise<LoginResponse> => {
   const response = await signInWithEmailAndPassword(
     FirebaseAuth,
     email,
-    password,
+    password
   );
 
   const { uid } = response.user;
@@ -122,7 +122,7 @@ const signInWithLink = async (email: string) => {
   const response = await signInWithEmailLink(
     FirebaseAuth,
     email,
-    window.location.href,
+    window.location.href
   );
 
   const { uid } = response.user;
@@ -186,6 +186,7 @@ const getProfileByIdUser = async (id: string): Promise<UserAuth> => {
 
   return {
     ...user,
+    id: docSnap.id,
     can,
   } as User & { can: { [key: string]: string[] } };
 };

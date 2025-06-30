@@ -1,4 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  UseQueryOptions,
+} from "@tanstack/react-query";
 import userService from "../services/user-service";
 import type { FirebaseParamsQuery } from "@/modules/shared/types/firebase-params-query";
 import type { User } from "../data/schema";
@@ -22,12 +26,31 @@ export const useUsers = (params?: FirebaseParamsQuery<User>) => {
   });
 };
 
-export const useUser = (id: string) =>
+// export const useUser = (id: string) =>
+//   useQuery({
+//     queryKey: ["users", id],
+//     queryFn: () => userService.getById(id),
+//     staleTime: 1000 * 60 * 60,
+//   });
+
+export const useUser = (id: string, options?: { enabled?: boolean }) =>
   useQuery({
     queryKey: ["users", id],
     queryFn: () => userService.getById(id),
     staleTime: 1000 * 60 * 60,
+    enabled: options?.enabled !== false && !!id, // Only run if enabled is not explicitly false AND id exists
   });
+
+// export const useUser = (
+//   id: string,
+//   options?: Omit<UseQueryOptions<User>, "queryKey" | "queryFn">
+// ) =>
+//   useQuery({
+//     queryKey: ["users", id],
+//     queryFn: () => userService.getById(id),
+//     staleTime: 1000 * 60 * 60,
+//     ...options, // ✅ Spread custom options here
+//   });
 
 export const useCountUsers = (
   params?: FirebaseParamsQuery<User>,

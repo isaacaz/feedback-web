@@ -59,6 +59,8 @@ const ResetPasswordPage = lazy(
 );
 const TestingPage = lazy(() => import("@/modules/testing/pages"));
 
+const AccountPage = lazy(() => import("@/modules/account/pages"));
+
 import authRouter from "@/modules/auth/router";
 import departmentRouter from "@/modules/departments/router";
 import levelRouter from "@/modules/levels/router";
@@ -130,6 +132,15 @@ const rutasProtegidas: RouteObject[] = [
           {
             path: "edit/:id",
             element: <EditUserPage />,
+          },
+        ],
+      },
+      {
+        path: "account",
+        children: [
+          {
+            path: "",
+            element: <AccountPage />,
           },
         ],
       },

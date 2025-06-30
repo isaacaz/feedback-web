@@ -201,7 +201,7 @@ export const UserForm: React.FC<UserFormProps> = ({ initialData }) => {
             name="provider"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Proveedor de Autenticacion</FormLabel>
+                <FormLabel>Proveedor de Autenticación</FormLabel>
                 <Select
                   onValueChange={(value) => {
                     if (value === "none") {
