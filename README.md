@@ -1,30 +1,27 @@
-# React + TypeScript + Vite
+# FEEDBACK-WEB
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación Web para el control del sistema ¨Feedback¨ de la Universidad Privada Domingo Savio - Sede Tarija.
 
-Currently, two official plugins are available:
+# Preparación para el desarrollo.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+`bun install`
 
-## Expanding the ESLint configuration
+`bun dev`
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+# Firebase
 
-- Configure the top-level `parserOptions` property like this:
+El repositorio incluye también dentro de si un proyecto de firebase functions, cuya raíz es la carpeta `/server/functinos`
 
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
-```
+Las funciones a construirse son definidas en `/server/functions/modules/*.ts`
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+#### Instalar dependencias
+
+`bun install`
+
+#### Construir funciones
+
+`bun run build`
+
+#### Desplegar a la consola de Firebase
+
+`bun run deploy`

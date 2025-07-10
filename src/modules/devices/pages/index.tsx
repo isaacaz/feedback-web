@@ -37,7 +37,9 @@ export default function DeparmentsPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Dispositivos - ${selectedDepartment.name} (${devices.length})`}
+            title={`Dispositivos - ${selectedDepartment.name ?? ""} (${
+              devices.length
+            })`}
             description="Listado de dispositivos registrados."
           />
         </div>

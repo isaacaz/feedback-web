@@ -99,7 +99,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between space-y-2  top-[var(--header-height)] pb-4  z-50 supports-backdrop-blur:bg-background/60 sticky w-full  y bg-background/95 backdrop-blur">
             <h2 className="text-3xl font-bold tracking-tight">
               {isDepartmentSelected ? (
-                <>Dashboard - {selectedDepartment.name}</>
+                <>Dashboard - {selectedDepartment.name ?? ""}</>
               ) : (
                 <>Dashboard General</>
               )}

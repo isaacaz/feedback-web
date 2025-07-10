@@ -40,7 +40,9 @@ export default function UsersPage() {
       <div className="flex flex-col gap-5 ">
         <div className="flex items-start justify-between">
           <Heading
-            title={`Usuarios - ${selectedDepartment.name} (${users.length})`}
+            title={`Usuarios - ${selectedDepartment.name ?? ""} (${
+              users.length
+            })`}
             description="Listado de usuarios en la aplicación."
           />
         </div>
