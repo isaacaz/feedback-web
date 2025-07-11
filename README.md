@@ -38,9 +38,9 @@ Dados 5 niveles (step 25%):
 
 # Firebase
 
-El repositorio incluye también dentro de si un proyecto de firebase functions, cuya raíz es la carpeta `/server/functinos`
+El repositorio incluye también dentro de si un proyecto de firebase functions, cuya raíz es la carpeta `/server/functions`
 
-Las funciones a construirse son definidas en `/server/functions/modules/*.ts`
+Las funciones a construirse son definidas en `/server/functions/src/modules/*.ts`
 
 #### Instalar dependencias
 
